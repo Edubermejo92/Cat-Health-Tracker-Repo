@@ -101,6 +101,15 @@ grep -q 'wearable.standalone' "$ROOT/PadelPulse-WearOS/app/src/main/AndroidManif
   && grep -A1 'wearable.standalone' "$ROOT/PadelPulse-WearOS/app/src/main/AndroidManifest.xml" | grep -q 'value="false"' \
   && verde "standalone=false: Play instalara sola la app en el reloj" \
   || rojo "standalone deberia ser false"
+# Orientacion fija en el reloj = funcion obligatoria screen.portrait = Play no
+# deja instalarla en ningun Wear OS (rechazo del 7260, noviembre de 2026).
+WM="$ROOT/PadelPulse-WearOS/app/src/main/AndroidManifest.xml"
+grep -q 'android:screenOrientation' "$WM" \
+  && rojo "el reloj tiene android:screenOrientation: quitalo (Play exige screen.portrait y los relojes no la tienen)" \
+  || verde "el reloj no fija orientacion"
+grep -q 'android.hardware.screen.portrait" android:required="false"' "$WM" \
+  && verde "screen.portrait declarada como opcional en el reloj" \
+  || rojo "falta <uses-feature android:name=\"android.hardware.screen.portrait\" android:required=\"false\" /> en el reloj"
 # La release del reloj con R8 se cerraba al abrirla desde Play (la debug, sin
 # R8, abria bien). Las dos apps van sin minificar.
 for g in "$ROOT/PadelPulse-WearOS/app/build.gradle.kts" "$ROOT/PadelPulse-Movil/mobile/build.gradle.kts"; do
