@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
     companion object {
         const val TAG = "PadelPulse"
-        const val APP_VERSION = "7.2.7"
+        const val APP_VERSION = "7.2.8"
 
         // Los mismos que usa la capa JS. La clave publicable esta pensada para
         // ir en el cliente; lo que protege los datos son las politicas RLS.
@@ -663,6 +663,51 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                         ms.toLong().coerceIn(10, 500), android.os.VibrationEffect.DEFAULT_AMPLITUDE))
                 } else {
                     @Suppress("DEPRECATION") v.vibrate(ms.toLong().coerceIn(10, 500))
+                }
+            }
+        }
+
+        /**
+         * Vibracion con patron (7.2.8): "vibra,pausa,vibra..." en ms, como
+         * navigator.vibrate. amplitude 1..255 para un toque suave (punto que
+         * llega del reloj); -1 = la fuerza normal del movil.
+         */
+        @JavascriptInterface
+        fun vibratePattern(pattern: String, amplitude: Int) {
+            runCatching {
+                val on = pattern.split(',').mapNotNull { it.trim().toLongOrNull() }
+                    .map { it.coerceIn(0L, 1000L) }.take(12)
+                if (on.isEmpty()) return
+                val v = activity.getSystemService(Context.VIBRATOR_SERVICE) as android.os.Vibrator
+                if (!v.hasVibrator()) return
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    // createWaveform empieza con una espera: se antepone un 0
+                    val timings = LongArray(on.size + 1) { if (it == 0) 0L else on[it - 1] }
+                    val amp = if (amplitude in 1..255 && v.hasAmplitudeControl()) amplitude
+                              else android.os.VibrationEffect.DEFAULT_AMPLITUDE
+                    val amps = IntArray(timings.size) { if (it % 2 == 1) amp else 0 }
+                    v.vibrate(android.os.VibrationEffect.createWaveform(timings, amps, -1))
+                } else {
+                    @Suppress("DEPRECATION")
+                    v.vibrate(LongArray(on.size + 1) { if (it == 0) 0L else on[it - 1] }, -1)
+                }
+            }
+        }
+
+        /** Marcador grande (7.2.8): oculta o muestra las barras del sistema. */
+        @JavascriptInterface
+        fun setImmersive(on: Boolean) {
+            activity.runOnUiThread {
+                runCatching {
+                    val ctl = androidx.core.view.WindowCompat.getInsetsController(
+                        activity.window, activity.window.decorView)
+                    if (on) {
+                        ctl.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat
+                            .BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                        ctl.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+                    } else {
+                        ctl.show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+                    }
                 }
             }
         }

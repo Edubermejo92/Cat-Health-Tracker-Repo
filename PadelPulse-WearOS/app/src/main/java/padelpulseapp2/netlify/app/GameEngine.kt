@@ -57,6 +57,8 @@ class GameEngine(context: Context? = null) {
     var theme by mutableStateOf("neon")
     var lang by mutableStateOf("es")
     var voiceEnabled by mutableStateOf(true)
+    /** 7.2.8: vibracion distinta en punto, juego, set y fin (ScoreHaptics). */
+    var hapticsEnabled by mutableStateOf(true)
     var pairingCode by mutableStateOf("----")
     var isConnected by mutableStateOf(false)
     
@@ -219,6 +221,7 @@ class GameEngine(context: Context? = null) {
     fun persist() = saveToDisk()
 
     fun resetMatch() {
+        ScoreHaptics.markQuiet()
         history.clear()
         ptsA = 0; ptsB = 0; gamesA = 0; gamesB = 0; setsA = 0; setsB = 0
         isDeuce = false; adv = null; isTb = false; tbPtsA = 0; tbPtsB = 0
@@ -236,6 +239,7 @@ class GameEngine(context: Context? = null) {
     }
 
     fun undo() {
+        ScoreHaptics.markQuiet()
         if (history.isNotEmpty()) {
             // removeLast() no: en Android 15 java.util.List trae el suyo y tapa
             // la extension de Kotlin, asi que al compilar contra SDK 35+ se
@@ -559,6 +563,7 @@ class GameEngine(context: Context? = null) {
 
     fun decreasePoint(team: String) {
         if (over) return
+        ScoreHaptics.markQuiet()
         saveState()
         faultCount = 0
         if (isTb || (superTb && setsA + setsB == bestOf - 1 && gamesA == 0 && gamesB == 0)) {
@@ -984,6 +989,7 @@ class GameEngine(context: Context? = null) {
         obj.put("superTb", superTb)
         obj.put("brightness", brightness)
         obj.put("voiceEnabled", voiceEnabled)
+        obj.put("hapticsEnabled", hapticsEnabled)
         obj.put("nameA", nameA)
         obj.put("nameB", nameB)
         obj.put("setScores", setsDetailJson())
@@ -1023,6 +1029,7 @@ class GameEngine(context: Context? = null) {
             superTb = obj.optBoolean("superTb", false)
             brightness = obj.optDouble("brightness", 150.0).toFloat()
             voiceEnabled = obj.optBoolean("voiceEnabled", true)
+            hapticsEnabled = obj.optBoolean("hapticsEnabled", true)
             nameA = obj.optString("nameA", NOMBRE_A_POR_DEFECTO)
             nameB = obj.optString("nameB", "PAREJA B")
             playerA1 = obj.optString("playerA1", ""); playerA2 = obj.optString("playerA2", "")

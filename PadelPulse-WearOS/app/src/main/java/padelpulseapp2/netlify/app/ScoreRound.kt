@@ -212,7 +212,7 @@ private fun ScoreDial(
     fun point(team: String) {
         engine.addPoint(team)
         activity.onLocalScoreAction("point", team)
-        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        // La vibracion la pone ScoreHaptics: distinta en punto, juego y set
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -289,7 +289,7 @@ private fun ScoreDial(
                 engine.toggleServerPlayer()
                 activity.onLocalScoreAction("serve", team)
             }
-            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            // Vibra ScoreHaptics (cambio de saque)
         }
         for (team in listOf("A", "B")) {
             val serves = engine.serving == team
@@ -415,7 +415,7 @@ private fun ScoreDial(
                         engine.faultCount = 0
                         engine.speakServe(next)
                         activity.onLocalScoreAction("serve", next)
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        // Vibra ScoreHaptics (cambio de saque)
                     },
                 contentAlignment = Alignment.Center
             ) {
@@ -542,7 +542,7 @@ private fun ScoreDial(
             if (serveKey == lastServe) return@LaunchedEffect
             lastServe = serveKey
             serveNotice = serveKey
-            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            // La vibracion la pone ScoreHaptics (juego ganado o cambio a mano)
             kotlinx.coroutines.delay(2500)
             serveNotice = null
         }

@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="PadelPulse">
 <!-- Todo local: la app funciona sin conexion (pista sin cobertura) -->
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="tailwind.css?v=7.2.7">
+<link rel="stylesheet" href="tailwind.css?v=7.2.8">
 <style>
 *{-webkit-tap-highlight-color:transparent;user-select:none;box-sizing:border-box;}
 html{height:100%;touch-action:manipulation;background:#000;overflow:hidden;}
@@ -218,6 +218,45 @@ input[type=text]{-webkit-user-select:text;user-select:text;}
 .w-swatch.sel i{border-color:#fff;box-shadow:0 0 0 2px var(--t-primary)}
 .w-swatch b{font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#9A9A9A}
 .w-swatch.sel b{color:var(--t-primary)}
+/* ── Marcador grande (7.2.8) ─────────────────────────────────────────
+   Capa fija fuera de #app: se ve al girar el movil en horizontal durante
+   el partido, o desde el boton "Marcador grande" (tablet, web, tele).
+   CSS propio por lo mismo que las piezas w-*: tailwind.css esta compilado. */
+#pp-board{position:fixed;inset:0;z-index:145;display:flex;align-items:stretch;background:#050505;color:#fff;font-family:inherit;touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#pp-board .ppb-side{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;padding:2vh 2vw;position:relative;cursor:pointer;transition:background .15s}
+#pp-board .ppb-side.srv{background:radial-gradient(ellipse at 50% 55%,var(--ppb-glow) 0%,transparent 70%)}
+#pp-board .ppb-side.flash{background:rgba(255,255,255,.08)}
+#pp-board .ppb-name{display:flex;align-items:center;gap:.6em;font-weight:900;text-transform:uppercase;letter-spacing:.08em;font-size:clamp(14px,5vh,34px);max-width:100%;color:#BDBDBD}
+#pp-board .ppb-name span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pp-board .ppb-side.srv .ppb-name{color:var(--t-primary)}
+#pp-board .ppb-ball{width:.8em;height:.8em;border-radius:50%;background:#FFE14D;box-shadow:0 0 12px #FFE14D99;flex-shrink:0}
+#pp-board .ppb-players{font-size:clamp(10px,3vh,20px);color:#8A8A8A;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pp-board .ppb-pts{font-weight:900;line-height:.9;font-variant-numeric:tabular-nums;letter-spacing:-.04em;font-size:min(46vh,21vw);color:#F2F2F2}
+#pp-board .ppb-side.srv .ppb-pts{color:var(--t-primary);text-shadow:0 0 40px var(--ppb-glow)}
+#pp-board .ppb-games{display:flex;align-items:baseline;gap:.5em;font-weight:900;font-size:clamp(14px,8vh,56px);font-variant-numeric:tabular-nums}
+#pp-board .ppb-games small{font-size:.32em;letter-spacing:.15em;color:#8A8A8A;text-transform:uppercase}
+#pp-board .ppb-mid{width:clamp(150px,24vw,300px);flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:1vh;padding:2vh 1vw;border-left:1px solid rgba(255,255,255,.08);border-right:1px solid rgba(255,255,255,.08);background:#0B0B0B}
+#pp-board .ppb-label{font-size:clamp(10px,3.2vh,18px);font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--t-primary);text-align:center}
+#pp-board .ppb-label.hot{background:var(--t-primary);color:#000;border-radius:999px;padding:.3em .9em}
+#pp-board .ppb-sets{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#pp-board .ppb-sets span{font-size:clamp(11px,3.2vh,18px);font-weight:900;padding:.2em .6em;border-radius:999px;border:1px solid rgba(255,255,255,.15);color:#CFCFCF;font-variant-numeric:tabular-nums}
+#pp-board .ppb-setswon{font-size:clamp(20px,10vh,64px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+#pp-board .ppb-setswon small{display:block;text-align:center;font-size:.22em;letter-spacing:.2em;color:#8A8A8A;text-transform:uppercase;margin-top:.4em}
+#pp-board .ppb-clock{font-size:clamp(14px,6vh,36px);font-weight:900;font-variant-numeric:tabular-nums;color:#E0E0E0}
+#pp-board .ppb-serve{font-size:clamp(10px,3vh,16px);font-weight:800;text-align:center;color:var(--t-primary);line-height:1.25}
+#pp-board .ppb-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#pp-board .ppb-tools button{min-width:48px;min-height:48px;border-radius:24px;background:#1C1C1C;border:1px solid rgba(255,255,255,.1);color:#E0E0E0;display:flex;align-items:center;justify-content:center;font-family:inherit}
+#pp-board .ppb-tools button.on{background:var(--t-primary);color:#000;border-color:transparent}
+#pp-board .ppb-tools .material-symbols-outlined{font-size:22px}
+#pp-board .ppb-lockhint{position:absolute;bottom:3vh;left:0;right:0;text-align:center;font-size:12px;font-weight:800;color:#8A8A8A;opacity:0;transition:opacity .2s}
+#pp-board .ppb-lockhint.show{opacity:1}
+@media (orientation:portrait){
+  #pp-board{flex-direction:column}
+  #pp-board .ppb-mid{width:auto;flex-direction:row;flex-wrap:wrap;justify-content:center;border:none;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);padding:1.5vh 3vw;gap:1.5vh 4vw}
+  #pp-board .ppb-pts{font-size:min(24vh,38vw)}
+  #pp-board .ppb-games{font-size:clamp(14px,5vh,48px)}
+  #pp-board .ppb-setswon{font-size:clamp(20px,5vh,48px)}
+}
 </style>
 </head>
 <body style="background:#0e0e0e;margin:0;padding:0;position:relative;">
@@ -284,7 +323,9 @@ const defaultState = () => ({
     heartRate:0, calories:0, distanceKm:0.0,
     momentum:[],
     serveTimerEnabled:false, serveTimerSeconds:20,
-    firstServeFault:false
+    firstServeFault:false,
+    // 7.2.8: vibracion por evento y marcador grande al girar el movil
+    haptics:true, bigBoardAuto:true, boardLocked:false
 });
 
 let timerInterval = null, betweenInterval = null;
@@ -354,7 +395,7 @@ const PP_PROTO = 3;
  * podia distinguir de una vieja y se perdia tiempo persiguiendo fallos ya
  * arreglados.
  */
-const WEB_VERSION = '7.2.7';
+const WEB_VERSION = '7.2.8';
 
 /** "7.1.0" en la app (la version instalada); "7.1.0 · web" en el navegador. */
 function versionLabel(){
@@ -2553,6 +2594,7 @@ function newMatch(){
         ns.bestOf=(S.bestOf===1||S.bestOf===3||S.bestOf===5)?S.bestOf:3;
         ns.soundEnabled=S.soundEnabled; ns.voiceMuted=!!S.voiceMuted;
         ns.goldenPoint=S.goldenPoint;
+        ns.haptics=S.haptics!==false; ns.bigBoardAuto=S.bigBoardAuto!==false; ns.boardLocked=!!S.boardLocked;
         // Preservar nombres de equipos/jugadores
         ['teamA','teamB'].forEach(t=>{
             ns[t].name=S[t].name||i('team'+t);
@@ -2577,6 +2619,7 @@ function resetMatch(){
         ns.syncRev = (S.syncRev|0) + 1;
         ns.lang=S.lang||'es'; ns.theme=S.theme||'neon';
         ['teamA','teamB'].forEach(t=>{ ns[t].name=S[t].name||i('team'+t); ns[t].playerA=S[t].playerA||''; ns[t].playerB=S[t].playerB||''; });
+        ns.haptics=S.haptics!==false; ns.bigBoardAuto=S.bigBoardAuto!==false; ns.boardLocked=!!S.boardLocked;
         ns.soundEnabled=S.soundEnabled; ns.voiceMuted=!!S.voiceMuted; ns.brightness=S.brightness; ns.goldenPoint=S.goldenPoint; ns.bestOf=S.bestOf||3;
         S=ns; saveState(); render();
     });
@@ -6773,6 +6816,13 @@ const HomeView=()=>{
                 <span style="font-size:14px">🎾</span>
                 <span class="text-[11px] md:text-base lg:text-xl font-black uppercase tracking-wider truncate" style="max-width:70vw">${i2('Saca','Serves')} ${wEsc(nombreSacador())}${textoLado()?' · '+textoLado():''}</span>
             </button>`:''}
+            <!-- 7.2.8: marcador a pantalla completa (en el movil sale solo al girarlo) -->
+            <button onclick="PPBoard.open()" class="mx-auto mt-1 flex items-center gap-1.5 px-4 rounded-full scale-press"
+                style="min-height:40px;color:${tc.muted()};background:${tc.surf()};border:1px solid ${tc.border()}"
+                title="${i2('Marcador a pantalla completa para verlo desde la pista','Full-screen scoreboard to watch from the court')}">
+                <span class="material-symbols-outlined text-[18px]">scoreboard</span>
+                <span class="text-[10px] md:text-sm font-black uppercase tracking-wider">${i2('Marcador grande','Big scoreboard')}</span>
+            </button>
         </div>
         </div> <!-- End of LEFT PANEL -->
 
@@ -7344,6 +7394,27 @@ const SettingsView=()=>`
             <div class="flex items-center gap-3"><span class="material-symbols-outlined text-[18px] text-on-surface-variant filled">${S.soundEnabled?'volume_up':'volume_off'}</span><span class="text-sm font-bold text-on-surface">${i('sound')}</span></div>
             <button onclick="S.soundEnabled=!S.soundEnabled;saveState();render();" class="scale-press"><span class="material-symbols-outlined text-[28px] ${S.soundEnabled?'text-primary filled':'text-outline'}">${S.soundEnabled?'toggle_on':'toggle_off'}</span></button>
         </div>
+        <!-- 7.2.8: vibracion por evento y marcador grande al girar -->
+        <div class="flex items-center justify-between py-2 border-b border-white/5">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant filled">graphic_eq</span>
+                <div>
+                    <div class="text-sm font-bold text-on-surface">${i2('Vibración','Vibration')}</div>
+                    <div class="text-[10px]" style="color:${tc.muted()}">${i2('Distinta en punto, juego, set y fin; suave si el punto llega del reloj','Different for point, game, set and match; soft when the point comes from the watch')}</div>
+                </div>
+            </div>
+            <button onclick="S.haptics=(S.haptics===false);saveState();render();if(S.haptics!==false)PPHaptics.play('game');" class="scale-press"><span class="material-symbols-outlined text-[28px] ${S.haptics!==false?'text-primary filled':'text-outline'}">${S.haptics!==false?'toggle_on':'toggle_off'}</span></button>
+        </div>
+        <div class="flex items-center justify-between py-2 border-b border-white/5">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant filled">devices</span>
+                <div>
+                    <div class="text-sm font-bold text-on-surface">${i2('Marcador grande al girar','Big scoreboard on rotate')}</div>
+                    <div class="text-[10px]" style="color:${tc.muted()}">${i2('Con el móvil en horizontal, el marcador a pantalla completa','With the phone sideways, the full-screen scoreboard')}</div>
+                </div>
+            </div>
+            <button onclick="S.bigBoardAuto=(S.bigBoardAuto===false);saveState();render();" class="scale-press"><span class="material-symbols-outlined text-[28px] ${S.bigBoardAuto!==false?'text-primary filled':'text-outline'}">${S.bigBoardAuto!==false?'toggle_on':'toggle_off'}</span></button>
+        </div>
         <div class="flex items-center justify-between py-2 border-b border-white/5">
             <div class="flex items-center gap-3">
                 <span class="material-symbols-outlined text-[18px] text-on-surface-variant filled">${S.voiceMuted?'volume_off':'record_voice_over'}</span>
@@ -7728,6 +7799,199 @@ let _lastView = null;
 // varios en vuelo al arrancar con sesion: syncNow repinta al empezar y al
 // acabar- le arrancaria el splash de debajo a media animacion. Se ignoran:
 // el estado se actualiza igual y el propio splash pinta lo que haya al soltar.
+// ═══════════════════════════════════════════
+// VIBRACIONES POR EVENTO (7.2.8)
+// ═══════════════════════════════════════════
+// No se engancha a cada funcion que suma puntos: compara el marcador antes
+// y despues de cada repintado. Asi vibra igual si el punto se marca aqui,
+// con la voz, desde el marcador grande o llega del reloj (en ese caso, un
+// toque mas suave: sabes que ha entrado sin mirar). Deshacer y corregir no
+// vibran.
+const PPHaptics = {
+    last: null,
+    // Patrones en ms: vibra, pausa, vibra... (igual que navigator.vibrate)
+    patterns: { point:[35], remote:[25], game:[55,90,55], set:[70,80,70,80,70], match:[380,120,140,120,380] },
+    amp: { remote:90 },
+    sig(){
+        const tb = S.tiebreakPoints||{};
+        return {
+            pA:S.teamA.points|0, pB:S.teamB.points|0, adv:S.advantage||null, deuce:!!S.deuce,
+            tA:tb.A|0, tB:tb.B|0, gA:S.teamA.games|0, gB:S.teamB.games|0,
+            sets:(S.setsHistory||[]).length, over:!!S.matchOver, hist:(S.history||[]).length
+        };
+    },
+    play(kind){
+        if(S.haptics===false) return;
+        const p = this.patterns[kind]; if(!p) return;
+        try{
+            const b = (typeof window!=='undefined') ? window.AndroidBridge : null;
+            if(b && b.vibratePattern){ b.vibratePattern(p.join(','), this.amp[kind]||-1); return; }
+            if(b && b.vibrate){
+                // App antigua sin patrones: un pulso por cada tramo de vibracion
+                let t=0; p.forEach((ms,k)=>{ if(k%2===0) setTimeout(()=>b.vibrate(ms), t); t+=ms; });
+                return;
+            }
+            if(navigator.vibrate) navigator.vibrate(p);
+        }catch(e){}
+    },
+    /** Devuelve el evento ('point', 'remote', 'game', 'set', 'match') o null. */
+    detect(o, n, remote){
+        if(!o) return null;
+        if(n.over && !o.over) return 'match';
+        if(n.sets > o.sets) return 'set';
+        if(n.sets < o.sets) return null;
+        const g=n.gA+n.gB, go=o.gA+o.gB;
+        if(g > go) return 'game';
+        if(g < go) return null;
+        // Deshacer saca una foto del historial: eso no es un punto
+        if(!remote && n.hist < o.hist) return null;
+        const p=n.pA+n.pB+n.tA+n.tB, po=o.pA+o.pB+o.tA+o.tB;
+        if(p > po) return remote ? 'remote' : 'point';
+        // En iguales los puntos no cambian (3-3): cambia la ventaja
+        if(p === po && (n.adv!==o.adv || n.deuce!==o.deuce) && n.deuce) return remote ? 'remote' : 'point';
+        return null;
+    },
+    check(){
+        const n=this.sig(), o=this.last; this.last=n;
+        const remote = !!(window.PPSync && PPSync._applyingRemote);
+        const ev = this.detect(o, n, remote);
+        if(ev) this.play(ev);
+    }
+};
+
+// ═══════════════════════════════════════════
+// MARCADOR GRANDE (7.2.8)
+// ═══════════════════════════════════════════
+// Al girar el movil en horizontal durante el partido (o con el boton
+// "Marcador grande" en tablet, web o tele) se ve el marcador a pantalla
+// completa para seguirlo desde la pista. Lee el mismo estado S que el resto
+// de la app, asi que lo que llega del reloj se ve al momento.
+const PPBoard = {
+    manual:false, dismissed:false, el:null, clock:null, wake:null, immersive:false, hintT:null,
+    isLandscapePhone(){ return window.innerWidth > window.innerHeight && window.innerHeight <= 540; },
+    shouldShow(){
+        if(typeof _splashing!=='undefined' && _splashing) return false;
+        if(S.currentView!=='home') return false;
+        if(this.manual) return true;
+        if(this.dismissed) return false;
+        return S.bigBoardAuto!==false && this.isLandscapePhone();
+    },
+    update(){ if(this.shouldShow()) this.show(); else this.hide(); },
+    open(){ this.manual=true; this.dismissed=false; this.update(); },
+    close(){
+        this.manual=false;
+        // Cerrado a mano con el movil en horizontal: no vuelve a salir solo
+        // hasta que se ponga en vertical y se gire otra vez.
+        if(this.isLandscapePhone()) this.dismissed=true;
+        try{ if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); }catch(e){}
+        this.update();
+    },
+    onResize(){
+        if(!(window.innerWidth > window.innerHeight)) this.dismissed=false;
+        this.update();
+    },
+    show(){
+        if(!this.el){
+            this.el=document.createElement('div');
+            this.el.id='pp-board';
+            document.body.appendChild(this.el);
+        }
+        this.paint();
+        if(!this.clock) this.clock=setInterval(()=>this.tick(),1000);
+        this.setImmersive(true);
+        this.keepAwake(true);
+    },
+    hide(){
+        if(this.el){ this.el.remove(); this.el=null; }
+        if(this.clock){ clearInterval(this.clock); this.clock=null; }
+        this.setImmersive(false);
+        this.keepAwake(false);
+    },
+    setImmersive(on){
+        if(this.immersive===on) return;
+        this.immersive=on;
+        try{ const b=window.AndroidBridge; if(b && b.setImmersive) b.setImmersive(!!on); }catch(e){}
+    },
+    keepAwake(on){
+        // En la app la pantalla ya no se apaga (FLAG_KEEP_SCREEN_ON); en la
+        // web se pide al navegador mientras el marcador esta abierto.
+        try{
+            if(on && !this.wake && navigator.wakeLock && !window.AndroidBridge){
+                navigator.wakeLock.request('screen').then(w=>{ this.wake=w; }).catch(()=>{});
+            } else if(!on && this.wake){ this.wake.release().catch(()=>{}); this.wake=null; }
+        }catch(e){}
+    },
+    fullscreen(){
+        try{
+            if(document.fullscreenElement) document.exitFullscreen();
+            else if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+        }catch(e){}
+    },
+    tap(team){
+        if(S.boardLocked){
+            const h=this.el && this.el.querySelector('.ppb-lockhint');
+            if(h){ h.classList.add('show'); clearTimeout(this.hintT); this.hintT=setTimeout(()=>h.classList.remove('show'),1500); }
+            return;
+        }
+        if(S.matchOver) return;
+        const side=this.el && this.el.querySelector('.ppb-'+team);
+        if(side){ side.classList.add('flash'); setTimeout(()=>side.classList.remove('flash'),160); }
+        addPoint(team);
+    },
+    toggleLock(){ S.boardLocked=!S.boardLocked; saveStateOnly(); this.paint(); },
+    tick(){
+        const c=this.el && this.el.querySelector('.ppb-clock');
+        if(c) c.textContent=formatTime(S.gameTime||0);
+    },
+    side(t){
+        const team=S['team'+t]||{}, sc=getScoreDisplay();
+        const srv = !S.matchOver && S.serving===t;
+        const players=[team.playerA,team.playerB].filter(Boolean).map(wEsc).join(' / ');
+        const games = team.games|0;
+        const pts = S.matchOver ? (S.matchWinner===t ? '🏆' : '') : (t==='A'?sc.scoreA:sc.scoreB);
+        return `<div class="ppb-side ppb-${t}${srv?' srv':''}" onclick="PPBoard.tap('${t}')">
+            <div class="ppb-name">${srv?'<i class="ppb-ball"></i>':''}<span>${wEsc(team.name||('Pareja '+t))}</span></div>
+            ${players?`<div class="ppb-players">${players}</div>`:''}
+            <div class="ppb-pts">${pts}</div>
+            <div class="ppb-games"><small>${i('games')}</small>${games}</div>
+        </div>`;
+    },
+    paint(){
+        if(!this.el) return;
+        const sc=getScoreDisplay();
+        const sA=S.setsHistory.filter(s=>s.winner==='A').length;
+        const sB=S.setsHistory.filter(s=>s.winner==='B').length;
+        let label, hot=false;
+        if(S.matchOver){ label=i2('Fin del partido','Match over'); hot=true; }
+        else if(sc.label){ label=sc.label; hot=true; }
+        else label=i('set')+' '+(S.currentSet||1)+(S.bestOf>1?' / '+S.bestOf:'');
+        const sets=(S.setsHistory||[]).map(x=>`<span>${x.a}-${x.b}${x.tiebreak?'·T':''}</span>`).join('');
+        const lado = (!S.matchOver && typeof textoLado==='function') ? textoLado() : '';
+        const saca = (!S.matchOver && typeof nombreSacador==='function') ? `🎾 ${i2('Saca','Serves')} ${wEsc(nombreSacador())}${lado?' · '+lado:''}` : '';
+        const glow = (typeof tc!=='undefined' && tc.glow) ? tc.glow() : 'rgba(0,253,135,.25)';
+        this.el.style.setProperty('--ppb-glow', glow);
+        const web = !window.AndroidBridge;
+        this.el.innerHTML = `${this.side('A')}
+            <div class="ppb-mid">
+                <div class="ppb-label${hot?' hot':''}">${wEsc(label)}</div>
+                <div class="ppb-setswon">${sA} · ${sB}<small>${i('sets')}</small></div>
+                ${sets?`<div class="ppb-sets">${sets}</div>`:''}
+                <div class="ppb-clock">${formatTime(S.gameTime||0)}</div>
+                ${saca?`<div class="ppb-serve">${saca}</div>`:''}
+                <div class="ppb-tools">
+                    <button onclick="event.stopPropagation();undoPoint()" title="${i('undo')}"><span class="material-symbols-outlined">undo</span></button>
+                    <button class="${S.boardLocked?'on':''}" onclick="event.stopPropagation();PPBoard.toggleLock()" title="${S.boardLocked?i2('Desbloquear: tocar suma puntos','Unlock: tapping scores'):i2('Bloquear: solo mirar','Lock: view only')}"><span class="material-symbols-outlined">${S.boardLocked?'lock':'lock_open'}</span></button>
+                    ${web?`<button onclick="event.stopPropagation();PPBoard.fullscreen()" title="${i2('Pantalla completa','Full screen')}"><span class="material-symbols-outlined">square</span></button>`:''}
+                    <button onclick="event.stopPropagation();PPBoard.close()" title="${i2('Cerrar','Close')}"><span class="material-symbols-outlined">close</span></button>
+                </div>
+            </div>
+            ${this.side('B')}
+            <div class="ppb-lockhint">🔒 ${i2('Bloqueado: toca el candado para marcar desde aquí','Locked: tap the padlock to score from here')}</div>`;
+        if(typeof paintIcons==='function') paintIcons(this.el);
+    }
+};
+window.addEventListener('resize', ()=>{ try{ PPBoard.onResize(); }catch(e){} });
+
 let _splashing = false;
 function render(){
     if(_splashing) return;
@@ -7779,6 +8043,9 @@ function render(){
     if(newScroll && saveScroll > 0) newScroll.scrollTop = saveScroll;
 
     if(S.brightness!==100) document.documentElement.style.filter=`brightness(${S.brightness/100})`;
+    // 7.2.8: vibracion segun lo que ha pasado y marcador grande al dia
+    try{ PPHaptics.check(); }catch(e){}
+    try{ PPBoard.update(); }catch(e){}
     // Spectator: disable all interactive buttons except nav
     if(SPECTATOR){
         document.querySelectorAll('button').forEach(b=>{

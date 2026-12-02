@@ -43,6 +43,16 @@ import padelpulseapp2.netlify.app.ui.PPStatusPill
 fun PadelApp(engine: GameEngine, activity: MainActivity) {
     val accent = ThemeUtils.getColor(engine.theme)
 
+    // 7.2.8: vibracion por evento. Mira el marcador entero, venga el cambio
+    // del dedo, la corona, la voz o el movil (ScoreHaptics decide cual).
+    LaunchedEffect(engine) {
+        var last: ScoreHaptics.Sig? = null
+        snapshotFlow { ScoreHaptics.sig(engine) }.collect { n ->
+            ScoreHaptics.check(activity, last, n, engine.hapticsEnabled)
+            last = n
+        }
+    }
+
     // Un estado de scroll POR PANTALLA. Compartir uno solo hacia que el
     // indicador de desplazamiento no siguiera a la lista que se estaba viendo
     // (Play rechazo la app por "falta la barra de desplazamiento"), y ademas
