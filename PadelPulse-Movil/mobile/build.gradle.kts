@@ -25,8 +25,8 @@ android {
         targetSdk = 36
         // Serie propia del movil. Debe ser DISTINTO al del reloj, que va en la
         // misma serie x10: movil 518, reloj 5180.
-        versionCode = 725
-        versionName = "7.2.5"
+        versionCode = 727
+        versionName = "7.2.7"
     }
 
     signingConfigs {
