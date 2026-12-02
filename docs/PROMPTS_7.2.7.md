@@ -1,63 +1,42 @@
 # Prompts de la 7.2.7 (móvil 727, reloj 7270)
 
-## A. Android Studio (Gemini), sobre el proyecto local de la 7.2.6
+La 7.2.8 tiene los suyos en `docs/PROMPTS_7.2.8.md` (rama `claude/padelpulse-7.2.8`).
+
+## A. Android Studio (Gemini): compilar la 7.2.7 desde el repo
+
+Decidido el 2 dic: la 7.2.7 sale del repositorio, no de la 7.2.6 local.
+
+Antes de pegar el prompt:
+1. Descomprime `PadelPulse-7.2.7.zip` en `C:\PadelPulse\7.2.7\`. Lleva `PadelPulse-Movil`,
+   `PadelPulse-WearOS`, `tools` y `docs`.
+2. Copia tu `keystore.properties` y tu `padelpulse.jks` dentro de `PadelPulse-Movil\` y de
+   `PadelPulse-WearOS\`, igual que en tu proyecto de siempre. No van en el ZIP.
+3. Abre `PadelPulse-WearOS` en Android Studio. Cuando termines, haz lo mismo con
+   `PadelPulse-Movil`, en otra ventana.
 
 ```
-Proyecto PadelPulse Live: módulo del reloj (PadelPulse-WearOS) y módulo del móvil
-(PadelPulse-Movil). Prepara la versión 7.2.7.
-NO toques el applicationId, ni keystore.properties, ni padelpulse.jks.
-Explícame cada cambio antes de aplicarlo.
+Proyecto PadelPulse Live 7.2.7 (reloj PadelPulse-WearOS y móvil PadelPulse-Movil), en
+C:\PadelPulse\7.2.7\. NO cambies código, ni el applicationId, ni el keystore: solo comprueba
+y compila.
 
-1. RELOJ. PadelPulse-WearOS/app/src/main/AndroidManifest.xml
-   - En el <activity> de .MainActivity, quita android:screenOrientation="portrait" y
-     tools:ignore="LockedOrientationActivity". En Wear OS no aporta nada, y Play lo
-     convierte en la función obligatoria screen.portrait, que los relojes no tienen.
-   - Justo debajo de
-     <uses-feature android:name="android.hardware.type.watch" android:required="true" />
-     añade:
-     <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
-   - Comprueba que no queda ningún otro android:screenOrientation en el reloj.
-
-2. RELOJ. Aviso de saque del marcador (ScoreRound.kt, el aviso "🎾 SACA ...").
-   Google lo rechaza porque en un reloj redondo, con la fuente por defecto, sale arriba
-   del todo, es más ancho que el círculo, se corta por los lados y tapa la hora.
-   - Colócalo dentro de la zona segura: centro vertical en -0.25 del radio (nunca más
-     arriba de -0.3) y ancho máximo del 62 % del diámetro de la pantalla.
-   - Texto en una línea con FitText: que encoja, nunca que se corte. Mantén el padding
-     horizontal.
-   - Que no tape la hora.
-   - Revisa el resto de pantallas del reloj (marcador, menú, ajustes, final de partido)
-     con fuente normal y grande: ningún texto ni botón puede salirse del círculo.
-
-3. VERSIONES (tienen que cuadrar todas):
+1. Comprueba y dime los valores:
    - PadelPulse-Movil/mobile/build.gradle.kts: versionCode 727, versionName "7.2.7"
-   - PadelPulse-WearOS/app/build.gradle.kts:   versionCode 7270, versionName "7.2.7"
-   - APP_VERSION = "7.2.7" en los dos MainActivity.kt (móvil y reloj)
-   - WEB_VERSION = '7.2.7' en PadelPulse-Movil/mobile/src/main/assets/code.html
-
-4. En la terminal (Git Bash), desde la raíz del proyecto:
+   - PadelPulse-WearOS/app/build.gradle.kts: versionCode 7270, versionName "7.2.7"
+   - PadelPulse-WearOS/app/src/main/AndroidManifest.xml: sin android:screenOrientation y con
+     <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
+2. En la terminal (Git Bash), desde C:\PadelPulse\7.2.7\:
    bash tools/antes-de-compilar.sh
-   No puede salir ningún FALLO. Si el script no tiene la comprobación de
-   screenOrientation, copia tools/antes-de-compilar.sh de la rama
-   claude/padelpulse-7.2.4-eliminar-cuenta del repo.
-
-5. Build > Clean Project y después Build > Generate Signed App Bundle, una vez por módulo
-   (mobile y app del reloj), con padelpulse.jks. Variante release.
-
-6. Abre el AAB del reloj con Build > Analyze APK > AndroidManifest.xml y confirma:
-   - versionCode 7270 y versionName 7.2.7
-   - <uses-feature android:name="android.hardware.screen.portrait" android:required="false"/>
-   - <uses-feature android:name="android.hardware.type.watch" android:required="true"/>
-   - ningún android:screenOrientation
-   Dime dónde ha guardado los dos .aab.
-
-7. Prueba el reloj en los emuladores "Wear OS Large Round" y "Wear OS Small Round", con la
-   fuente normal y con la grande (Ajustes del reloj > Pantalla > Tamaño de fuente).
-
-8. Git > Commit (todo salvo keystore.properties y *.jks) con el mensaje
-   "7.2.7: reloj sin screen.portrait obligatorio y aviso de saque dentro del círculo"
-   y Git > Push a una rama NUEVA llamada padelpulse-7.2.7 en origin.
+   No puede salir ningún FALLO. Los avisos de keystore.properties no cuentan si ya lo has
+   copiado.
+3. Build > Clean Project y Build > Generate Signed App Bundle, variante release, con
+   padelpulse.jks. Una vez en PadelPulse-WearOS (módulo app) y otra en PadelPulse-Movil
+   (módulo mobile).
+4. Abre el AAB del reloj con Build > Analyze APK > AndroidManifest.xml y confirma:
+   versionCode 7270, screen.portrait con required="false" y ningún screenOrientation.
+5. Dime dónde ha guardado los dos .aab.
 ```
+
+Después, pásale a Claude los dos AAB para revisarlos antes de subirlos a Play.
 
 ### Capturas para Play (a mano, en el emulador redondo)
 1. Abre la app en el emulador «Wear OS Large Round» con un partido empezado.
