@@ -1,6 +1,6 @@
 # Memoria del proyecto: PadelPulse Live
 
-Última actualización: 22 de noviembre de 2026.
+Última actualización: 2 de diciembre de 2026.
 
 ## Qué es
 - Dos apps con el **mismo applicationId** `padelpulseapp2.netlify.app` y una sola ficha en Play
@@ -27,8 +27,14 @@
 | 7.2.3 | 723 / 7230 | repo | publicada |
 | 7.2.4 | 724 / 7240 | rama `claude/padelpulse-apps-coordination-dixwgy` | **rechazada el 14 nov**: capturas de Wear con marco, descripción sin el tile |
 | 7.2.5 | 725 / 7250 | rama `claude/padelpulse-7.2.4-eliminar-cuenta` | nunca se subió |
-| 7.2.6 | 726 / 7260 | **solo en el ordenador de Edu (no está en GitHub)** | **rechazada el 22 nov** (ver abajo) y bloqueada por `screen.portrait` |
-| 7.2.7 | 727 / 7270 | pendiente de compilar | — |
+| 7.2.6 | 726 / 7260 | **solo en el ordenador de Edu (no está en GitHub)**. Se abandona | **rechazada el 22 nov** (ver abajo) y bloqueada por `screen.portrait` |
+| 7.2.7 | 727 / 7270 | rama `claude/padelpulse-7.2.4-eliminar-cuenta` (commit 2f28270) | pendiente de compilar y enviar |
+| 7.2.8 | 728 / 7280 | rama `claude/padelpulse-7.2.8` | en desarrollo: marcador grande y vibraciones |
+
+**Decisión del 2 dic:** el repositorio vuelve a ser la fuente de verdad. La 7.2.7 se hace desde la
+7.2.5 del repo (más el arreglo de `screen.portrait` y las versiones), y lo que Gemini cambió en local
+para la 7.2.6 se pierde. El aviso de saque del repo (centrado en −0.3 del radio, con el 70 % del
+ancho y `FitText`) cabe en los relojes redondos.
 
 ## Bloqueo de la 7.2.6 (7260)
 1. **Aviso de Play Console** al enviar: «android.hardware.screen.portrait afecta a los usuarios
@@ -68,3 +74,21 @@
 ## Correo
 - Los avisos de Google Play llegan a la cuenta personal de Gmail de Edu. El conector de Gmail de
   Claude está enlazado a esa cuenta desde el 22 de noviembre.
+
+## 7.2.8 (rama `claude/padelpulse-7.2.8`)
+- **Marcador grande** (móvil, tablet y web): es una capa `#pp-board` fuera de `#app`, en `code.html`
+  (`PPBoard`).
+  - Sale solo al girar el móvil en horizontal durante el partido (si el alto es de 540 px o menos),
+    o con el botón «Marcador grande».
+  - Al tocar una mitad se suma el punto; tiene deshacer y un candado.
+  - En la app oculta las barras del sistema (`AndroidBridge.setImmersive`); en la web pide el
+    wake lock.
+  - Ajuste: «Marcador grande al girar» (`S.bigBoardAuto`).
+- **Vibraciones por evento**: `PPHaptics` en el móvil y `ScoreHaptics.kt` en el reloj.
+  - Comparan el marcador antes y después de cada cambio, así que cubren dedo, voz, corona y el
+    otro dispositivo sin vibrar dos veces.
+  - Patrones: punto 35–40 ms; punto que llega del otro dispositivo, suave; juego, dos toques;
+    set, tres; fin, patrón largo; cambio de saque a mano, solo en el reloj.
+  - Deshacer, restar y corregir no vibran.
+  - Ajuste «Vibración» en los dos (`S.haptics`, `engine.hapticsEnabled`).
+  - Puente nuevo en el móvil: `AndroidBridge.vibratePattern(csv, amplitud)`.

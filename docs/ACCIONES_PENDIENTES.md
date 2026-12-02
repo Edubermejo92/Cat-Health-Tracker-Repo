@@ -1,19 +1,16 @@
 # Acciones pendientes: PadelPulse Live
 
-Última actualización: 22 de noviembre de 2026. Los prompts están en `docs/PROMPTS_7.2.7.md`.
+Última actualización: 2 de diciembre de 2026. Los prompts están en `docs/PROMPTS_7.2.7.md`.
 
-## 1. Versión 7.2.7 (móvil 727, reloj 7270), sobre el proyecto local de la 7.2.6
-- [ ] **Edu, en Android Studio**, sobre la copia local de la 7.2.6:
-  - [ ] Quitar `android:screenOrientation` del `MainActivity` del reloj y añadir
-        `screen.portrait` con `required="false"`.
-  - [ ] Bajar y estrechar el aviso de saque del marcador para que no se corte en relojes redondos.
-  - [ ] Subir las versiones a 7.2.7 (727 / 7270), `APP_VERSION` y `WEB_VERSION`.
-  - [ ] Pasar `tools/antes-de-compilar.sh` sin ningún FALLO.
-- [ ] Generar los **dos AAB firmados con `padelpulse.jks`** (Build > Generate Signed App Bundle).
-- [ ] Comprobar con Build > Analyze APK que el manifiesto del reloj lleva `screen.portrait` con
-      `required="false"` y no tiene `screenOrientation`. O pasarle el AAB a Claude para que lo revise.
-- [ ] Subir la 7.2.7 a GitHub en una rama nueva (`padelpulse-7.2.7`), para que el repo deje de ir
-      por detrás del código real.
+## 1. Versión 7.2.7 (móvil 727, reloj 7270), desde el repo
+Decidido el 2 dic: se hace desde la 7.2.5 del repo, no desde la 7.2.6 local.
+- [x] Código listo en la rama `claude/padelpulse-7.2.4-eliminar-cuenta`:
+  - reloj sin `screenOrientation` y con `screen.portrait` opcional;
+  - versiones 7.2.7 en los dos módulos, en `APP_VERSION` y en `WEB_VERSION`;
+  - `tools/antes-de-compilar.sh` sin ningún FALLO.
+- [ ] **Edu:** abrir esa rama (o el ZIP de entrega) en Android Studio y generar los **dos AAB
+      firmados con `padelpulse.jks`**. Prompt en `docs/PROMPTS_7.2.7.md`.
+- [ ] Pasarle los dos AAB a Claude para revisar el manifiesto y las versiones.
 - [ ] Probar en los emuladores «Wear OS Large Round» y «Small Round», con fuente normal y grande:
       no se puede cortar ningún texto ni botón.
 
@@ -39,15 +36,17 @@ Se hacen después de que Play apruebe la 7.2.7, y siempre sobre el código real 
 Regla: copiamos **funciones**, no el aspecto. Nada de su nombre, textos, iconos, estructura de
 pantallas idéntica ni su catálogo de palas: Google Play rechaza las apps que imitan a otras.
 
-### 7.2.8 · «En pista» (móvil 728, reloj 7280)
-- [ ] **Marcador grande** en horizontal (móvil) y en tablet, también en la web.
+### 7.2.8 · «En pista» (móvil 728, reloj 7280), rama `claude/padelpulse-7.2.8`
+Primera tanda hecha el 2 dic: marcador grande y vibraciones. Se compila después de que Play apruebe
+la 7.2.7.
+- [x] **Marcador grande** en horizontal (móvil) y en tablet, también en la web.
   - A pantalla completa y con la pantalla siempre encendida.
   - Puntos enormes, juegos y sets, nombres, pelota en quien saca y desde qué lado, reloj y aviso
     de súper tie-break.
   - Cada mitad mirando a una pareja.
   - Zonas grandes para marcar y botón de deshacer.
   - Se sincroniza con el reloj con el protocolo actual.
-- [ ] **Vibraciones distintas** según el evento: punto, juego, set, fin de partido y cambio de
+- [x] **Vibraciones distintas** según el evento: punto, juego, set, fin de partido y cambio de
       saque. Un toque suave cuando el punto llega del otro dispositivo. Interruptor en Ajustes
       del reloj y del móvil.
 - [ ] **Partidas guardadas**:
@@ -100,6 +99,9 @@ pantallas idéntica ni su catálogo de palas: Google Play rechaza las apps que i
       demasiado trabajo para lo que aportan ahora.
 
 ## Hecho
+- [x] 2 dic: 7.2.7 lista desde el repo (727/7270).
+- [x] 2 dic: 7.2.8, primera tanda (marcador grande y vibraciones en móvil, web y reloj), probada en
+      navegador con Playwright y con la lógica del reloj probada con kotlinc.
 - [x] 22 nov: localizada la causa del aviso `screen.portrait` (orientación fija en `MainActivity`
       del reloj) y comprobada en el AAB 7260.
 - [x] 22 nov: arreglado el manifiesto del reloj en el repo y añadida la comprobación a
