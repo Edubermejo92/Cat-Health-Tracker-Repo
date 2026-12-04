@@ -235,20 +235,27 @@ input[type=text]{-webkit-user-select:text;user-select:text;}
 #pp-board .ppb-side.srv .ppb-pts{color:var(--t-primary);text-shadow:0 0 40px var(--ppb-glow)}
 #pp-board .ppb-games{display:flex;align-items:baseline;gap:.5em;font-weight:900;font-size:clamp(14px,8vh,56px);font-variant-numeric:tabular-nums}
 #pp-board .ppb-games small{font-size:.32em;letter-spacing:.15em;color:#8A8A8A;text-transform:uppercase}
-#pp-board .ppb-mid{width:clamp(150px,24vw,300px);flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:1vh;padding:2vh 1vw;border-left:1px solid rgba(255,255,255,.08);border-right:1px solid rgba(255,255,255,.08);background:#0B0B0B}
+#pp-board .ppb-mid{width:clamp(200px,30vw,330px);flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:1vh;padding:2vh 1vw;border-left:1px solid rgba(255,255,255,.08);border-right:1px solid rgba(255,255,255,.08);background:#0B0B0B}
 #pp-board .ppb-label{font-size:clamp(10px,3.2vh,18px);font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--t-primary);text-align:center}
 #pp-board .ppb-label.hot{background:var(--t-primary);color:#000;border-radius:999px;padding:.3em .9em}
 #pp-board .ppb-sets{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 #pp-board .ppb-sets span{font-size:clamp(11px,3.2vh,18px);font-weight:900;padding:.2em .6em;border-radius:999px;border:1px solid rgba(255,255,255,.15);color:#CFCFCF;font-variant-numeric:tabular-nums}
-#pp-board .ppb-setswon{font-size:clamp(20px,10vh,64px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+#pp-board .ppb-setswon{font-size:clamp(20px,8vh,56px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
 #pp-board .ppb-setswon small{display:block;text-align:center;font-size:.22em;letter-spacing:.2em;color:#8A8A8A;text-transform:uppercase;margin-top:.4em}
-#pp-board .ppb-clock{font-size:clamp(14px,6vh,36px);font-weight:900;font-variant-numeric:tabular-nums;color:#E0E0E0}
+#pp-board .ppb-clock{white-space:nowrap;font-size:clamp(14px,6vh,36px);font-weight:900;font-variant-numeric:tabular-nums;color:#E0E0E0}
 #pp-board .ppb-serve{font-size:clamp(10px,3vh,16px);font-weight:800;text-align:center;color:var(--t-primary);line-height:1.25}
-#pp-board .ppb-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-#pp-board .ppb-tools button{min-width:48px;min-height:48px;border-radius:24px;background:#1C1C1C;border:1px solid rgba(255,255,255,.1);color:#E0E0E0;display:flex;align-items:center;justify-content:center;font-family:inherit}
+#pp-board .ppb-tools{display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:6px;width:100%}
+#pp-board .ppb-tools button{min-width:44px;min-height:44px;border-radius:22px;background:#1C1C1C;border:1px solid rgba(255,255,255,.1);color:#E0E0E0;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:11px;font-weight:900;letter-spacing:.04em}
+#pp-board .ppb-row{display:flex;align-items:center;justify-content:center;gap:14px;width:100%}
+#pp-board .ppb-minus{min-width:48px;min-height:48px;border-radius:24px;background:#1C1C1C;border:1px solid rgba(255,113,108,.35);color:#FF8A85;display:flex;align-items:center;justify-content:center;font-family:inherit}
+#pp-board .ppb-minus .material-symbols-outlined{font-size:24px}
+#pp-board .ppb-name{background:none;border:none;font-family:inherit;min-height:44px;cursor:pointer}
+#pp-board .ppb-serve{background:none;border:1px solid transparent;border-radius:999px;font-family:inherit;min-height:44px;padding:0 10px}
+#pp-board .ppb-serve.can{border-color:rgba(255,255,255,.12)}
+#pp-board .ppb-top{display:flex;align-items:center;justify-content:center;gap:16px;width:100%}
 #pp-board .ppb-tools button.on{background:var(--t-primary);color:#000;border-color:transparent}
 #pp-board .ppb-tools .material-symbols-outlined{font-size:22px}
-#pp-board .ppb-lockhint{position:absolute;bottom:3vh;left:0;right:0;text-align:center;font-size:12px;font-weight:800;color:#8A8A8A;opacity:0;transition:opacity .2s}
+#pp-board .ppb-lockhint{pointer-events:none;position:absolute;bottom:3vh;left:0;right:0;text-align:center;font-size:12px;font-weight:800;color:#8A8A8A;opacity:0;transition:opacity .2s}
 #pp-board .ppb-lockhint.show{opacity:1}
 @media (orientation:portrait){
   #pp-board{flex-direction:column}
@@ -6378,7 +6385,7 @@ function showToast(msg, dur=2000, isError=false){
         border:1px solid ${isError?'#ff716c60':'#494847'};
         color:${isError?'#ff716c':tc.primary()};
         padding:8px 16px;border-radius:12px;font-size:12px;font-weight:700;
-        z-index:150;white-space:nowrap;transition:opacity 0.3s;max-width:90vw;overflow:hidden;text-overflow:ellipsis;`;
+        z-index:150;white-space:nowrap;transition:opacity 0.3s;max-width:90vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none;`;
     el.textContent=msg; el.style.opacity='1';
     clearTimeout(toastTimeout); toastTimeout=setTimeout(()=>{ el.style.opacity='0'; },dur);
 }
@@ -7904,6 +7911,7 @@ const PPBoard = {
     hide(){
         if(this.el){ this.el.remove(); this.el=null; }
         if(this.clock){ clearInterval(this.clock); this.clock=null; }
+        if(this.bright) this.setBright(false);
         this.setImmersive(false);
         this.keepAwake(false);
     },
@@ -7939,6 +7947,39 @@ const PPBoard = {
         addPoint(team);
     },
     toggleLock(){ S.boardLocked=!S.boardLocked; saveStateOnly(); this.paint(); },
+    // Nombre: si ya saca esa pareja, cambia de jugador; si no, pasa a sacar
+    serve(t){ if(S.matchOver) return; setSaque(t); },
+    // Error al marcar: quita un punto a esa pareja (como el boton − de abajo)
+    minus(t){ if(S.matchOver) return; removePoint(t); },
+    toggleGolden(){
+        S.goldenPoint=!S.goldenPoint; saveState();
+        try{ PPSync.sendSettings(); }catch(e){}
+        showToast(S.goldenPoint?'⭐ '+i2('Punto de oro activado','Golden point on'):i2('Punto de oro desactivado: con ventaja','Golden point off: advantage'),1800);
+        render();
+    },
+    toggleSuperTb(){
+        S.superTiebreak=!S.superTiebreak; saveState();
+        try{ PPSync.sendSettings(); }catch(e){}
+        showToast(S.superTiebreak?i2('Súper tie-break a 10 puntos','Super tie-break to 10'):i2('Súper tie-break desactivado','Super tie-break off'),1800);
+        render();
+    },
+    toggleSound(){
+        S.soundEnabled = (S.soundEnabled===false);
+        if(S.soundEnabled===false){
+            try{ const b=window.AndroidBridge; if(b && b.stopSpeaking) b.stopSpeaking(); }catch(e){}
+            try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){}
+        }
+        saveState(); render();
+        showToast(S.soundEnabled===false?'🔇 '+i2('Sonido apagado','Sound off'):'🔊 '+i2('Sonido encendido','Sound on'),1500);
+    },
+    // Brillo de la pantalla al maximo (en la app). Al cerrar el marcador vuelve
+    // al automatico del movil.
+    bright:false,
+    toggleBright(){ this.setBright(!this.bright); this.paint(); },
+    setBright(on){
+        this.bright=!!on;
+        try{ const b=window.AndroidBridge; if(b && b.setScreenBrightness) b.setScreenBrightness(on?100:-1); }catch(e){}
+    },
     tick(){
         const c=this.el && this.el.querySelector('.ppb-clock');
         if(c) c.textContent=formatTime(S.gameTime||0);
@@ -7949,11 +7990,16 @@ const PPBoard = {
         const players=[team.playerA,team.playerB].filter(Boolean).map(wEsc).join(' / ');
         const games = team.games|0;
         const pts = S.matchOver ? (S.matchWinner===t ? '🏆' : '') : (t==='A'?sc.scoreA:sc.scoreB);
+        // Quien de la pareja saca (si tiene los dos jugadores puestos)
+        const sacador = srv && typeof nombreSacador==='function' && jugadoresDe(t).length===2 ? wEsc(nombreSacador()) : '';
         return `<div class="ppb-side ppb-${t}${srv?' srv':''}" onclick="PPBoard.tap('${t}')">
-            <div class="ppb-name">${srv?'<i class="ppb-ball"></i>':''}<span>${wEsc(team.name||('Pareja '+t))}</span></div>
-            ${players?`<div class="ppb-players">${players}</div>`:''}
+            <button class="ppb-name" onclick="event.stopPropagation();PPBoard.serve('${t}')" title="${srv?i2('Toca para cambiar quién saca de la pareja','Tap to switch the server in the pair'):i2('Toca para que saque esta pareja','Tap to make this team serve')}">${srv?'<i class="ppb-ball"></i>':''}<span>${wEsc(team.name||('Pareja '+t))}</span></button>
+            ${sacador?`<div class="ppb-players" style="color:var(--t-primary)">🎾 ${sacador}</div>`:(players?`<div class="ppb-players">${players}</div>`:'')}
             <div class="ppb-pts">${pts}</div>
-            <div class="ppb-games"><small>${i('games')}</small>${games}</div>
+            <div class="ppb-row">
+                <button class="ppb-minus" onclick="event.stopPropagation();PPBoard.minus('${t}')" title="${i2('Quitar un punto (error)','Remove a point (mistake)')}"><span class="material-symbols-outlined">remove</span></button>
+                <div class="ppb-games"><small>${i('games')}</small>${games}</div>
+            </div>
         </div>`;
     },
     paint(){
@@ -7971,15 +8017,25 @@ const PPBoard = {
         const glow = (typeof tc!=='undefined' && tc.glow) ? tc.glow() : 'rgba(0,253,135,.25)';
         this.el.style.setProperty('--ppb-glow', glow);
         const web = !window.AndroidBridge;
+        const puedeCambiar = !S.matchOver && typeof jugadoresDe==='function' && jugadoresDe(S.serving).length===2;
+        const micOn = (typeof voiceOn==='function') ? voiceOn() : !!S.voiceActive;
         this.el.innerHTML = `${this.side('A')}
             <div class="ppb-mid">
                 <div class="ppb-label${hot?' hot':''}">${wEsc(label)}</div>
-                <div class="ppb-setswon">${sA} · ${sB}<small>${i('sets')}</small></div>
+                <div class="ppb-top">
+                    <div class="ppb-setswon">${sA} · ${sB}<small>${i('sets')}</small></div>
+                    <div class="ppb-clock">${formatTime(S.gameTime||0)}</div>
+                </div>
                 ${sets?`<div class="ppb-sets">${sets}</div>`:''}
-                <div class="ppb-clock">${formatTime(S.gameTime||0)}</div>
-                ${saca?`<div class="ppb-serve">${saca}</div>`:''}
+                ${saca?`<button class="ppb-serve${puedeCambiar?' can':''}" onclick="event.stopPropagation();${puedeCambiar?'cambiarJugadorSaque()':''}" title="${puedeCambiar?i2('Toca para cambiar quién saca de la pareja','Tap to switch the server in the pair'):''}">${saca}</button>`:''}
                 <div class="ppb-tools">
                     <button onclick="event.stopPropagation();undoPoint()" title="${i('undo')}"><span class="material-symbols-outlined">undo</span></button>
+                    <button class="${S.goldenPoint?'on':''}" onclick="event.stopPropagation();PPBoard.toggleGolden()" title="${i2('Punto de oro','Golden point')}">${i2('ORO','GOLD')}</button>
+                    <button class="${S.superTiebreak?'on':''}" onclick="event.stopPropagation();PPBoard.toggleSuperTb()" title="${i2('Súper tie-break a 10','Super tie-break to 10')}">STB</button>
+                    <button class="${micOn?'on':''}" onclick="event.stopPropagation();toggleVoice()" title="${i2('Marcar hablando: di «punto para…»','Score by voice')}"><span class="material-symbols-outlined">${micOn?'mic':'mic_off'}</span></button>
+                    <button class="${S.soundEnabled===false?'on':''}" onclick="event.stopPropagation();PPBoard.toggleSound()" title="${S.soundEnabled===false?i2('Activar sonido','Sound on'):i2('Silenciar','Mute')}"><span class="material-symbols-outlined">${S.soundEnabled===false?'volume_off':'volume_up'}</span></button>
+                    ${web?'':`<button onclick="event.stopPropagation();boostVolume()" title="${i2('Volumen del móvil al máximo','Phone volume to max')}">VOL+</button>`}
+                    ${web?'':`<button class="${this.bright?'on':''}" onclick="event.stopPropagation();PPBoard.toggleBright()" title="${i2('Brillo al máximo','Max brightness')}"><span class="material-symbols-outlined">light_mode</span></button>`}
                     <button class="${S.boardLocked?'on':''}" onclick="event.stopPropagation();PPBoard.toggleLock()" title="${S.boardLocked?i2('Desbloquear: tocar suma puntos','Unlock: tapping scores'):i2('Bloquear: solo mirar','Lock: view only')}"><span class="material-symbols-outlined">${S.boardLocked?'lock':'lock_open'}</span></button>
                     ${web?`<button onclick="event.stopPropagation();PPBoard.fullscreen()" title="${i2('Pantalla completa','Full screen')}"><span class="material-symbols-outlined">square</span></button>`:''}
                     <button onclick="event.stopPropagation();PPBoard.close()" title="${i2('Cerrar','Close')}"><span class="material-symbols-outlined">close</span></button>

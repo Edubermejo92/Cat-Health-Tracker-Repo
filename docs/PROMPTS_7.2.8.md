@@ -29,7 +29,8 @@ compila y prueba. Si algo no compila, dime el error exacto y no lo arregles por 
 4. Archivos nuevos o cambiados que deben compilar sin errores:
    - Reloj: ScoreHaptics.kt (nuevo), PadelApp.kt, GameEngine.kt, ScoreRound.kt, PagesAjustes.kt
      y WearListenerService.kt.
-   - Móvil: MainActivity.kt (métodos nuevos vibratePattern y setImmersive del AndroidBridge)
+   - Móvil: MainActivity.kt (métodos nuevos vibratePattern, setImmersive y setScreenBrightness del
+     AndroidBridge)
      y assets/code.html.
 5. Dime dónde ha guardado los dos .aab.
 ```
@@ -44,6 +45,14 @@ compila y prueba. Si algo no compila, dime el error exacto y no lo arregles por 
    - Ponlo en vertical: vuelve a la pantalla normal.
    - Pulsa la ✕ en horizontal: no vuelve a salir hasta que lo pongas en vertical y lo gires de
      nuevo.
+   - Toca el nombre de la pareja que saca: cambia quién saca de los dos. Toca el nombre de la otra
+     pareja: pasa a sacar ella.
+   - Botón **−** bajo cada marcador: quita un punto a esa pareja, para errores.
+   - **ORO**: activa o desactiva el punto de oro. **STB**: súper tie-break a 10. Se encienden en
+     verde cuando están activos, y arriba sale «TIE-BREAK» o «PUNTO DE ORO» cuando toca.
+   - **Micrófono**: árbitro por voz (di «punto para…»). **Altavoz**: silencio y sonido.
+     **VOL+**: volumen del móvil al máximo. **Sol**: brillo al máximo; al cerrar el marcador
+     vuelve al automático.
 2. **Sincronización:** con el móvil en horizontal, marca puntos desde el reloj. El marcador grande
    cambia al momento.
 3. **Vibraciones en el reloj:**

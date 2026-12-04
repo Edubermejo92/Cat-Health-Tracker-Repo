@@ -694,6 +694,22 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             }
         }
 
+        /**
+         * Marcador grande (7.2.8): brillo de esta ventana, 1..100 (%); -1 vuelve
+         * al brillo del sistema. No pide permisos: solo afecta a la app abierta.
+         */
+        @JavascriptInterface
+        fun setScreenBrightness(percent: Int) {
+            activity.runOnUiThread {
+                runCatching {
+                    val lp = activity.window.attributes
+                    lp.screenBrightness = if (percent in 1..100) percent / 100f
+                        else android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                    activity.window.attributes = lp
+                }
+            }
+        }
+
         /** Marcador grande (7.2.8): oculta o muestra las barras del sistema. */
         @JavascriptInterface
         fun setImmersive(on: Boolean) {
