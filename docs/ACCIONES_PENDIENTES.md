@@ -1,6 +1,18 @@
 # Acciones pendientes: PadelPulse Live
 
-Última actualización: 2 de diciembre de 2026. Los prompts están en `docs/PROMPTS_7.2.7.md`.
+Última actualización: 16 de diciembre de 2026. Los prompts están en `docs/PROMPTS_7.2.7.md`.
+
+## 0. Ahora (16 dic)
+- [ ] **Edu: averiguar de dónde viene cada app.**
+  - En la Play Store del reloj, ¿qué sale en PadelPulse?
+  - En el móvil, Detalles de la app: ¿«Instalada desde Google Play»?
+  - Si no coinciden, reinstalar la del reloj desde su Play Store.
+- [ ] **Edu: compilar la 7.2.8 del móvil** (728) desde `PadelPulse-7.2.8-movil.zip`
+      (`docs/PROMPTS_7.2.8_MOVIL.md`). **El reloj no se compila.**
+- [ ] Pasar el AAB a Claude para revisarlo, subirlo a Play (solo el móvil) y enviarlo a revisión.
+- [ ] Publicar la web 7.2.8 cuando salga la app.
+- [x] 16 dic: la nube guarda los partidos sin `user_id` (valor por defecto `auth.uid()`). La 7.2.7
+      publicada ya sube el historial.
 
 ## 1. Versión 7.2.7 (móvil 727, reloj 7270), desde el repo
 Decidido el 2 dic: se hace desde la 7.2.5 del repo, no desde la 7.2.6 local.

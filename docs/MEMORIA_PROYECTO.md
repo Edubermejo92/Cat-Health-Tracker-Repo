@@ -1,6 +1,6 @@
 # Memoria del proyecto: PadelPulse Live
 
-Última actualización: 2 de diciembre de 2026.
+Última actualización: 16 de diciembre de 2026.
 
 ## Qué es
 - Dos apps con el **mismo applicationId** `padelpulseapp2.netlify.app` y una sola ficha en Play
@@ -92,3 +92,37 @@ ancho y `FitText`) cabe en los relojes redondos.
   - Deshacer, restar y corregir no vibran.
   - Ajuste «Vibración» en los dos (`S.haptics`, `engine.hapticsEnabled`).
   - Puente nuevo en el móvil: `AndroidBridge.vibratePattern(csv, amplitud)`.
+
+## 7.2.8 solo del móvil (rama `claude/padelpulse-7.2.8-movil`), 16 dic
+- **Qué se publicó en la 7.2.7:** Edu compiló su proyecto local (7.2.6 subido a 727/7270), no el
+  ZIP del repo. Diseño del móvil publicado: pestañas Marcador · Salud · Ajustes · Sincronización,
+  el de la 7.2.4 (commit 07517df).
+- **Decisión de Edu:** el móvil mantiene ese diseño y **el reloj se queda como está publicado**
+  (7270). La 7.2.8 es **solo del móvil (728)**. El comprobador lo acepta: si el reloj va por detrás,
+  da un aviso en lugar de un fallo.
+- **Base:** el `code.html` de 07517df, con lo portado encima:
+  - quién saca de los cuatro y desde qué lado;
+  - el marcador grande con sus controles;
+  - las vibraciones;
+  - el aviso de sincronización;
+  - la pestaña Historial.
+  Lo que Gemini cambiara en local en el móvil y no esté en 07517df no está (Edu no ha pasado su ZIP).
+- **Historial por usuario. Fallo encontrado el 16 dic:**
+  - 0 partidos en la nube de 4 usuarios.
+  - `toRow()` no mandaba `user_id`, y en `matches` esa columna es obligatoria y la exige la regla
+    RLS: toda subida fallaba.
+  - Además, el partido que terminaba en el reloj no se guardaba en el móvil (solo se enseñaba el
+    resultado), y lo guardado no subía hasta la siguiente sincronización.
+  - Arreglo en la nube (migración `matches_user_id_por_defecto`, aplicada el 16 dic):
+    `user_id default auth.uid()` en `matches`, `players` y `settings`. Con eso la **7.2.7 publicada
+    ya guarda**. Probado con un usuario de prueba dentro de una transacción deshecha.
+  - Arreglo en la app (7.2.8):
+    - `pushAll` manda `user_id`;
+    - `applyState` guarda el partido acabado en el reloj;
+    - `subirHistorialPronto()` lo sube al momento.
+- **Sincronización:** con la 7.2.7, el móvil no recibe nada del reloj (sale «BUSCANDO…»).
+  - Causa más probable: las dos apps no tienen la misma firma (una de Play y otra de Android
+    Studio).
+  - Pendiente de que Edu confirme de dónde instaló cada una.
+  - La 7.2.8 lo explica en pantalla: aviso en el Marcador, y en Sincronización la tarjeta «El reloj
+    no contesta» a los 45 s sin noticias del reloj.

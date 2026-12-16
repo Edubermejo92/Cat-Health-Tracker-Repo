@@ -69,12 +69,24 @@ nm=$(grep -oE 'versionName = "[^"]+"' "$ROOT/PadelPulse-Movil/mobile/build.gradl
 nw=$(grep -oE 'versionName = "[^"]+"' "$ROOT/PadelPulse-WearOS/app/build.gradle.kts"   | cut -d'"' -f2)
 web=$(grep -oE "WEB_VERSION = '[^']+'" "$A/code.html" 2>/dev/null | cut -d"'" -f2)
 
-[ "$vw" = "$((vm * 10))" ] \
-    && verde "versionCode: movil $vm, reloj $vw" \
-    || rojo  "el versionCode del reloj ($vw) deberia ser el del movil por diez ($((vm * 10)))"
-[ "$nm" = "$nw" ] \
-    && verde "versionName $nm en las dos apps" \
-    || rojo  "versionName distinto: movil $nm, reloj $nw"
+# Version solo del movil (el reloj no se publica esta vez): el reloj se queda
+# con una version anterior y no hace falta compilarlo.
+SOLO_MOVIL=0
+if [ "$vw" = "$((vm * 10))" ]; then
+    verde "versionCode: movil $vm, reloj $vw"
+elif [ "$vw" -lt "$((vm * 10))" ]; then
+    SOLO_MOVIL=1
+    ambar "solo se publica el movil ($vm); el reloj se queda en $vw ($nw) y no se compila"
+else
+    rojo  "el versionCode del reloj ($vw) deberia ser el del movil por diez ($((vm * 10)))"
+fi
+if [ "$nm" = "$nw" ]; then
+    verde "versionName $nm en las dos apps"
+elif [ "$SOLO_MOVIL" = "1" ]; then
+    verde "versionName del movil $nm (reloj en $nw)"
+else
+    rojo  "versionName distinto: movil $nm, reloj $nw"
+fi
 [ "$web" = "$nm" ] \
     && verde "WEB_VERSION $web coincide" \
     || rojo  "WEB_VERSION ($web) no coincide con versionName ($nm)"
@@ -82,6 +94,7 @@ web=$(grep -oE "WEB_VERSION = '[^']+'" "$A/code.html" 2>/dev/null | cut -d"'" -f
 for f in "PadelPulse-Movil/mobile/src/main/java/padelpulseapp2/netlify/app/MainActivity.kt" \
          "PadelPulse-WearOS/app/src/main/java/padelpulseapp2/netlify/app/MainActivity.kt"; do
     av=$(grep -oE 'APP_VERSION = "[^"]+"' "$ROOT/$f" | cut -d'"' -f2)
+    [ "$SOLO_MOVIL" = "1" ] && [ "$av" = "$nw" ] && continue
     [ "$av" = "$nm" ] || rojo "APP_VERSION ($av) no coincide con $nm en $(basename $(dirname $(dirname $(dirname $(dirname $(dirname "$f"))))))"
 done
 
