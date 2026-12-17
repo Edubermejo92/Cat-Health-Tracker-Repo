@@ -86,5 +86,10 @@
         </provider>
 
         <uses-library android:name="wear-sdk" tools:node="remove" />
+        <!-- 7.3.0: AdMob (anuncios solo en la version gratuita). El valor sale de
+             build.gradle.kts (admobAppId): hoy es el ID de prueba de Google. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
     </application>
 </manifest>

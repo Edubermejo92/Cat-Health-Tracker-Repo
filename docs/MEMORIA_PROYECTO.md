@@ -160,3 +160,11 @@ ancho y `FitText`) cabe en los relojes redondos.
   - el móvil los manda en `/padel/history` (`players` y `playersA`/`playersB` en cada partido);
   - el reloj los guarda en `CloudHistory.playersJson` y los enseña en Historial > «Por jugador»
     (`PlayerHistory.kt`).
+
+## 7.3.0 · Anuncios en la versión gratuita (rama `claude/padelpulse-7.3.0-anuncios`), 17 dic
+- Solo móvil (730). AdMob 23.6.0 + UMP 3.1.0 en `ads/AdsManager.kt`, con los **identificadores de
+  prueba** de Google.
+- Banner solo en Historial y Salud; pantalla completa al acabar un partido gratis (como mucho cada
+  4 min).
+- Solo cuando Play confirma que no hay Premium; con Premium, ninguno.
+- El reloj y la web, sin anuncios. Pasos para producción en `docs/DECISIONES_7.3.0.md`.

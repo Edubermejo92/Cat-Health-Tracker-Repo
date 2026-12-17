@@ -25,8 +25,11 @@ android {
         targetSdk = 36
         // Serie propia del movil. Debe ser DISTINTO al del reloj, que va en la
         // misma serie x10: movil 518, reloj 5180.
-        versionCode = 729
-        versionName = "7.2.9"
+        versionCode = 730
+        versionName = "7.3.0"
+        // 7.3.0: AdMob. Este es el ID DE PRUEBA de Google; antes de produccion
+        // se cambia por el de la app en AdMob (y los bloques en AdsManager.kt).
+        manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
     }
 
     signingConfigs {
@@ -70,6 +73,9 @@ dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     // Suscripcion PadelPulse Premium (7.2.9). La 8 es la que pide Play en 2026.
     implementation("com.android.billingclient:billing:8.0.0")
+    // 7.3.0: anuncios solo en la version gratuita, y consentimiento en la UE
+    implementation("com.google.android.gms:play-services-ads:23.6.0")
+    implementation("com.google.android.ump:user-messaging-platform:3.1.0")
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("com.google.android.gms:play-services-wearable:19.0.0")
     implementation("androidx.fragment:fragment-ktx:1.8.5")

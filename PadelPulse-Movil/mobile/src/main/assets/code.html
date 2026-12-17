@@ -404,7 +404,7 @@ const PP_PROTO = 3;
  * podia distinguir de una vieja y se perdia tiempo persiguiendo fallos ya
  * arreglados.
  */
-const WEB_VERSION = '7.2.9';
+const WEB_VERSION = '7.3.0';
 
 /** "7.1.0" en la app (la version instalada); "7.1.0 · web" en el navegador. */
 function versionLabel(){
@@ -2356,6 +2356,8 @@ function _endMatchNow(team){
     saveState();
     render();
     setTimeout(()=>showMatchOver(team),400);
+    // 7.3.0: version gratuita, un anuncio al acabar (nunca durante el juego)
+    try{ PPAds.afterMatch(); }catch(e){}
 }
 
 // Modal: ¿seguís jugando un set más? (cuando va 2-0)
@@ -7534,6 +7536,7 @@ ${wHeader(i('settings'))}
         sub: PPPremium.active ? i2('Activa en el móvil y el reloj · gestionar o cancelar en Google Play','Active on phone and watch · manage or cancel in Google Play')
                               : i2('Sin suscripción · toca para suscribirte','Not subscribed · tap to subscribe'),
         onclick: PPPremium.active ? 'PPPremium.manage()' : 'PPPremium.openPaywall()'}):''}
+    ${PPAds.on && PPAds.privacyRequired() ? wRow({icon:'lock', title:i2('Privacidad de anuncios','Ad privacy'), sub:i2('Cambia tu consentimiento para los anuncios','Change your consent for ads'), onclick:'PPAds.privacyForm()'}) : ''}
     ${wRow({icon:'share', title:i2('Invita a un amigo','Invite a friend'), sub:i2('Enlace de la ficha de Play, con el logo','Play listing link, with the logo'), onclick:'inviteFriends()'})}
     ${wRow({icon:'lock', title:i2('Política de privacidad','Privacy policy'), sub:i2('Qué datos usa la app (pulso del reloj incluido)','What data the app uses (watch heart rate included)'), onclick:'openPrivacyPolicy()'})}
     ${filaEliminarCuenta()}
@@ -8111,6 +8114,7 @@ const PPPremium = {
     onNative(json){
         const antes = this.active;
         try{ this.st = JSON.parse(json); }catch(e){ return; }
+        try{ PPAds.maybeStart(); }catch(e){}
         if(antes !== this.active){
             try{ PPSync.sendSettings(); }catch(e){}
             if(this.active) showToast('⭐ '+i2('Premium activo en el móvil y el reloj','Premium active on phone and watch'), 2600);
@@ -8147,6 +8151,50 @@ const PPPremium = {
     }
 };
 
+// ═══════════════════════════════════════════
+// ANUNCIOS · SOLO VERSION GRATUITA (7.3.0)
+// ═══════════════════════════════════════════
+// Los pinta el nativo (AdsManager.kt, AdMob). Aqui solo se decide cuando:
+// banner en Historial y Salud; pantalla completa al acabar un partido gratis.
+// Nunca en el marcador, el marcador grande, Ajustes ni el muro. Con Premium,
+// o mientras Play no ha confirmado que NO hay Premium, ninguno.
+const PPAds = {
+    _started: false,
+    get bridge(){ return (typeof window!=='undefined' && window.AndroidBridge && window.AndroidBridge.adsBanner) ? window.AndroidBridge : null; },
+    /** Gratis confirmado por Google Play (no solo "aun no se sabe"). */
+    get on(){ return !!(this.bridge && PPPremium.free && PPPremium.st && PPPremium.st.checked); },
+    maybeStart(){
+        if(!this.on || this._started) return;
+        this._started = true;
+        try{ this.bridge.adsStart(); }catch(e){}
+    },
+    sync(){
+        const b = this.bridge; if(!b) return;
+        const sitio = (S.currentView==='history' || S.currentView==='stats') && !document.getElementById('pp-board');
+        const ver = this.on && sitio;
+        if(ver){
+            this.maybeStart();
+            const nav = document.querySelector('nav');
+            const abajo = nav ? Math.max(0, Math.round(window.innerHeight - nav.getBoundingClientRect().top)) : 0;
+            try{ b.adsBanner(true, abajo); }catch(e){}
+            // Hueco al final de la lista para que el banner no tape lo ultimo
+            const sc = document.querySelector('#app .scrollable');
+            if(sc && !sc.querySelector('.pp-ad-gap')){
+                const g=document.createElement('div'); g.className='pp-ad-gap'; g.style.height='64px'; sc.appendChild(g);
+            }
+        } else {
+            try{ b.adsBanner(false, 0); }catch(e){}
+        }
+    },
+    afterMatch(){
+        if(!this.on) return;
+        // Despues de ver el resultado, no encima
+        setTimeout(()=>{ try{ this.bridge.adsInterstitial(); }catch(e){} }, 2500);
+    },
+    privacyRequired(){ try{ return !!(this.bridge && this.bridge.adsPrivacyRequired()); }catch(e){ return false; } },
+    privacyForm(){ try{ this.bridge.adsPrivacyForm(); }catch(e){} }
+};
+
 const PaywallView = () => {
     const st = PPPremium.st || {};
     const pr = st.product || null;
@@ -8171,6 +8219,7 @@ ${wHeader('PadelPulse Premium')}
         <span class="w-s">${i2('Un solo pago para el móvil y el reloj','One subscription for phone and watch')}</span>
     </div>
     <div class="w-card" style="display:flex;flex-direction:column;gap:2px">
+        ${ventaja(i2('Sin anuncios','No ads'))}
         ${ventaja(i2('Partidos completos a 3 o 5 sets, con súper tie-break','Full matches to 3 or 5 sets, with super tie-break'))}
         ${ventaja(i2('Marcador en el móvil y en el reloj, sincronizados','Scoreboard on phone and watch, in sync'))}
         ${ventaja(i2('Historial y estadísticas por jugador en el reloj','History and per-player stats on the watch'))}
@@ -8185,7 +8234,7 @@ ${wHeader('PadelPulse Premium')}
     <button onclick="PPPremium.retry()" class="w-status" style="color:${tc.muted()};min-height:44px"><span class="material-symbols-outlined" style="font-size:16px">refresh</span>${i2('Ya pagué: comprobar','I already paid: check')}</button>
 
     <div class="w-s" style="text-align:center;padding:4px 10px 0;line-height:1.45">
-        ${i2('Gratis: marcador grande a 1 set en el móvil y 1 set en el reloj. ','Free: big scoreboard, 1 set on the phone and 1 set on the watch. ')}${prueba?i2('Si cancelas antes de que acabe la prueba, no se cobra nada. ','Cancel before the trial ends and you will not be charged. '):''}${i2('El pago lo gestiona Google Play y se renueva solo; puedes cancelarlo cuando quieras en Google Play › Pagos y suscripciones.','Payment is handled by Google Play and renews automatically; cancel any time in Google Play › Payments & subscriptions.')}
+        ${i2('Gratis, con anuncios: marcador grande a 1 set en el móvil y 1 set en el reloj. ','Free, with ads: big scoreboard, 1 set on the phone and 1 set on the watch. ')}${prueba?i2('Si cancelas antes de que acabe la prueba, no se cobra nada. ','Cancel before the trial ends and you will not be charged. '):''}${i2('El pago lo gestiona Google Play y se renueva solo; puedes cancelarlo cuando quieras en Google Play › Pagos y suscripciones.','Payment is handled by Google Play and renews automatically; cancel any time in Google Play › Payments & subscriptions.')}
     </div>
     <button onclick="openPrivacyPolicy()" class="w-status" style="color:${tc.muted()}">${i2('Política de privacidad','Privacy policy')}</button>
 </div>
@@ -8249,6 +8298,7 @@ function render(){
     // 7.2.8: vibracion segun lo que ha pasado y marcador grande al dia
     try{ PPHaptics.check(); }catch(e){}
     try{ PPBoard.update(); }catch(e){}
+    try{ PPAds.sync(); }catch(e){}
     // Spectator: disable all interactive buttons except nav
     if(SPECTATOR){
         document.querySelectorAll('button').forEach(b=>{

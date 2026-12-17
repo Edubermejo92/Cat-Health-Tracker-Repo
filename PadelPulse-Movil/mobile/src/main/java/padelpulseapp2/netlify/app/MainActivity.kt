@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
     companion object {
         const val TAG = "PadelPulse"
-        const val APP_VERSION = "7.2.9"
+        const val APP_VERSION = "7.3.0"
 
         // Los mismos que usa la capa JS. La clave publicable esta pensada para
         // ir en el cliente; lo que protege los datos son las politicas RLS.
@@ -107,6 +107,10 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             // 7.2.9: suscripcion Premium. Cada cambio va a la web y al reloj.
             padelpulseapp2.netlify.app.billing.PremiumBilling.onChange = {
                 runOnUiThread {
+                    // Quien paga no ve anuncios: se quitan en el acto
+                    if (padelpulseapp2.netlify.app.billing.PremiumBilling.active) {
+                        padelpulseapp2.netlify.app.ads.AdsManager.disable()
+                    }
                     val json = padelpulseapp2.netlify.app.billing.PremiumBilling.statusJson()
                     evalJs("if(window.PPPremium) PPPremium.onNative(${JSONObject.quote(json)});")
                     sendPremiumToWatch()
@@ -836,6 +840,34 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                         padelpulseapp2.netlify.app.billing.PremiumBilling.PRODUCT_ID +
                         "&package=" + activity.packageName)))
             }
+        }
+
+        // ── Anuncios, solo version gratuita (7.3.0) ──
+        /** La web lo llama cuando Play confirma que no hay Premium. */
+        @JavascriptInterface
+        fun adsStart() {
+            activity.runOnUiThread { padelpulseapp2.netlify.app.ads.AdsManager.ensureStarted(activity) }
+        }
+
+        /** Banner encima de la barra de pestañas (alto en px CSS). */
+        @JavascriptInterface
+        fun adsBanner(show: Boolean, bottomCssPx: Int) {
+            activity.runOnUiThread {
+                padelpulseapp2.netlify.app.ads.AdsManager.showBanner(activity, show, bottomCssPx)
+            }
+        }
+
+        @JavascriptInterface
+        fun adsInterstitial() {
+            activity.runOnUiThread { padelpulseapp2.netlify.app.ads.AdsManager.showInterstitial(activity) }
+        }
+
+        @JavascriptInterface
+        fun adsPrivacyRequired(): Boolean = padelpulseapp2.netlify.app.ads.AdsManager.privacyOptionsRequired()
+
+        @JavascriptInterface
+        fun adsPrivacyForm() {
+            activity.runOnUiThread { padelpulseapp2.netlify.app.ads.AdsManager.showPrivacyOptions(activity) }
         }
 
         /** Para que el reloj se entere ya (p. ej. justo tras pagar). */

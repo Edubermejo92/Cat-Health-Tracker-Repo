@@ -2,6 +2,16 @@
 
 Última actualización: 17 de diciembre de 2026. Los prompts están en `docs/PROMPTS_7.2.7.md`.
 
+## 000. 7.3.0 · Anuncios solo en la versión gratuita (rama `claude/padelpulse-7.3.0-anuncios`)
+Solo móvil (730); el reloj se queda en 7290. Se publica **después** de aprobar la 7.2.9.
+Detalle en `docs/DECISIONES_7.3.0.md`.
+- [x] Código: AdMob y consentimiento UMP. Banner en Historial y Salud; pantalla completa al acabar
+      un partido gratis (como mucho cada 4 min); nada con Premium. «Sin anuncios» en el muro.
+- [ ] Edu: crear la app y los dos bloques en AdMob y pasar los IDs.
+- [ ] Claude: IDs reales, app-ads.txt en padelpulselive.com y política de privacidad con AdMob.
+- [ ] Play Console: «Contiene anuncios», seguridad de los datos (ID de publicidad) y declaración
+      del ID de publicidad.
+
 ## 00. PadelPulse Premium (7.2.9, rama `claude/padelpulse-7.2.9-pagos`), 17 dic
 Incluye todo lo de la 7.2.8 del móvil; el reloj incluye las vibraciones. Prompts en
 `docs/PROMPTS_7.2.9_PREMIUM.md`.
