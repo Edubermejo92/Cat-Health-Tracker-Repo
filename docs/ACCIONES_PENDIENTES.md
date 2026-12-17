@@ -11,10 +11,11 @@ Incluye todo lo de la 7.2.8 del móvil; el reloj incluye las vibraciones. Prompt
 - [ ] Play Console (Cowork): revisar la suscripción y la oferta, probadores de licencia y subir a
       **prueba interna**. No a producción.
 - [ ] Probar el pago con una cuenta de prueba de licencia, la cancelación y el reloj.
-- [ ] Antes de producción:
-  - política de privacidad (pagos con Google Play; la app no ve datos de pago);
-  - ficha con «Contiene compras en la aplicación»;
-  - decidir si la web también cobra.
+- [x] 17 dic: decisiones tomadas (ver `docs/DECISIONES_7.2.9.md`). La web sigue gratis, con un
+      aviso que lleva a la app.
+- [x] 17 dic: política de privacidad actualizada y publicada (Premium y Google Play como pago).
+- [ ] Ficha de Play: descripción nueva con el tile y Premium (texto en `docs/DECISIONES_7.2.9.md`,
+      lo pone Cowork con el prompt B).
 - [ ] Más adelante: verificar las compras en servidor (API de Google Play Developer y
       notificaciones RTDN).
 

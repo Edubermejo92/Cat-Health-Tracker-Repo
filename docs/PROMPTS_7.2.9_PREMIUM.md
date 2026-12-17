@@ -70,7 +70,10 @@ ni la ficha. Antes de enviar algo a revisión, PARA y pregúntame.
    - Guarda y pulsa "Revisar versión". Si sale algún error o aviso, cópiamelo tal cual.
    - Comprueba que los probadores de la prueba interna incluyen mis cuentas de prueba y dame el
      enlace de participación.
-4. Para y espera a que confirme antes de lanzar la versión a la prueba interna.
+4. Presencia en Play Store > Ficha principal (es-ES): sustituye la descripción breve y la
+   completa por las de docs/DECISIONES_7.2.9.md (te las paso). En los demás idiomas, tradúcelas con
+   el mismo sentido. Respeta 80 y 4000 caracteres. Guarda, pero NO envíes a revisión.
+5. Para y espera a que confirme antes de lanzar la versión a la prueba interna.
 ```
 
 ## C. Pruebas a mano (instalando desde el enlace de la prueba interna, móvil y reloj)

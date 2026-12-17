@@ -6864,7 +6864,7 @@ const HomeView=()=>{
                 <span style="font-size:14px">🎾</span>
                 <span class="text-[11px] md:text-base lg:text-xl font-black uppercase tracking-wider truncate" style="max-width:70vw">${i2('Saca','Serves')} ${wEsc(nombreSacador())}${textoLado()?' · '+textoLado():''}</span>
             </button>`:''}
-            ${PPSync.bridge?avisoReloj():''}
+            ${PPSync.bridge?avisoReloj():avisoWeb()}
             <!-- 7.2.8: marcador a pantalla completa (en el movil sale solo al girarlo) -->
             <button onclick="PPBoard.open()" class="w-btn ghost mx-auto mt-1" style="width:auto;padding:0 18px">
                 <span class="material-symbols-outlined">scoreboard</span>${i2('Marcador grande','Big scoreboard')}
@@ -7309,6 +7309,17 @@ function avisoReloj(){
     return `<button onclick="S.currentView='sync';render();" class="mx-auto mt-1 flex items-center gap-2 px-4 rounded-full scale-press"
         style="min-height:40px;max-width:92vw;background:${col}1a;border:1px solid ${col}55;color:${col};font-size:11px;font-weight:900;letter-spacing:.3px">
         <span class="w-dot" style="margin:0;background:${col}"></span><span class="truncate">${txt}</span></button>`;
+}
+/**
+ * Web (7.2.9): el marcador es gratis, sin reloj. Un aviso discreto lleva a la
+ * app, donde estan el reloj, el marcador grande y el historial en la cuenta.
+ */
+const PLAY_URL = 'https://play.google.com/store/apps/details?id=padelpulseapp2.netlify.app';
+function avisoWeb(){
+    return `<a href="${PLAY_URL}" target="_blank" rel="noopener" class="mx-auto mt-1 flex items-center gap-2 px-4 rounded-full scale-press"
+        style="min-height:40px;max-width:92vw;background:${tc.primary()}14;border:1px solid ${tc.primary()}40;color:${tc.primary()};font-size:11px;font-weight:900;letter-spacing:.3px;text-decoration:none">
+        <span class="material-symbols-outlined" style="font-size:16px">watch</span>
+        <span class="truncate">${i2('Con el reloj, en la app de Android · 7 días gratis','With your watch, in the Android app · 7 days free')}</span></a>`;
 }
 function wToggle(o){ return wRow({ ...o, end:`<span class="w-sw ${o.on?'on':''}"></span>` }); }
 
