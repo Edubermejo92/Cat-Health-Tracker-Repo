@@ -697,6 +697,7 @@ const PPSync = {
     push(){
         if(this._applyingRemote) return;
         if(!this.paired) return;
+        if(typeof PPPremium!=='undefined' && PPPremium.free) return;   // 7.2.9: sincronizar es Premium
         if(this._pushTimer) return;
         this._pushTimer = setTimeout(()=>{
             this._pushTimer = null;
@@ -718,6 +719,7 @@ const PPSync = {
     /** Fuerza el envio inmediato saltandose la agrupacion (boton Sincronizar). */
     pushNow(){
         if(!this.paired) return;
+        if(typeof PPPremium!=='undefined' && PPPremium.free) return;   // 7.2.9: sincronizar es Premium
         if(this._pushTimer){ clearTimeout(this._pushTimer); this._pushTimer = null; }
         const st = this.buildState();
         this._lastPushed = JSON.stringify(st);
@@ -911,6 +913,8 @@ const PPSync = {
 
             case PP_PATH.state:
             case PP_PATH.legacySync: {
+                // 7.2.9: sin Premium el marcador del reloj no entra (cada uno juega solo)
+                if(typeof PPPremium!=='undefined' && PPPremium.free){ if(obj.health) this.applyHealth(obj.health); break; }
                 const st = obj.snapshot ? JSON.parse(obj.snapshot) : obj;
                 // La salud viene de los sensores del reloj: se acepta siempre,
                 // aunque el marcador que acompañe sea viejo.
@@ -926,6 +930,7 @@ const PPSync = {
 
             case PP_PATH.cmd:
             case PP_PATH.legacyPoint:
+                if(typeof PPPremium!=='undefined' && PPPremium.free) break;   // 7.2.9
                 this.onCommand(obj);
                 break;
 
@@ -7913,7 +7918,6 @@ const PPBoard = {
     shouldShow(){
         if(typeof _splashing!=='undefined' && _splashing) return false;
         if(S.currentView!=='home') return false;
-        if(typeof PPPremium!=='undefined' && PPPremium.gate) return false;
         if(this.manual) return true;
         if(this.dismissed) return false;
         return S.bigBoardAuto!==false && this.isLandscapePhone();
@@ -8067,7 +8071,7 @@ const PPBoard = {
                     <button onclick="event.stopPropagation();undoPoint()" title="${i('undo')}"><span class="material-symbols-outlined">undo</span></button>
                     <button class="${S.goldenPoint?'on':''}" onclick="event.stopPropagation();PPBoard.toggleGolden()" title="${i2('Punto de oro','Golden point')}">${i2('ORO','GOLD')}</button>
                     <button class="${S.superTiebreak?'on':''}" onclick="event.stopPropagation();PPBoard.toggleSuperTb()" title="${i2('Súper tie-break a 10','Super tie-break to 10')}">STB</button>
-                    <button class="${micOn?'on':''}" onclick="event.stopPropagation();toggleVoice()" title="${i2('Marcar hablando: di «punto para…»','Score by voice')}"><span class="material-symbols-outlined">${micOn?'mic':'mic_off'}</span></button>
+                    <button class="${micOn?'on':''}" onclick="event.stopPropagation();if(PPPremium.free){PPPremium.soloPremium(i2('El árbitro por voz','The voice referee'));return;}toggleVoice()" title="${i2('Marcar hablando: di «punto para…»','Score by voice')}"><span class="material-symbols-outlined">${micOn?'mic':'mic_off'}</span></button>
                     <button class="${S.soundEnabled===false?'on':''}" onclick="event.stopPropagation();PPBoard.toggleSound()" title="${S.soundEnabled===false?i2('Activar sonido','Sound on'):i2('Silenciar','Mute')}"><span class="material-symbols-outlined">${S.soundEnabled===false?'volume_off':'volume_up'}</span></button>
                     ${web?'':`<button onclick="event.stopPropagation();boostVolume()" title="${i2('Volumen del móvil al máximo','Phone volume to max')}">VOL+</button>`}
                     ${web?'':`<button class="${this.bright?'on':''}" onclick="event.stopPropagation();PPBoard.toggleBright()" title="${i2('Brillo al máximo','Max brightness')}"><span class="material-symbols-outlined">light_mode</span></button>`}
@@ -8116,7 +8120,22 @@ const PPPremium = {
     buy(){ try{ window.AndroidBridge.premiumBuy(); }catch(e){ showToast(i2('No se pudo abrir Google Play','Could not open Google Play'), 2200, true); } },
     retry(){ try{ window.AndroidBridge.premiumRefresh(); }catch(e){} showToast(i2('Comprobando en Google Play…','Checking in Google Play…'), 1600); },
     manage(){ try{ window.AndroidBridge.premiumManage(); }catch(e){} },
-    openPaywall(){ S.currentView='home'; render(); },
+    openPaywall(){ PPBoard.manual=false; try{ PPBoard.hide(); }catch(e){} S.currentView='home'; render(); },
+    /** Gratis (7.2.9): el marcador grande, solo a 1 set. */
+    get free(){ return this.native && !this.active; },
+    enforceFree(){
+        if(!this.free) return;
+        if(S.bestOf !== 1){
+            S.bestOf = 1;
+            try{ saveStateOnly(); }catch(e){}
+            if(this._avisado) showToast('⭐ '+i2('3 y 5 sets son Premium. Gratis: 1 set','3 and 5 sets are Premium. Free: 1 set'), 2200);
+        }
+        this._avisado = true;
+    },
+    soloPremium(que){
+        showToast('⭐ '+que+' '+i2('es Premium','is Premium'), 2000);
+    },
+    useFree(){ this.enforceFree(); PPBoard.open(); },
     /** "P1M" -> "al mes" */
     periodo(p){
         const m = /P(\d+)([DWMY])/.exec(p||'');
@@ -8152,9 +8171,9 @@ ${wHeader('PadelPulse Premium')}
         <span class="w-s">${i2('Un solo pago para el móvil y el reloj','One subscription for phone and watch')}</span>
     </div>
     <div class="w-card" style="display:flex;flex-direction:column;gap:2px">
+        ${ventaja(i2('Partidos completos a 3 o 5 sets, con súper tie-break','Full matches to 3 or 5 sets, with super tie-break'))}
         ${ventaja(i2('Marcador en el móvil y en el reloj, sincronizados','Scoreboard on phone and watch, in sync'))}
-        ${ventaja(i2('Marcador grande para verlo desde la pista','Big scoreboard to follow it from the court'))}
-        ${ventaja(i2('Historial de partidos guardado en tu cuenta','Match history saved to your account'))}
+        ${ventaja(i2('Historial y estadísticas por jugador en el reloj','History and per-player stats on the watch'))}
         ${ventaja(i2('Pulso, calorías y distancia del reloj','Heart rate, calories and distance from the watch'))}
         ${ventaja(i2('Árbitro por voz y quién saca de los cuatro','Voice referee and who serves of the four'))}
     </div>
@@ -8162,9 +8181,11 @@ ${wHeader('PadelPulse Premium')}
     <button onclick="PPPremium.buy()" class="w-btn primary" ${listo?'':'disabled style="opacity:.5"'}>
         <span class="material-symbols-outlined">workspace_premium</span>${prueba?i2('Empezar '+prueba+' días gratis','Start '+prueba+'-day free trial'):i2('Suscribirme','Subscribe')}
     </button>
-    <button onclick="PPPremium.retry()" class="w-btn ghost"><span class="material-symbols-outlined">refresh</span>${i2('Ya pagué: comprobar','I already paid: check')}</button>
+    <button onclick="PPPremium.useFree()" class="w-btn ghost" style="border-color:${tc.primary()}55;color:${tc.primary()}"><span class="material-symbols-outlined">scoreboard</span>${i2('Seguir gratis · 1 set','Continue free · 1 set')}</button>
+    <button onclick="PPPremium.retry()" class="w-status" style="color:${tc.muted()};min-height:44px"><span class="material-symbols-outlined" style="font-size:16px">refresh</span>${i2('Ya pagué: comprobar','I already paid: check')}</button>
+
     <div class="w-s" style="text-align:center;padding:4px 10px 0;line-height:1.45">
-        ${prueba?i2('Si cancelas antes de que acabe la prueba, no se cobra nada. ','Cancel before the trial ends and you will not be charged. '):''}${i2('El pago lo gestiona Google Play y se renueva solo; puedes cancelarlo cuando quieras en Google Play › Pagos y suscripciones.','Payment is handled by Google Play and renews automatically; cancel any time in Google Play › Payments & subscriptions.')}
+        ${i2('Gratis: marcador grande a 1 set en el móvil y 1 set en el reloj. ','Free: big scoreboard, 1 set on the phone and 1 set on the watch. ')}${prueba?i2('Si cancelas antes de que acabe la prueba, no se cobra nada. ','Cancel before the trial ends and you will not be charged. '):''}${i2('El pago lo gestiona Google Play y se renueva solo; puedes cancelarlo cuando quieras en Google Play › Pagos y suscripciones.','Payment is handled by Google Play and renews automatically; cancel any time in Google Play › Payments & subscriptions.')}
     </div>
     <button onclick="openPrivacyPolicy()" class="w-status" style="color:${tc.muted()}">${i2('Política de privacidad','Privacy policy')}</button>
 </div>
@@ -8175,6 +8196,7 @@ ${BottomNav('home')}`;
 let _splashing = false;
 function render(){
     if(_splashing) return;
+    try{ PPPremium.enforceFree(); }catch(e){}
     const app=document.getElementById('app');
     const scrollEl = app.querySelector('.scrollable');
     const sameView = (_lastView === S.currentView);

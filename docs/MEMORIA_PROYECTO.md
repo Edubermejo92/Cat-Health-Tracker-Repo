@@ -148,3 +148,15 @@ ancho y `FitText`) cabe en los relojes redondos.
 - **Seguridad:** la compra se valida en el dispositivo; falta la validación en servidor.
 - No se pudo compilar aquí (no hay SDK de Android ni acceso a la Maven de Google). El código se
   revisó contra una imitación de la API de Billing 8.
+
+### 7.2.9 · Freemium e historial por jugador (17 dic)
+- **Gratis:**
+  - Móvil: marcador grande a 1 set (`PPPremium.free`, `enforceFree()` en `render`).
+  - Reloj: marcador a 1 set, sin sincronizar (`WatchPremium.allowed` corta `pushStateToPhone` y el
+    estado y los comandos que llegan del móvil) y sin historial.
+- **Premium:** 3 y 5 sets, sincronización, marcador normal, historial por jugador en el reloj y
+  árbitro por voz.
+- **Historial por jugador registrado** (los de la agenda):
+  - el móvil los manda en `/padel/history` (`players` y `playersA`/`playersB` en cada partido);
+  - el reloj los guarda en `CloudHistory.playersJson` y los enseña en Historial > «Por jugador»
+    (`PlayerHistory.kt`).

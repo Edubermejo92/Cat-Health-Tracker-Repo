@@ -169,8 +169,13 @@ fun SettingsPage(
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(if (sel) accent else PP.SurfaceHigh)
                                 .clickable {
-                                    engine.bestOf = n
-                                    saveSettings()
+                                    // 7.2.9: gratis solo se juega a 1 set
+                                    if (n != 1 && !WatchPremium.allowed) {
+                                        activity.toast(if (es) "3 y 5 sets son Premium: suscríbete en el móvil" else "3 and 5 sets are Premium: subscribe on your phone")
+                                    } else {
+                                        engine.bestOf = n
+                                        saveSettings()
+                                    }
                                 },
                             contentAlignment = Alignment.Center
                         ) {
@@ -210,6 +215,16 @@ fun SettingsPage(
         }
 
         // ── Voz e idioma ──
+        // 7.2.9: Premium (se paga en el movil y vale para los dos)
+        item {
+            SettingRow(
+                "⭐ PadelPulse Premium",
+                if (WatchPremium.allowed) (if (es) "Activo: todo desbloqueado" else "Active: everything unlocked")
+                else (if (es) "Gratis: 1 set. Toca para suscribirte en el móvil" else "Free: 1 set. Tap to subscribe on your phone"),
+                accent
+            ) { if (!WatchPremium.allowed) activity.openPremiumOnPhone() }
+        }
+
         item { SectionHeader(if (es) "VOZ E IDIOMA" else "VOICE AND LANGUAGE", accent) }
         item {
             val actual = Translations.langs.find { it.id == engine.lang }

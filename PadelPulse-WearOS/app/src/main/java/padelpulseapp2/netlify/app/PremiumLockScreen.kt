@@ -28,7 +28,8 @@ import androidx.wear.compose.material.Text
 @Composable
 fun PremiumLockScreen(
     activity: MainActivity, lang: String, accent: Color,
-    state: ScalingLazyListState, checking: Boolean
+    state: ScalingLazyListState, checking: Boolean,
+    onBack: (() -> Unit)? = null
 ) {
     val es = lang != "en"
     ScalingLazyColumn(
@@ -55,8 +56,8 @@ fun PremiumLockScreen(
         }
         item {
             Text(
-                if (es) "Suscríbete en el móvil. Un solo pago vale para el móvil y el reloj."
-                else "Subscribe on your phone. One subscription works on phone and watch.",
+                if (es) "Gratis juegas a 1 set. Con Premium: 3 y 5 sets, móvil y reloj sincronizados e historial. Se paga en el móvil y vale para los dos."
+                else "Free plays 1 set. Premium adds 3 and 5 sets, phone and watch in sync and history. Pay on your phone; it works on both.",
                 color = Color(0xFFCFCFCF), fontSize = 13.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 12.dp)
             )
@@ -82,8 +83,18 @@ fun PremiumLockScreen(
                 if (es) "El precio y la prueba gratis se ven en el móvil, en Google Play."
                 else "Price and free trial are shown on the phone, in Google Play.",
                 color = Color(0xFF8A8A8A), fontSize = 11.sp, textAlign = TextAlign.Center,
-                modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 24.dp)
+                modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = if (onBack == null) 24.dp else 4.dp)
             )
+        }
+        if (onBack != null) {
+            item {
+                Chip(
+                    onClick = onBack,
+                    label = { Text(if (es) "‹ Volver" else "‹ Back") },
+                    colors = ChipDefaults.secondaryChipColors(),
+                    modifier = Modifier.fillMaxWidth(0.9f).padding(bottom = 24.dp)
+                )
+            }
         }
     }
 }

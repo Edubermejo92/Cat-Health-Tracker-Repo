@@ -6,10 +6,11 @@ precio de la app en Play.
 Cómo funciona:
 - Suscripción `padelpulse_premium`, plan base `monthly`, oferta `prueba-7-dias` (7 días gratis).
 - El precio y la prueba salen siempre de Google Play: en la app no hay ningún importe escrito.
-- **Móvil:** muro de pago antes del Marcador (y del marcador grande). Salud, Historial, Ajustes y
-  Sincronización siguen abiertos, así que se puede entrar en la cuenta o eliminarla sin pagar.
-- **Reloj:** sin Premium, pantalla «Suscríbete en el móvil» con el botón «Abrir en el móvil».
-  **Un solo pago en el móvil vale para los dos.**
+- **Gratis:** en el móvil, el marcador grande en horizontal a 1 set; en el reloj, el marcador a 1
+  set, solo en el reloj. Lo demás del móvil (Salud, Historial, Ajustes, Sincronización) sigue
+  abierto.
+- **Premium:** 3 y 5 sets, marcador normal del móvil, móvil y reloj sincronizados, historial por
+  jugador en el reloj y árbitro por voz. **Un solo pago en el móvil vale para los dos.**
   - El móvil se lo dice al reloj: mensaje `/padel/premium` y campo `premium` de los ajustes.
   - El reloj además lo pregunta a su propio Google Play.
   - Basta con que uno de los dos diga que sí.
@@ -81,10 +82,16 @@ ni la ficha. Antes de enviar algo a revisión, PARA y pregúntame.
 Con una cuenta de **prueba de licencia**, Google no cobra. Además, en las pruebas las
 renovaciones van aceleradas: un mes dura unos 5 minutos y la prueba gratis, unos 3.
 
-1. **Móvil sin suscripción:** al abrir sale el muro con «7 días gratis · Después, 0,99 € al
-   mes». Salud, Historial y Ajustes se abren sin pagar.
-2. **Reloj sin suscripción:** «Suscríbete en el móvil». «Abrir en el móvil» abre el muro en el
-   móvil.
+1. **Móvil gratis:**
+   - Al abrir sale el muro con «7 días gratis · Después, 0,99 € al mes» y «Seguir gratis · 1 set».
+   - «Seguir gratis», o girar el móvil, abre el marcador grande a 1 set. Elegir 3 o 5 sets avisa de
+     que es Premium.
+   - El micrófono pide Premium. No se sincroniza con el reloj.
+   - Salud, Historial y Ajustes se abren sin pagar.
+2. **Reloj gratis:**
+   - Se juega a 1 set; 3 y 5 avisan de que es Premium.
+   - Historial muestra «Suscríbete en el móvil».
+   - Ajustes > «⭐ PadelPulse Premium» abre el muro en el móvil.
 3. **Pagar en el móvil:** «Empezar 7 días gratis» → hoja de Google Play → pagar con la tarjeta
    de prueba. Vuelve al marcador y sale «⭐ Premium activo en el móvil y el reloj». **En el reloj
    desaparece el bloqueo** solo, o con «Ya pagué: comprobar».

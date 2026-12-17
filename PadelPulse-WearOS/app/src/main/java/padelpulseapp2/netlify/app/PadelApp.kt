@@ -76,11 +76,19 @@ fun PadelApp(engine: GameEngine, activity: MainActivity) {
     var jugadorSel by remember { mutableStateOf("") }
     // 7.2.9: sin Premium, el reloj enseña la pantalla para suscribirse en el movil
     val premiumState = rememberScalingLazyListState()
-    val premiumLocked = !WatchPremium.allowed || WatchPremium.checking
+    // 7.2.9 (freemium): el reloj gratis juega a 1 set, sin sincronizar con el
+    // movil ni historial. Nada se bloquea entero: solo el historial pide Premium.
+    val premiumLocked = false
     LaunchedEffect(Unit) {
         // Pasados los segundos de gracia, se decide aunque nadie haya contestado
         delay(4200)
         WatchPremium.tick()
+    }
+    LaunchedEffect(WatchPremium.allowed, WatchPremium.checking) {
+        if (!WatchPremium.allowed && !WatchPremium.checking && engine.bestOf != 1) {
+            engine.bestOf = 1
+            engine.persist()
+        }
     }
 
     // El indicador sigue a la lista de la pantalla visible.
@@ -169,7 +177,8 @@ fun PadelApp(engine: GameEngine, activity: MainActivity) {
                         // del marcador. Por si algo antiguo pide "settings".
                         "settings" -> LaunchedEffect(Unit) { engine.goToPage(2) }
                         // Cada pantalla vuelve a la pagina desde la que se abrio
-                        "history" -> HistoryScreen(engine, activity, historyState) { engine.goToPage(3) }
+                        "history" -> if (WatchPremium.allowed) HistoryScreen(engine, activity, historyState) { engine.goToPage(3) }
+                            else PremiumLockScreen(activity, engine.lang, accent, historyState, false) { engine.goToPage(3) }
                         "players" -> PlayersHistoryScreen(
                             engine, playersState,
                             onPlayer = { jugadorSel = it; engine.currentScreen = "player" },

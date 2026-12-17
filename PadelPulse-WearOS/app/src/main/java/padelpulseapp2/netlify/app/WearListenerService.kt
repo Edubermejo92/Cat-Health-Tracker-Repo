@@ -78,6 +78,10 @@ class WearListenerService : WearableListenerService() {
         }
 
         val engine = MainActivity.gameEngine ?: return
+        // 7.2.9: sin Premium el reloj juega solo (1 set): el marcador del movil
+        // no entra. Ajustes y salud si (no son el marcador).
+        if (!WatchPremium.allowed && (path == SyncProtocol.PATH_STATE || path == SyncProtocol.PATH_LEGACY_SYNC ||
+                path == SyncProtocol.PATH_CMD || path == SyncProtocol.PATH_LEGACY_POINT)) return
 
         when (path) {
             SyncProtocol.PATH_HELLO -> onHello(obj)

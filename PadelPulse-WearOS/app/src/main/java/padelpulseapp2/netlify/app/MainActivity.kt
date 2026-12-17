@@ -211,6 +211,8 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener, SensorEve
     /** Difunde el estado al movil. Siempre que haya movil vinculado. */
     fun pushStateToPhone() {
         val engine = gameEngine ?: return
+        // 7.2.9: la sincronizacion con el movil es Premium
+        if (!WatchPremium.allowed) return
         if (PhoneLink.applyingRemote) return
         if (!PhoneLink.paired) return
         PhoneLink.send(
