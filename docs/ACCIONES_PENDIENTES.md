@@ -1,6 +1,22 @@
 # Acciones pendientes: PadelPulse Live
 
-Última actualización: 16 de diciembre de 2026. Los prompts están en `docs/PROMPTS_7.2.7.md`.
+Última actualización: 17 de diciembre de 2026. Los prompts están en `docs/PROMPTS_7.2.7.md`.
+
+## 00. PadelPulse Premium (7.2.9, rama `claude/padelpulse-7.2.9-pagos`), 17 dic
+Incluye todo lo de la 7.2.8 del móvil; el reloj incluye las vibraciones. Prompts en
+`docs/PROMPTS_7.2.9_PREMIUM.md`.
+- [x] Código: Play Billing 8 en el móvil (muro antes del marcador, precio de Play) y en el reloj
+      (bloqueo; un pago en el móvil vale para los dos).
+- [ ] Edu: compilar los dos AAB (729 / 7290) y pasárselos a Claude para revisarlos.
+- [ ] Play Console (Cowork): revisar la suscripción y la oferta, probadores de licencia y subir a
+      **prueba interna**. No a producción.
+- [ ] Probar el pago con una cuenta de prueba de licencia, la cancelación y el reloj.
+- [ ] Antes de producción:
+  - política de privacidad (pagos con Google Play; la app no ve datos de pago);
+  - ficha con «Contiene compras en la aplicación»;
+  - decidir si la web también cobra.
+- [ ] Más adelante: verificar las compras en servidor (API de Google Play Developer y
+      notificaciones RTDN).
 
 ## 0. Ahora (16 dic)
 - [ ] **Edu: averiguar de dónde viene cada app.**

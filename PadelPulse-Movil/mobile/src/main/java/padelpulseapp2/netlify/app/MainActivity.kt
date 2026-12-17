@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
     companion object {
         const val TAG = "PadelPulse"
-        const val APP_VERSION = "7.2.8"
+        const val APP_VERSION = "7.2.9"
 
         // Los mismos que usa la capa JS. La clave publicable esta pensada para
         // ir en el cliente; lo que protege los datos son las politicas RLS.
@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     private var sesionPendiente: String? = null
     /** El reloj pidio iniciar sesion antes de que la pagina terminara de cargar. */
     private var loginPendiente = false
+    private var premiumPendiente = false
 
     /**
      * Volumen de la voz de la app, de 0 a 1.
@@ -103,6 +104,16 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             setContentView(R.layout.activity_main)
             window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
+            // 7.2.9: suscripcion Premium. Cada cambio va a la web y al reloj.
+            padelpulseapp2.netlify.app.billing.PremiumBilling.onChange = {
+                runOnUiThread {
+                    val json = padelpulseapp2.netlify.app.billing.PremiumBilling.statusJson()
+                    evalJs("if(window.PPPremium) PPPremium.onNative(${JSONObject.quote(json)});")
+                    sendPremiumToWatch()
+                }
+            }
+            padelpulseapp2.netlify.app.billing.PremiumBilling.init(this)
+
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val channel = NotificationChannel(
                     "score_channel", "PadelPulse", NotificationManager.IMPORTANCE_LOW
@@ -138,6 +149,10 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                         if (loginPendiente) {
                             loginPendiente = false
                             evalJs("if(window.openLoginFromWatch) openLoginFromWatch();")
+                        }
+                        if (premiumPendiente) {
+                            premiumPendiente = false
+                            evalJs("if(window.PPPremium) PPPremium.openPaywall();")
                         }
                         sesionPendiente?.let { json ->
                             sesionPendiente = null
@@ -189,6 +204,12 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             else loginPendiente = true
             return
         }
+        // El reloj pide suscribirse: se abre el muro de Premium
+        if (uri.host == "premium") {
+            if (webReady && webView != null) evalJs("if(window.PPPremium) PPPremium.openPaywall();")
+            else premiumPendiente = true
+            return
+        }
         Thread {
             val json = AuthLink.handleCallback(uri, SUPABASE_URL, SUPABASE_KEY)
             if (json == null) {
@@ -210,6 +231,15 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         WearLink.addListeners(this, messageListener, capabilityListener)
         WearLink.refreshConnection(this)
         sendHello()
+        // Al volver (p. ej. de cancelar en Google Play) se pregunta otra vez
+        padelpulseapp2.netlify.app.billing.PremiumBilling.refresh()
+    }
+
+    /** Un solo pago vale para los dos: el reloj recibe si hay suscripcion. */
+    fun sendPremiumToWatch() {
+        WearLink.send(this, SyncProtocol.PATH_PREMIUM,
+            JSONObject(padelpulseapp2.netlify.app.billing.PremiumBilling.watchJson())
+                .put("seq", WearLink.nextSeq()).toString())
     }
 
     override fun onPause() {
@@ -783,6 +813,34 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
          */
         @JavascriptInterface
         fun maxDeviceVolume(): Int = activity.subirVolumenDelMovil()
+
+        // ── Premium (7.2.9) ──
+        /** Estado de la suscripcion y precio de Google Play, en JSON. */
+        @JavascriptInterface
+        fun premiumStatus(): String = padelpulseapp2.netlify.app.billing.PremiumBilling.statusJson()
+
+        @JavascriptInterface
+        fun premiumRefresh() { padelpulseapp2.netlify.app.billing.PremiumBilling.refresh() }
+
+        @JavascriptInterface
+        fun premiumBuy() {
+            activity.runOnUiThread { padelpulseapp2.netlify.app.billing.PremiumBilling.buy(activity) }
+        }
+
+        /** Gestionar o cancelar: la pagina de suscripciones de Google Play. */
+        @JavascriptInterface
+        fun premiumManage() {
+            runCatching {
+                activity.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(
+                    "https://play.google.com/store/account/subscriptions?sku=" +
+                        padelpulseapp2.netlify.app.billing.PremiumBilling.PRODUCT_ID +
+                        "&package=" + activity.packageName)))
+            }
+        }
+
+        /** Para que el reloj se entere ya (p. ej. justo tras pagar). */
+        @JavascriptInterface
+        fun premiumToWatch() { activity.runOnUiThread { activity.sendPremiumToWatch() } }
 
         /** Volumen multimedia actual del telefono, en porcentaje (-1 si no se sabe). */
         @JavascriptInterface

@@ -55,6 +55,8 @@
                 <data android:scheme="padelpulse" android:host="auth" />
                 <!-- El reloj abre esto para iniciar sesion en el movil -->
                 <data android:scheme="padelpulse" android:host="login" />
+                <!-- El reloj abre esto para suscribirse a Premium en el movil -->
+                <data android:scheme="padelpulse" android:host="premium" />
             </intent-filter>
         </activity>
 

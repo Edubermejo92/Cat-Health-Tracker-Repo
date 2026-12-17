@@ -25,8 +25,8 @@ android {
         targetSdk = 36
         // Serie propia del movil. Debe ser DISTINTO al del reloj, que va en la
         // misma serie x10: movil 518, reloj 5180.
-        versionCode = 728
-        versionName = "7.2.8"
+        versionCode = 729
+        versionName = "7.2.9"
     }
 
     signingConfigs {
@@ -68,6 +68,8 @@ android {
 
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
+    // Suscripcion PadelPulse Premium (7.2.9). La 8 es la que pide Play en 2026.
+    implementation("com.android.billingclient:billing:8.0.0")
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("com.google.android.gms:play-services-wearable:19.0.0")
     implementation("androidx.fragment:fragment-ktx:1.8.5")

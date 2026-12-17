@@ -226,6 +226,14 @@ fun SettingsPage(
             }
         }
         item {
+            // 7.2.8: punto, juego, set y fin vibran distinto
+            ToggleRow(if (es) "Vibración" else "Vibration", engine.hapticsEnabled, accent) {
+                engine.hapticsEnabled = it
+                engine.persist()
+                if (it) ScoreHaptics.play(activity, ScoreHaptics.Event.GAME)
+            }
+        }
+        item {
             val v = activity.voice
             SettingRow(
                 if (es) "Árbitro por voz" else "Voice referee",

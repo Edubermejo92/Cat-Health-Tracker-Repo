@@ -1,6 +1,6 @@
 # Memoria del proyecto: PadelPulse Live
 
-Última actualización: 16 de diciembre de 2026.
+Última actualización: 17 de diciembre de 2026.
 
 ## Qué es
 - Dos apps con el **mismo applicationId** `padelpulseapp2.netlify.app` y una sola ficha en Play
@@ -126,3 +126,25 @@ ancho y `FitText`) cabe en los relojes redondos.
   - Pendiente de que Edu confirme de dónde instaló cada una.
   - La 7.2.8 lo explica en pantalla: aviso en el Marcador, y en Sincronización la tarjeta «El reloj
     no contesta» a los 45 s sin noticias del reloj.
+
+## 7.2.9 · PadelPulse Premium (rama `claude/padelpulse-7.2.9-pagos`), 17 dic
+- **Play:** suscripción `padelpulse_premium`, plan base `monthly` (0,99 €/mes) y oferta
+  `prueba-7-dias` (7 días gratis). Librería `com.android.billingclient:billing:8.0.0` en las dos
+  apps (la 7 deja de admitirse en 2026).
+- **Móvil:**
+  - `billing/PremiumBilling.kt`: conexión, precio, compra, confirmación (acknowledge) y caché de
+    30 días en `pp_premium`.
+  - Puente JS: `premiumStatus`, `premiumRefresh`, `premiumBuy`, `premiumManage` y
+    `premiumToWatch`.
+  - En `code.html`, `PPPremium` y `PaywallView`: el muro sustituye al Marcador y al marcador
+    grande mientras no haya Premium. El resto de pestañas siguen abiertas.
+  - La web no tiene puente, así que no cobra.
+- **Reloj:**
+  - `WatchPremium.kt` (regla `decide()`, probada en 9 casos) y `PremiumLockScreen.kt`.
+  - Premium = Play del reloj dice que sí **o** el móvil dice que sí (`/padel/premium` o el campo
+    `premium` de los ajustes).
+  - Si solo se sabe una parte, manda lo guardado. Cuatro segundos de gracia al arrancar.
+  - `padelpulse://premium` abre el muro en el móvil.
+- **Seguridad:** la compra se valida en el dispositivo; falta la validación en servidor.
+- No se pudo compilar aquí (no hay SDK de Android ni acceso a la Maven de Google). El código se
+  revisó contra una imitación de la API de Billing 8.

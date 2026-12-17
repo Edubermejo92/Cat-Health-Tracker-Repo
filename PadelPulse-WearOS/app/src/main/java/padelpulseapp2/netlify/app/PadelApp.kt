@@ -43,6 +43,16 @@ import padelpulseapp2.netlify.app.ui.PPStatusPill
 fun PadelApp(engine: GameEngine, activity: MainActivity) {
     val accent = ThemeUtils.getColor(engine.theme)
 
+    // 7.2.8: vibracion por evento. Mira el marcador entero, venga el cambio
+    // del dedo, la corona, la voz o el movil (ScoreHaptics decide cual).
+    LaunchedEffect(engine) {
+        var last: ScoreHaptics.Sig? = null
+        snapshotFlow { ScoreHaptics.sig(engine) }.collect { n ->
+            ScoreHaptics.check(activity, last, n, engine.hapticsEnabled)
+            last = n
+        }
+    }
+
     // Un estado de scroll POR PANTALLA. Compartir uno solo hacia que el
     // indicador de desplazamiento no siguiera a la lista que se estaba viendo
     // (Play rechazo la app por "falta la barra de desplazamiento"), y ademas
@@ -60,6 +70,14 @@ fun PadelApp(engine: GameEngine, activity: MainActivity) {
     val splashState = rememberScalingLazyListState()
     val resumeState = rememberScalingLazyListState()
     val endState = rememberScalingLazyListState()
+    // 7.2.9: sin Premium, el reloj enseña la pantalla para suscribirse en el movil
+    val premiumState = rememberScalingLazyListState()
+    val premiumLocked = !WatchPremium.allowed || WatchPremium.checking
+    LaunchedEffect(Unit) {
+        // Pasados los segundos de gracia, se decide aunque nadie haya contestado
+        delay(4200)
+        WatchPremium.tick()
+    }
 
     // El indicador sigue a la lista de la pantalla visible.
     //
@@ -74,7 +92,7 @@ fun PadelApp(engine: GameEngine, activity: MainActivity) {
     // En el marcador lo dice ScoreScreen (subActive): la lista de Ajustes o de
     // Sincronizacion si esa es la pagina visible, la de una subpantalla si hay
     // una abierta, y ninguna en Marcador y Salud, que no tienen scroll.
-    val activeState = if (activity.showHealthDisclosure) disclosureState else subActive ?: when (engine.currentScreen) {
+    val activeState = if (activity.showHealthDisclosure) disclosureState else if (premiumLocked) premiumState else subActive ?: when (engine.currentScreen) {
         "lang" -> langState
         "score" -> null
         "history" -> historyState
@@ -99,7 +117,7 @@ fun PadelApp(engine: GameEngine, activity: MainActivity) {
         typography = Typography(defaultFontFamily = Lexend)
     ) {
         // Muñeca bajada: marcador de bajo consumo en vez de volver a la esfera
-        if (activity.ambient) AmbientScreen(engine, activity) else Scaffold(
+        if (activity.ambient && !premiumLocked) AmbientScreen(engine, activity) else Scaffold(
             timeText = { if (engine.currentScreen != "splash") TimeText() },
             // En el marcador no: oscureceria la banda de FALTA pegada al borde
             vignette = {
@@ -123,6 +141,8 @@ fun PadelApp(engine: GameEngine, activity: MainActivity) {
                         },
                         onAnswer = { activity.answerHealthDisclosure(it) }
                     )
+                } else if (premiumLocked) {
+                    PremiumLockScreen(activity, engine.lang, accent, premiumState, WatchPremium.checking)
                 } else Crossfade(targetState = engine.currentScreen, label = "nav") { current ->
                     when (current) {
                         "account" -> AccountScreen(engine, activity, accountState)

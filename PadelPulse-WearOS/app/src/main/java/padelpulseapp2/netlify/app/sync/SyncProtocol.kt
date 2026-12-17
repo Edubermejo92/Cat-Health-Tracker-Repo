@@ -23,6 +23,8 @@ object SyncProtocol {
     const val PATH_ACCOUNT = "/padel/account"
     /** Ultimos partidos de la cuenta, ya sincronizados por el movil. */
     const val PATH_HISTORY = "/padel/history"
+    /** Suscripcion Premium del movil: {"premium":true,"ts":...} (7.2.9). */
+    const val PATH_PREMIUM = "/padel/premium"
 
     // Rutas v2 que seguimos aceptando para no romper con una app sin actualizar
     const val PATH_LEGACY_SYNC = "/padel/sync"

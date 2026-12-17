@@ -71,6 +71,11 @@ class WearListenerService : WearableListenerService() {
             CloudHistory.applyFromPhone(applicationContext, obj)
             return
         }
+        // 7.2.9: Premium pagado en el movil, vale tambien aqui
+        if (path == SyncProtocol.PATH_PREMIUM) {
+            WatchPremium.applyFromPhone(obj)
+            return
+        }
 
         val engine = MainActivity.gameEngine ?: return
 
@@ -124,6 +129,7 @@ class WearListenerService : WearableListenerService() {
         }
 
         PhoneLink.applyingRemote = true
+        ScoreHaptics.markRemote()
         try {
             val clock = engine.applyState(state)
             engine.adoptRev(remoteRev)
@@ -143,6 +149,7 @@ class WearListenerService : WearableListenerService() {
      */
     private fun onCommand(engine: GameEngine, obj: JSONObject) {
         val team = obj.optString("team", "A").ifEmpty { "A" }
+        ScoreHaptics.markRemote()
         when (obj.optString("action", "")) {
             // El movil ha encendido su arbitro por voz: aqui se apaga, que si
             // escuchan los dos cada punto cantado se suma dos veces.
@@ -163,6 +170,7 @@ class WearListenerService : WearableListenerService() {
 
     private fun onSettings(engine: GameEngine, obj: JSONObject) {
         engine.applySettings(obj)
+        WatchPremium.applyFromPhone(obj)
         SyncProtocol.optNullableString(obj, "inviteUrl")?.let { InviteLink.applyFromPhone(applicationContext, it) }
     }
 

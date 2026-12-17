@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="PadelPulse">
 <!-- Todo local: la app funciona sin conexion (pista sin cobertura) -->
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="tailwind.css?v=7.2.8">
+<link rel="stylesheet" href="tailwind.css?v=7.2.9">
 <style>
 *{-webkit-tap-highlight-color:transparent;user-select:none;box-sizing:border-box;}
 html{height:100%;touch-action:manipulation;background:#000;overflow:hidden;}
@@ -404,7 +404,7 @@ const PP_PROTO = 3;
  * podia distinguir de una vieja y se perdia tiempo persiguiendo fallos ya
  * arreglados.
  */
-const WEB_VERSION = '7.2.8';
+const WEB_VERSION = '7.2.9';
 
 /** "7.1.0" en la app (la version instalada); "7.1.0 · web" en el navegador. */
 function versionLabel(){
@@ -752,6 +752,8 @@ const PPSync = {
             maxSets:S.bestOf||3,
             nameA:S.teamA.name||'LOCAL',
             nameB:S.teamB.name||'VISITA',
+            // 7.2.9: un solo pago vale para los dos
+            premium: (typeof PPPremium!=='undefined') ? PPPremium.active : true,
             // Cada lado es una pareja: sus dos jugadores
             playerA1:S.teamA.playerA||'', playerA2:S.teamA.playerB||'',
             playerB1:S.teamB.playerA||'', playerB2:S.teamB.playerB||'',
@@ -7494,6 +7496,10 @@ ${wHeader(i('settings'))}
     ${wToggle({icon:'graphic_eq', title:i2('Vibración','Vibration'), sub:i2('Distinta en punto, juego, set y fin; suave si el punto llega del reloj','Different for point, game, set and match; soft when the point comes from the watch'), on:S.haptics!==false, onclick:"S.haptics=(S.haptics===false);saveState();render();if(S.haptics!==false)PPHaptics.play('game')"})}
 
     ${wSec(i2('Más','More'))}
+    ${PPPremium.native?wRow({icon:'workspace_premium', title:'PadelPulse Premium',
+        sub: PPPremium.active ? i2('Activa en el móvil y el reloj · gestionar o cancelar en Google Play','Active on phone and watch · manage or cancel in Google Play')
+                              : i2('Sin suscripción · toca para suscribirte','Not subscribed · tap to subscribe'),
+        onclick: PPPremium.active ? 'PPPremium.manage()' : 'PPPremium.openPaywall()'}):''}
     ${wRow({icon:'share', title:i2('Invita a un amigo','Invite a friend'), sub:i2('Enlace de la ficha de Play, con el logo','Play listing link, with the logo'), onclick:'inviteFriends()'})}
     ${wRow({icon:'lock', title:i2('Política de privacidad','Privacy policy'), sub:i2('Qué datos usa la app (pulso del reloj incluido)','What data the app uses (watch heart rate included)'), onclick:'openPrivacyPolicy()'})}
     ${filaEliminarCuenta()}
@@ -7878,6 +7884,7 @@ const PPBoard = {
     shouldShow(){
         if(typeof _splashing!=='undefined' && _splashing) return false;
         if(S.currentView!=='home') return false;
+        if(typeof PPPremium!=='undefined' && PPPremium.gate) return false;
         if(this.manual) return true;
         if(this.dismissed) return false;
         return S.bigBoardAuto!==false && this.isLandscapePhone();
@@ -8047,6 +8054,94 @@ const PPBoard = {
 };
 window.addEventListener('resize', ()=>{ try{ PPBoard.onResize(); }catch(e){} });
 
+// ═══════════════════════════════════════════
+// PREMIUM: SUSCRIPCION DE GOOGLE PLAY (7.2.9)
+// ═══════════════════════════════════════════
+// Solo en la app de Android (la web no cobra). El estado y el precio vienen
+// del nativo (PremiumBilling.kt), que pregunta a Google Play: aqui no hay
+// ningun importe escrito. Un solo pago en el movil vale tambien para el
+// reloj: va en los ajustes y en un mensaje propio.
+const PPPremium = {
+    st: null,
+    get native(){ return !!(typeof window!=='undefined' && window.AndroidBridge && window.AndroidBridge.premiumStatus); },
+    get active(){ return !this.native || !!(this.st && this.st.active); },
+    get gate(){ return this.native && !this.active; },
+    read(){
+        if(!this.native) return;
+        try{ this.st = JSON.parse(window.AndroidBridge.premiumStatus()); }catch(e){}
+    },
+    init(){
+        if(!this.native) return;
+        this.read();
+        try{ window.AndroidBridge.premiumRefresh(); }catch(e){}
+    },
+    onNative(json){
+        const antes = this.active;
+        try{ this.st = JSON.parse(json); }catch(e){ return; }
+        if(antes !== this.active){
+            try{ PPSync.sendSettings(); }catch(e){}
+            if(this.active) showToast('⭐ '+i2('Premium activo en el móvil y el reloj','Premium active on phone and watch'), 2600);
+        }
+        if(typeof render==='function' && !SPECTATOR) render();
+    },
+    buy(){ try{ window.AndroidBridge.premiumBuy(); }catch(e){ showToast(i2('No se pudo abrir Google Play','Could not open Google Play'), 2200, true); } },
+    retry(){ try{ window.AndroidBridge.premiumRefresh(); }catch(e){} showToast(i2('Comprobando en Google Play…','Checking in Google Play…'), 1600); },
+    manage(){ try{ window.AndroidBridge.premiumManage(); }catch(e){} },
+    openPaywall(){ S.currentView='home'; render(); },
+    /** "P1M" -> "al mes" */
+    periodo(p){
+        const m = /P(\d+)([DWMY])/.exec(p||'');
+        if(!m) return '';
+        const n = +m[1], u = m[2];
+        const es = {D:['día','días'], W:['semana','semanas'], M:['mes','meses'], Y:['año','años']}[u];
+        const en = {D:['day','days'], W:['week','weeks'], M:['month','months'], Y:['year','years']}[u];
+        return n===1 ? i2('al '+es[0], 'per '+en[0]) : i2('cada '+n+' '+es[1], 'every '+n+' '+en[1]);
+    }
+};
+
+const PaywallView = () => {
+    const st = PPPremium.st || {};
+    const pr = st.product || null;
+    const precio = pr && pr.price ? `${wEsc(pr.price)} ${PPPremium.periodo(pr.period)}` : '';
+    const prueba = pr && pr.trialDays > 0 ? pr.trialDays : 0;
+    const listo = !!(pr && pr.price);
+    const ok = `<span class="material-symbols-outlined" style="color:${tc.primary()}">check_circle</span>`;
+    const ventaja = (t) => `<div class="w-check">${ok}<span>${t}</span></div>`;
+    let estado = '';
+    if(st.pending) estado = i2('Tu pago está pendiente en Google Play. En cuanto se confirme, se activa solo.','Your payment is pending in Google Play. It will activate as soon as it is confirmed.');
+    else if(!listo && st.error) estado = i2('Google Play no responde ahora. Revisa la conexión y vuelve a intentarlo.','Google Play is not responding. Check your connection and try again.');
+    else if(!listo) estado = i2('Cargando el precio de Google Play…','Loading the price from Google Play…');
+    return `
+${wHeader('PadelPulse Premium')}
+<div class="flex-1 scrollable w-full">
+<div class="w-page" style="gap:10px">
+    <div class="w-card" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:22px 16px;border-color:${tc.primary()}55">
+        <span class="material-symbols-outlined" style="font-size:44px;color:${tc.primary()}">workspace_premium</span>
+        ${prueba?`<span style="font-size:30px;font-weight:900;line-height:1.1;color:${tc.primary()}">${i2(prueba+' días gratis', prueba+' days free')}</span>`:''}
+        <span style="font-size:${prueba?'15':'28'}px;font-weight:900;color:var(--t-text)">${listo ? (prueba ? i2('Después, ','Then ')+precio : precio) : '…'}</span>
+        <span class="w-s">${i2('Un solo pago para el móvil y el reloj','One subscription for phone and watch')}</span>
+    </div>
+    <div class="w-card" style="display:flex;flex-direction:column;gap:2px">
+        ${ventaja(i2('Marcador en el móvil y en el reloj, sincronizados','Scoreboard on phone and watch, in sync'))}
+        ${ventaja(i2('Marcador grande para verlo desde la pista','Big scoreboard to follow it from the court'))}
+        ${ventaja(i2('Historial de partidos guardado en tu cuenta','Match history saved to your account'))}
+        ${ventaja(i2('Pulso, calorías y distancia del reloj','Heart rate, calories and distance from the watch'))}
+        ${ventaja(i2('Árbitro por voz y quién saca de los cuatro','Voice referee and who serves of the four'))}
+    </div>
+    ${estado?`<div class="w-s" style="text-align:center;padding:2px 8px">${estado}</div>`:''}
+    <button onclick="PPPremium.buy()" class="w-btn primary" ${listo?'':'disabled style="opacity:.5"'}>
+        <span class="material-symbols-outlined">workspace_premium</span>${prueba?i2('Empezar '+prueba+' días gratis','Start '+prueba+'-day free trial'):i2('Suscribirme','Subscribe')}
+    </button>
+    <button onclick="PPPremium.retry()" class="w-btn ghost"><span class="material-symbols-outlined">refresh</span>${i2('Ya pagué: comprobar','I already paid: check')}</button>
+    <div class="w-s" style="text-align:center;padding:4px 10px 0;line-height:1.45">
+        ${prueba?i2('Si cancelas antes de que acabe la prueba, no se cobra nada. ','Cancel before the trial ends and you will not be charged. '):''}${i2('El pago lo gestiona Google Play y se renueva solo; puedes cancelarlo cuando quieras en Google Play › Pagos y suscripciones.','Payment is handled by Google Play and renews automatically; cancel any time in Google Play › Payments & subscriptions.')}
+    </div>
+    <button onclick="openPrivacyPolicy()" class="w-status" style="color:${tc.muted()}">${i2('Política de privacidad','Privacy policy')}</button>
+</div>
+</div>
+${BottomNav('home')}`;
+};
+
 let _splashing = false;
 function render(){
     if(_splashing) return;
@@ -8065,7 +8160,7 @@ function render(){
         switch(S.currentView){
             case 'auth':     app.innerHTML=AuthView(); break;
             case 'setup':    app.innerHTML=SetupView(); break;
-            case 'home':     app.innerHTML=HomeView(); break;
+            case 'home':     app.innerHTML = PPPremium.gate ? PaywallView() : HomeView(); break;
             case 'faults':   app.innerHTML=FaultsView(); break;
             case 'stats':    app.innerHTML=StatsView(); break;
             case 'history':  app.innerHTML = historyLocked() ? LockedHistoryView() : HistoryView(); break;
@@ -8234,6 +8329,7 @@ if(document.readyState==='loading'){
 // Arranque de la sincronizacion con el reloj
 window.addEventListener('load', () => {
     PPSync.init();
+    try{ PPPremium.init(); }catch(e){}
     // Si hay sesion, ponerse al dia en segundo plano sin molestar
     if (Auth.isIn) setTimeout(()=>Auth.syncNow(true).catch(()=>{}), 2500);
     setTimeout(()=>{

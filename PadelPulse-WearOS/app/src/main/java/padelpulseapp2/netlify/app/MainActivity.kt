@@ -36,7 +36,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener, SensorEve
 
     companion object {
         const val TAG = "PadelPulseWatch"
-        const val APP_VERSION = "7.2.7"
+        const val APP_VERSION = "7.2.9"
         var gameEngine: GameEngine? = null
         var instance: MainActivity? = null
         private const val KEY_HEALTH_DISCLOSURE = "health_disclosure_seen"
@@ -312,6 +312,38 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener, SensorEve
                 }
             )
         }
+    }
+
+    /**
+     * Sin Premium: abre el pago en el movil (padelpulse://premium). Si no se
+     * puede abrir asi, se le pide al movil por mensaje por si ya esta abierto.
+     */
+    fun openPremiumOnPhone() {
+        val es = gameEngine?.lang != "en"
+        val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("padelpulse://premium"))
+            .addCategory(Intent.CATEGORY_BROWSABLE)
+        val future = runCatching {
+            androidx.wear.remote.interactions.RemoteActivityHelper(this).startRemoteActivity(intent)
+        }.getOrNull()
+        if (future == null) {
+            toast(if (es) "Abre PadelPulse en el móvil para suscribirte" else "Open PadelPulse on your phone to subscribe")
+            return
+        }
+        future.addListener({
+            val ok = runCatching { future.get() }.isSuccess
+            toast(
+                if (ok) (if (es) "Mira el móvil: suscríbete allí" else "Check your phone: subscribe there")
+                else (if (es) "Abre PadelPulse en el móvil para suscribirte" else "Open PadelPulse on your phone to subscribe")
+            )
+        }, androidx.core.content.ContextCompat.getMainExecutor(this))
+    }
+
+    /** "Ya pagué": pregunta a Play del reloj y al movil. */
+    fun recheckPremium() {
+        WatchPremium.refresh()
+        sendHello()
+        val es = gameEngine?.lang != "en"
+        toast(if (es) "Comprobando la suscripción…" else "Checking the subscription…")
     }
 
     /** Abre la ficha de PadelPulse en la Play Store del movil. */
@@ -727,6 +759,8 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener, SensorEve
         // La app arranca por la cuenta: o llega la sesion del movil, o el
         // usuario elige jugar sin ella. Solo se pregunta una vez.
         WatchAccount.load(this)
+        // 7.2.9: Premium (lo paga el movil; el reloj tambien lo mira en su Play)
+        WatchPremium.init(this)
         CloudHistory.load(this)
         InviteLink.load(this)
         WorkoutGuard.load(this)
@@ -769,6 +803,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener, SensorEve
 
     override fun onResume() {
         super.onResume()
+        WatchPremium.refresh()
         refreshVoiceLevel()
         registerHeartRateSensor()
         registerStepSensor()
