@@ -808,11 +808,29 @@ const PPSync = {
             teamA: m.teamA||'', teamB: m.teamB||'',
             scoreA: m.setsA|0, scoreB: m.setsB|0,
             gamesA: m.gamesA|0, gamesB: m.gamesB|0,
-            winner: m.winner||'', duration: m.duration|0, kcal: m.kcal|0
+            winner: m.winner||'', duration: m.duration|0, kcal: m.kcal|0,
+            // 7.2.9: quien jugo, para el historial por jugador del reloj
+            playersA: [m.playerA1, m.playerA2].map(x=>(x||'').trim()).filter(Boolean),
+            playersB: [m.playerB1, m.playerB2].map(x=>(x||'').trim()).filter(Boolean)
         }));
+        // 7.2.9: historial por jugador registrado (los de la agenda de la
+        // cuenta), con el balance calculado sobre TODO el historial. El reloj
+        // lo ensena en Historial > Jugadores.
+        const registrados = new Set((typeof Contacts!=='undefined' ? Contacts.list : [])
+            .map(c => (c.name||'').trim().toLowerCase()).filter(Boolean));
+        const players = conCuenta ? getPlayerStats()
+            .filter(pl => !registrados.size || registrados.has(pl.name.trim().toLowerCase()))
+            .slice(0, 25)
+            .map(pl => ({
+                name: pl.name, played: pl.played, won: pl.won, lost: pl.lost, winPct: pl.winPct,
+                last: pl.last ? (Date.parse(pl.last)||0) : 0,
+                streak: pl.streak|0, streakType: pl.streakType||'',
+                recent: pl.results.slice(0, 5).join(''),
+                partner: pl.topPartner||'', rival: pl.topRival||''
+            })) : [];
         // El balance se cuenta sobre todo el historial, no solo lo que viaja
         this.send(PP_PATH.history, {
-            signedIn: conCuenta, matches,
+            signedIn: conCuenta, matches, players,
             played: todos.length,
             won: todos.filter(m => m.winner==='A').length
         });

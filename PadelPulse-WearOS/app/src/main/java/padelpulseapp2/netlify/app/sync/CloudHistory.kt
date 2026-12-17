@@ -36,6 +36,12 @@ object CloudHistory {
     /** El movil tiene sesion y esta lista es la de esa cuenta. */
     var fromAccount by mutableStateOf(false)
         private set
+    /**
+     * Historial por jugador registrado (7.2.9): los de la agenda de la cuenta,
+     * con su balance sobre todo el historial. Lo calcula el movil.
+     */
+    var playersJson by mutableStateOf("[]")
+        private set
 
     fun load(context: Context) {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -43,6 +49,7 @@ object CloudHistory {
         played = p.getInt("${KEY}_played", 0)
         won = p.getInt("${KEY}_won", 0)
         fromAccount = p.getBoolean("${KEY}_account", false)
+        playersJson = p.getString("${KEY}_players", "[]") ?: "[]"
     }
 
     fun applyFromPhone(context: Context, obj: JSONObject) {
@@ -51,12 +58,14 @@ object CloudHistory {
         played = obj.optInt("played", matches.length())
         won = obj.optInt("won", 0)
         fromAccount = obj.optBoolean("signedIn", false)
+        // Un movil antiguo no lo manda: se deja lo que hubiera
+        obj.optJSONArray("players")?.let { playersJson = it.toString() }
         save(context)
     }
 
     /** Al cerrar sesion: el historial de esa cuenta no se queda en la muñeca. */
     fun clear(context: Context) {
-        json = "[]"; played = 0; won = 0; fromAccount = false
+        json = "[]"; played = 0; won = 0; fromAccount = false; playersJson = "[]"
         save(context)
     }
 
@@ -66,7 +75,27 @@ object CloudHistory {
             .putInt("${KEY}_played", played)
             .putInt("${KEY}_won", won)
             .putBoolean("${KEY}_account", fromAccount)
+            .putString("${KEY}_players", playersJson)
             .apply()
+    }
+
+    fun players(): List<JSONObject> = runCatching {
+        val array = JSONArray(playersJson)
+        (0 until array.length()).map { array.getJSONObject(it) }
+    }.getOrDefault(emptyList())
+
+    /** Partidos de la cuenta en los que jugo [name] (sin distinguir mayusculas). */
+    fun matchesOf(name: String): List<JSONObject> {
+        val k = name.trim().lowercase()
+        fun has(a: JSONArray?) = a != null && (0 until a.length()).any { a.optString(it).trim().lowercase() == k }
+        return matches().filter { has(it.optJSONArray("playersA")) || has(it.optJSONArray("playersB")) }
+    }
+
+    /** Lado (A/B) en el que jugo [name] en [m], o null. */
+    fun sideOf(m: JSONObject, name: String): String? {
+        val k = name.trim().lowercase()
+        fun has(a: JSONArray?) = a != null && (0 until a.length()).any { a.optString(it).trim().lowercase() == k }
+        return when { has(m.optJSONArray("playersA")) -> "A"; has(m.optJSONArray("playersB")) -> "B"; else -> null }
     }
 
     fun matches(): List<JSONObject> = runCatching {

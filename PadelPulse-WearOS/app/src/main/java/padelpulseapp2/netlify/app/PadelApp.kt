@@ -70,6 +70,10 @@ fun PadelApp(engine: GameEngine, activity: MainActivity) {
     val splashState = rememberScalingLazyListState()
     val resumeState = rememberScalingLazyListState()
     val endState = rememberScalingLazyListState()
+    // 7.2.9: historial por jugador registrado
+    val playersState = rememberScalingLazyListState()
+    val playerState = rememberScalingLazyListState()
+    var jugadorSel by remember { mutableStateOf("") }
     // 7.2.9: sin Premium, el reloj enseña la pantalla para suscribirse en el movil
     val premiumState = rememberScalingLazyListState()
     val premiumLocked = !WatchPremium.allowed || WatchPremium.checking
@@ -96,6 +100,8 @@ fun PadelApp(engine: GameEngine, activity: MainActivity) {
         "lang" -> langState
         "score" -> null
         "history" -> historyState
+        "players" -> playersState
+        "player" -> playerState
         "invite" -> inviteState
         "account" -> accountState
         "resume" -> resumeState
@@ -164,6 +170,12 @@ fun PadelApp(engine: GameEngine, activity: MainActivity) {
                         "settings" -> LaunchedEffect(Unit) { engine.goToPage(2) }
                         // Cada pantalla vuelve a la pagina desde la que se abrio
                         "history" -> HistoryScreen(engine, activity, historyState) { engine.goToPage(3) }
+                        "players" -> PlayersHistoryScreen(
+                            engine, playersState,
+                            onPlayer = { jugadorSel = it; engine.currentScreen = "player" },
+                            onBack = { engine.currentScreen = "history" }
+                        )
+                        "player" -> PlayerDetailScreen(engine, jugadorSel, playerState) { engine.currentScreen = "players" }
                         "invite" -> InviteScreen(engine, activity, inviteState) { engine.goToPage(2) }
                         "end" -> EndScreen(engine, activity, endState)
                         else -> SplashScreen(engine, activity, splashState)
@@ -807,6 +819,16 @@ fun HistoryScreen(
                     }
                 }
                 Spacer(Modifier.height(2.dp))
+            }
+
+            // 7.2.9: historial por jugador registrado (lo manda el movil)
+            if (CloudHistory.playersJson != "[]") {
+                item {
+                    PPChip(
+                        if (es) "👤 POR JUGADOR" else "👤 BY PLAYER",
+                        onClick = { engine.currentScreen = "players" }
+                    )
+                }
             }
 
             // Por dias: una cabecera con la fecha y debajo los partidos de ese
