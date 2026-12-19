@@ -17,8 +17,13 @@ Detalle en `docs/DECISIONES_7.3.0.md`.
       declaraciones → lanzar prueba interna → probar → móvil 731 con IDs reales → producción.
 - [ ] Cowork: subir los dos a prueba interna (reloj en la pista de Wear OS) y probar en los
       dispositivos que sincronizan con Premium de una cuenta de prueba de licencia.
-- [ ] Edu: crear la app y los dos bloques en AdMob y pasar los IDs.
-- [ ] Claude: IDs reales, app-ads.txt en padelpulselive.com y política de privacidad con AdMob.
+- [x] 19 dic: app y dos bloques creados en AdMob (IDs en `docs/DECISIONES_7.3.0.md`).
+- [x] 19 dic: móvil **731** con los IDs reales en release (debug, siempre de prueba).
+      Prompt: `docs/PROMPT_ANDROID_STUDIO_731.md`.
+- [x] 19 dic: política de privacidad con AdMob publicada.
+- [ ] Edu/Cowork: app-ads.txt en padelpulselive.com (fragmento de Code Snippets) y «Buscar
+      actualizaciones» en AdMob.
+- [ ] Edu: dar de alta su móvil como dispositivo de prueba en AdMob antes de instalar la 731.
 - [ ] Play Console: «Contiene anuncios», seguridad de los datos (ID de publicidad) y declaración
       del ID de publicidad.
 

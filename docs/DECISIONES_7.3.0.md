@@ -12,7 +12,16 @@ Se publica **después** de que Google apruebe la 7.2.9. El reloj no cambia (se q
 | Dónde nunca | Marcador, marcador grande, Ajustes, Sincronización, muro de pago y durante el juego. Tampoco en el reloj ni en la web. |
 | Premium | «Sin anuncios» es la primera ventaja del muro. Al pagar, los anuncios desaparecen en el acto (también lo comprueba el nativo). |
 | Consentimiento (UE) | Formulario oficial de Google (UMP) antes del primer anuncio. «Ajustes > Más > Privacidad de anuncios» para cambiarlo. |
-| Identificadores | **De prueba de Google** en esta rama. Usar los reales mientras se prueba puede suspender la cuenta de AdMob. |
+| Identificadores | **Reales en la build release** (la de Google Play) desde la 731; la **debug** (Run desde Android Studio) usa siempre los de prueba de Google. Tocar anuncios reales propios puede suspender la cuenta de AdMob: el móvil de Edu, dado de alta como dispositivo de prueba en AdMob. |
+
+## IDs de AdMob (19 dic 2026; no son secretos)
+- Editor: `pub-4839497814812734`
+- App: `ca-app-pub-4839497814812734~7043833060` (build.gradle.kts, `admobAppId` de release)
+- Banner «PadelPulse banner»: `ca-app-pub-4839497814812734/3142924537`
+- Intersticial «PadelPulse fin de partido»: `ca-app-pub-4839497814812734/5128116164`
+  (límite en AdMob: 1 cada 4 min por usuario)
+- app-ads.txt: `google.com, pub-4839497814812734, DIRECT, f08c47fec0942fa0`
+- 730 (prueba interna) lleva los de prueba; **731** (producción) los reales.
 
 ## Código
 - `PadelPulse-Movil/mobile/src/main/java/.../ads/AdsManager.kt`: AdMob 23.6.0 + UMP 3.1.0.
@@ -41,6 +50,6 @@ Se publica **después** de que Google apruebe la 7.2.9. El reloj no cambia (se q
    - Seguridad de los datos: añadir **Identificadores de dispositivo u otros** (ID de publicidad),
      recogidos y compartidos para **Publicidad o marketing**; no obligatorios para quien es Premium.
    - Declaración del ID de publicidad: **Sí, para publicidad**.
-4. **Política de privacidad:** sección de AdMob (Google como proveedor de anuncios, ID de
-   publicidad, consentimiento y cómo retirarlo). Claude la publica cuando la 7.3.0 vaya a salir.
+4. **Política de privacidad:** HECHO el 19 dic (finalidad en la tabla del apartado 4 y
+   `#publicidad-app` en el apartado 6 de padelpulselive.com/politica-de-privacidad/).
 5. Claude cambia los identificadores de prueba por los reales y genera el ZIP final.

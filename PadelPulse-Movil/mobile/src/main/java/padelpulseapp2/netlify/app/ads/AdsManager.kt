@@ -1,6 +1,7 @@
 package padelpulseapp2.netlify.app.ads
 
 import android.app.Activity
+import android.content.pm.ApplicationInfo
 import android.os.SystemClock
 import android.util.Log
 import android.view.Gravity
@@ -34,14 +35,25 @@ import java.util.concurrent.atomic.AtomicBoolean
  *   pedir ningun anuncio.
  * - El reloj no lleva anuncios.
  *
- * Los identificadores son los DE PRUEBA de Google: no se cobra nada y no hay
- * riesgo para la cuenta de AdMob mientras se prueba. Antes de produccion se
- * cambian aqui y en build.gradle.kts (ADMOB_APP_ID).
+ * Identificadores: la version release (la de Google Play) usa los REALES de la
+ * cuenta de AdMob de EBLDigital; la debug (Run desde Android Studio) usa los DE
+ * PRUEBA de Google, para que nadie vea ni toque anuncios reales mientras
+ * prueba. El ID de la app va en build.gradle.kts (admobAppId), por tipo de build.
  */
 object AdsManager {
-    // ── Identificadores (cambiar antes de produccion) ──
-    const val BANNER_UNIT = "ca-app-pub-3940256099942544/9214589741"        // prueba: banner adaptable
-    const val INTERSTITIAL_UNIT = "ca-app-pub-3940256099942544/1033173712"  // prueba: pantalla completa
+    // ── Identificadores ──
+    // Reales (AdMob, app ca-app-pub-4839497814812734~7043833060)
+    private const val BANNER_REAL = "ca-app-pub-4839497814812734/3142924537"        // PadelPulse banner
+    private const val INTERSTITIAL_REAL = "ca-app-pub-4839497814812734/5128116164"  // PadelPulse fin de partido
+    // De prueba de Google (solo en la build debug)
+    private const val BANNER_TEST = "ca-app-pub-3940256099942544/9214589741"
+    private const val INTERSTITIAL_TEST = "ca-app-pub-3940256099942544/1033173712"
+
+    private fun isDebug(activity: Activity) =
+        (activity.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    private fun bannerUnit(activity: Activity) = if (isDebug(activity)) BANNER_TEST else BANNER_REAL
+    private fun interstitialUnit(activity: Activity) =
+        if (isDebug(activity)) INTERSTITIAL_TEST else INTERSTITIAL_REAL
 
     private const val TAG = "PadelPulseAds"
     private const val INTERSTITIAL_GAP_MS = 4L * 60 * 1000
@@ -106,7 +118,7 @@ object AdsManager {
         val density = activity.resources.displayMetrics.density
         val ad = banner ?: AdView(activity).also { v ->
             val widthDp = (activity.resources.displayMetrics.widthPixels / density).toInt()
-            v.adUnitId = BANNER_UNIT
+            v.adUnitId = bannerUnit(activity)
             v.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(activity, widthDp))
             v.loadAd(AdRequest.Builder().build())
             banner = v
@@ -132,7 +144,7 @@ object AdsManager {
 
     private fun preloadInterstitial(activity: Activity) {
         if (!allowed || !ready || interstitial != null) return
-        InterstitialAd.load(activity, INTERSTITIAL_UNIT, AdRequest.Builder().build(),
+        InterstitialAd.load(activity, interstitialUnit(activity), AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) { interstitial = ad }
                 override fun onAdFailedToLoad(error: LoadAdError) {
