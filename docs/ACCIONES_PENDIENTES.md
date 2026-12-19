@@ -11,6 +11,10 @@ Detalle en `docs/DECISIONES_7.3.0.md`.
       (7290) y móvil `mobile-release.aab` (730). Los dos firmados con SHA1 17:97:E9:…:77:D5;
       reloj sin AD_ID y con screen.portrait opcional; móvil con AD_ID y el ID DE PRUEBA de
       AdMob. Valen para la **prueba interna**, NO para producción (falta el ID real de AdMob).
+- [ ] 19 dic: Cowork vio que la suscripción **padelpulse_premium NO existe** en Play Console y
+      que faltan las declaraciones de anuncios. Orden: AAB en prueba interna (borrador) →
+      crear suscripción (IDs exactos: padelpulse_premium / monthly / prueba-7-dias) →
+      declaraciones → lanzar prueba interna → probar → móvil 731 con IDs reales → producción.
 - [ ] Cowork: subir los dos a prueba interna (reloj en la pista de Wear OS) y probar en los
       dispositivos que sincronizan con Premium de una cuenta de prueba de licencia.
 - [ ] Edu: crear la app y los dos bloques en AdMob y pasar los IDs.
