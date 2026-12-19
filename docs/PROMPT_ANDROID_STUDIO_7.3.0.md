@@ -22,9 +22,20 @@ Android Studio.
   de PadelPulse-Movil\: el MISMO .jks en los dos. Si falta en alguno, PARA y avísame.
 - Abre PadelPulse-WearOS en una ventana y PadelPulse-Movil en otra. En cada una:
   File > Sync Project with Gradle Files.
-- En Git Bash, desde C:\PadelPulse\7.3.0\:  bash tools/antes-de-compilar.sh
-  No puede salir ningún FALLO. Es normal el AVISO "solo se publica el movil (730); el reloj se
-  queda en 7290": aun así se compilan LAS DOS apps.
+- En Git Bash, desde la carpeta del ZIP (en el PC de Edu:
+  C:\Users\34620\AndroidStudioProjects\PADELPULSEMAYO2026 - RELOJ\PadelPulse-7.3.0-anuncios\):
+  bash tools/antes-de-compilar.sh
+  No puede salir ningún FALLO. Es normal el AVISO "el reloj va por detras (7290)": aun así se
+  compilan LAS DOS apps, porque Play todavía no tiene el 7290.
+- Trampas de Windows ya vistas (19 dic 2026):
+  · keystore.properties tiene que ir en UTF-8 SIN BOM. PowerShell 5 con Set-Content -Encoding utf8
+    mete el BOM, la primera clave deja de llamarse "storeFile" y Gradle falla con
+    "getProperty(...) must not be null" en la línea 37.
+  · storeFile con ruta ABSOLUTA y barras normales: Gradle la resuelve desde app\ o mobile\.
+  · Si Gradle dice "Several environment variables ... Android Preferences folder", sobra la
+    variable ANDROID_PREFS_ROOT (deja solo ANDROID_USER_HOME).
+  · keytool en español falla con "MissingFormatArgumentException '%2$s'". Usa el inglés:
+    "...\jbr\bin\java.exe" "-Duser.language=en" sun.security.tools.keytool.Main -printcert -jarfile RUTA.aab
 
 ══════════ 1. APP 1 · RELOJ WEAR OS (PadelPulse-WearOS, módulo "app") ══════════
 Comprueba y dime el resultado de cada punto:

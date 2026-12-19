@@ -16,6 +16,9 @@ AVISOS=0
 
 rojo()  { printf '  \033[31mFALLO\033[0m  %s\n' "$1"; FALLOS=$((FALLOS+1)); }
 ambar() { printf '  \033[33mAVISO\033[0m  %s\n' "$1"; AVISOS=$((AVISOS+1)); }
+# Carpeta del proyecto (PadelPulse-Movil / PadelPulse-WearOS) de un build.gradle.kts.
+# Entre comillas: en Windows la ruta suele tener espacios ("... - RELOJ").
+modulo() { basename "$(dirname "$(dirname "$1")")"; }
 verde() { printf '  \033[32mOK\033[0m     %s\n' "$1"; }
 
 echo "Comprobando la copia de trabajo..."
@@ -76,7 +79,7 @@ if [ "$vw" = "$((vm * 10))" ]; then
     verde "versionCode: movil $vm, reloj $vw"
 elif [ "$vw" -lt "$((vm * 10))" ]; then
     SOLO_MOVIL=1
-    ambar "solo se publica el movil ($vm); el reloj se queda en $vw ($nw) y no se compila"
+    ambar "el reloj va por detras ($vw, $nw) y el movil en $vm: compila y sube el reloj solo si Play todavia no tiene el $vw"
 else
     rojo  "el versionCode del reloj ($vw) deberia ser el del movil por diez ($((vm * 10)))"
 fi
@@ -95,7 +98,7 @@ for f in "PadelPulse-Movil/mobile/src/main/java/padelpulseapp2/netlify/app/MainA
          "PadelPulse-WearOS/app/src/main/java/padelpulseapp2/netlify/app/MainActivity.kt"; do
     av=$(grep -oE 'APP_VERSION = "[^"]+"' "$ROOT/$f" | cut -d'"' -f2)
     [ "$SOLO_MOVIL" = "1" ] && [ "$av" = "$nw" ] && continue
-    [ "$av" = "$nm" ] || rojo "APP_VERSION ($av) no coincide con $nm en $(basename $(dirname $(dirname $(dirname $(dirname $(dirname "$f"))))))"
+    [ "$av" = "$nm" ] || rojo "APP_VERSION ($av) no coincide con $nm en ${f%%/*}"
 done
 
 # ── 4. El protocolo, igual en los dos lados ──────────────────────────────────
@@ -127,15 +130,15 @@ grep -q 'android.hardware.screen.portrait" android:required="false"' "$WM" \
 # R8, abria bien). Las dos apps van sin minificar.
 for g in "$ROOT/PadelPulse-WearOS/app/build.gradle.kts" "$ROOT/PadelPulse-Movil/mobile/build.gradle.kts"; do
     grep -q 'isMinifyEnabled = true' "$g" \
-      && rojo "isMinifyEnabled = true en $(basename $(dirname $(dirname "$g"))): la version de Play se cierra al abrir" \
-      || verde "sin R8 en $(basename $(dirname $(dirname "$g")))"
+      && rojo "isMinifyEnabled = true en $(modulo "$g"): la version de Play se cierra al abrir" \
+      || verde "sin R8 en $(modulo "$g")"
 done
 # Play exige targetSdk 35 como minimo (rechazo de la 7150, que salio con 34)
 for g in "$ROOT/PadelPulse-WearOS/app/build.gradle.kts" "$ROOT/PadelPulse-Movil/mobile/build.gradle.kts"; do
     t=$(grep -oE 'targetSdk = [0-9]+' "$g" | grep -oE '[0-9]+')
     [ "${t:-0}" -ge 35 ] \
-      && verde "targetSdk $t en $(basename $(dirname $(dirname "$g")))" \
-      || rojo "targetSdk ${t:-?} en $(basename $(dirname $(dirname "$g"))): Play exige 35 o mas"
+      && verde "targetSdk $t en $(modulo "$g")" \
+      || rojo "targetSdk ${t:-?} en $(modulo "$g"): Play exige 35 o mas"
 done
 grep -q 'MatchOngoingService' "$ROOT/PadelPulse-WearOS/app/src/main/AndroidManifest.xml" \
   && verde "MatchOngoingService declarado (calidad Wear OS)" \
@@ -153,7 +156,17 @@ if cmp -s "$G" "$ROOT/PadelPulse-WearOS/app/src/main/res/raw/voice_grammar.json"
 else
     rojo "la gramatica de voz del reloj no coincide: pasa ./tools/sync-voice.sh"
 fi
-if python3 - "$G" "$ROOT/PadelPulse-Movil/mobile/src/main/assets/code.html" <<'PY'
+# En Windows "python3" suele ser el acceso directo de la Microsoft Store, que no
+# ejecuta nada: se busca un Python de verdad.
+PY_BIN=""
+for c in python3 python py; do
+    if "$c" -c 'import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)' >/dev/null 2>&1; then
+        PY_BIN="$c"; break
+    fi
+done
+if [ -z "$PY_BIN" ]; then
+    rojo "no hay Python 3 para comprobar la gramatica de voz del movil (instala python.org y marca 'Add to PATH')"
+elif "$PY_BIN" - "$G" "$ROOT/PadelPulse-Movil/mobile/src/main/assets/code.html" <<'PY'
 import json, sys
 g = json.dumps(json.load(open(sys.argv[1], encoding='utf-8')), ensure_ascii=False, separators=(',', ':'))
 sys.exit(0 if ('const VOICE_GRAMMAR = ' + g + ';') in open(sys.argv[2], encoding='utf-8').read() else 1)

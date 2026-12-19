@@ -7,6 +7,12 @@ Solo móvil (730); el reloj se queda en 7290. Se publica **después** de aprobar
 Detalle en `docs/DECISIONES_7.3.0.md`.
 - [x] Código: AdMob y consentimiento UMP. Banner en Historial y Salud; pantalla completa al acabar
       un partido gratis (como mucho cada 4 min); nada con Premium. «Sin anuncios» en el muro.
+- [x] 19 dic: Gemini compiló los dos AAB desde el ZIP de la 7.3.0: reloj `app-release.aab`
+      (7290) y móvil `mobile-release.aab` (730). Los dos firmados con SHA1 17:97:E9:…:77:D5;
+      reloj sin AD_ID y con screen.portrait opcional; móvil con AD_ID y el ID DE PRUEBA de
+      AdMob. Valen para la **prueba interna**, NO para producción (falta el ID real de AdMob).
+- [ ] Cowork: subir los dos a prueba interna (reloj en la pista de Wear OS) y probar en los
+      dispositivos que sincronizan con Premium de una cuenta de prueba de licencia.
 - [ ] Edu: crear la app y los dos bloques en AdMob y pasar los IDs.
 - [ ] Claude: IDs reales, app-ads.txt en padelpulselive.com y política de privacidad con AdMob.
 - [ ] Play Console: «Contiene anuncios», seguridad de los datos (ID de publicidad) y declaración
@@ -17,7 +23,8 @@ Incluye todo lo de la 7.2.8 del móvil; el reloj incluye las vibraciones. Prompt
 `docs/PROMPTS_7.2.9_PREMIUM.md`.
 - [x] Código: Play Billing 8 en el móvil (muro antes del marcador, precio de Play) y en el reloj
       (bloqueo; un pago en el móvil vale para los dos).
-- [ ] Edu: compilar los dos AAB (729 / 7290) y pasárselos a Claude para revisarlos.
+- [x] Edu: compilar los AAB. Superado: se suben directamente la 730 del móvil y la 7290 del
+      reloj (ver la 7.3.0).
 - [ ] Play Console (Cowork): revisar la suscripción y la oferta, probadores de licencia y subir a
       **prueba interna**. No a producción.
 - [ ] Probar el pago con una cuenta de prueba de licencia, la cancelación y el reloj.
