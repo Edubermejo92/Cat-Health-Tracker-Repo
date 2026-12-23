@@ -177,6 +177,14 @@ ancho y `FitText`) cabe en los relojes redondos.
   abre por separado) y `tools/`. Las carpetas `PadelPulse-Movil` y `PadelPulse-WearOS` de la raíz
   quedan como copia de seguridad. Pasos en `PadelPulse-7.3.2/LEEME_COMPILAR.md`. Rama:
   `claude/padelpulse-7.3.2-compilar`.
+- **Marcador en vertical (code.html, solo CSS + la clase `ppb-over`):**
+  - Marcador grande: A + centro + B sumaban ~830 px y la pareja B quedaba cortada en móviles de
+    640-800 px. Los puntos van con `calc((100dvh - 450px)/1.8)`, herramientas en 5 columnas y
+    SET/sets/reloj en una línea. Con el partido acabado, `#pp-board.ppb-over` encoge los puntos.
+  - Marcador normal: necesitaba ~665 px y había 450-630. Reglas `max-height` 820/740/660 en
+    vertical y `.dk-main` con scroll como red. Clases nuevas: `dk-health`, `dk-name-btn`,
+    `dk-serve`, `dk-aviso(-info)`, `dk-big-btn`, `dk-pills`.
+  - Gemini rompió `code.html` con `-replace` de PowerShell: **no dejarle editar ese archivo**.
 - **Causa del muro «Cargando el precio de Google Play…» (731):**
   - El móvil avisa a la web con `evalJs("if(window.PPPremium) PPPremium.onNative(...)")`.
   - En `code.html`, `PPPremium` es un `const`, y un `const` **no** queda en `window`, así que el

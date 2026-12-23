@@ -121,6 +121,53 @@ input[type=text]{-webkit-user-select:text;user-select:text;}
   .dk-score-num,
   #score-A, #score-B { font-size:clamp(5rem,22vw,10rem) !important; line-height:1 !important; }
 }
+/* 7.3.2: movil en vertical. El marcador necesita unos 665 px y en muchos
+   moviles la WebView tiene 450-630: los botones de abajo (- pareja, Deshacer,
+   Corregir, Faltas, Nueva, Fin) quedaban tapados por la barra inferior, sin
+   forma de llegar. Se compacta segun la altura y, si aun asi no cabe (letra
+   grande del sistema), el marcador se desplaza en vez de cortarse. */
+@media (max-width:1023px) and (orientation:portrait) {
+  .dk-main { overflow-y:auto !important; -webkit-overflow-scrolling:touch; }
+}
+@media (max-width:1023px) and (orientation:portrait) and (max-height:820px) {
+  .dk-main { padding-top:2px !important; padding-bottom:0 !important; }
+  .dk-glass-left { padding:10px 14px !important; }
+  .dk-glass-left .dk-stats-row { margin-bottom:4px !important; }
+  .dk-health { margin-top:6px !important; padding:5px 10px !important; }
+  #score-A, #score-B { font-size:clamp(3.6rem,min(22vw,11vh),10rem) !important; }
+  .dk-score-area { margin-bottom:2px !important; }
+  .dk-name-btn { min-height:32px !important; margin-top:0 !important; }
+  .dk-serve { min-height:28px !important; }
+  .dk-aviso { min-height:32px !important; margin-top:0 !important; }
+  .dk-big-btn { min-height:38px !important; height:38px !important; margin-top:4px !important; font-size:12px !important; }
+  .dk-glass-right { padding:8px !important; }
+  .dk-pills { margin-bottom:4px !important; }
+  .dk-pills span { padding-top:0 !important; padding-bottom:0 !important; }
+  .dk-score-label { margin-bottom:2px !important; }
+  .dk-score-label span { padding-top:1px !important; padding-bottom:1px !important; }
+  .dk-grid-add { margin-bottom:6px !important; }
+  .dk-grid-add button { padding-top:6px !important; padding-bottom:6px !important; min-height:54px !important; }
+  .dk-grid-add button .material-symbols-outlined { font-size:20px !important; margin-bottom:0 !important; }
+  .dk-grid-add + div { margin-bottom:6px !important; }
+  .dk-grid-add + div button { min-height:38px !important; padding-top:4px !important; padding-bottom:4px !important; }
+  .dk-grid-add + div + div button { min-height:40px !important; padding-top:4px !important; padding-bottom:4px !important; }
+}
+@media (max-width:1023px) and (orientation:portrait) and (max-height:740px) {
+  #score-A, #score-B { font-size:clamp(3.4rem,min(22vw,10vh),10rem) !important; }
+  .dk-health { margin-top:4px !important; padding:3px 10px !important; }
+  .dk-health > .w-px { height:14px !important; }
+  .dk-health div div:first-child { font-size:7px !important; }
+  .dk-health div div:last-child { font-size:11px !important; line-height:1.1 !important; }
+  .dk-aviso-info { display:none !important; }
+  .dk-big-btn { min-height:34px !important; height:34px !important; }
+}
+@media (max-width:1023px) and (orientation:portrait) and (max-height:660px) {
+  /* Muy bajo: fuera lo que tambien esta en otra pestaña (pulso y kcal en
+     Salud; el reloj en Sincronizacion) para que quepan los botones. */
+  .dk-health, .dk-aviso { display:none !important; }
+  .dk-glass-left .pp-marcable > div:nth-child(3) { display:none !important; } /* jugadores bajo la pareja */
+  #score-A, #score-B { font-size:clamp(3.2rem,min(22vw,9.5vh),10rem) !important; }
+}
 
 /* ═══ DESKTOP VIEWPORT-FIT ═══ */
 /* Forces ALL height-consuming elements to use viewport-relative units on desktop */
@@ -280,6 +327,32 @@ input[type=text]{-webkit-user-select:text;user-select:text;}
   #pp-board .ppb-pts{font-size:min(24vh,38vw)}
   #pp-board .ppb-games{font-size:clamp(14px,5vh,48px)}
   #pp-board .ppb-setswon{font-size:clamp(20px,5vh,48px)}
+}
+/* 7.3.2: marcador grande en vertical. Pareja A + centro + pareja B sumaban
+   unos 830 px y en un movil de 640-800 px de alto los puntos de la pareja B
+   (abajo) quedaban cortados. Ahora los puntos se calculan con la altura de la
+   pantalla, los botones van en 2 filas y SET, sets y reloj en una sola linea.
+   En horizontal no cambia nada. */
+@media (orientation:portrait){
+  #pp-board .ppb-side{gap:.4vh;padding:1vh 3vw}
+  #pp-board .ppb-name{min-height:36px;font-size:clamp(14px,3.6vh,30px)}
+  #pp-board .ppb-players{font-size:clamp(10px,2.2vh,16px)}
+  #pp-board .ppb-pts{font-size:clamp(56px,calc((100vh - 450px) / 1.8),38vw);font-size:clamp(56px,calc((100dvh - 450px) / 1.8),38vw)}
+  #pp-board .ppb-row{gap:12px}
+  #pp-board .ppb-minus{min-width:40px;min-height:40px}
+  #pp-board .ppb-games{font-size:clamp(14px,4.4vh,40px)}
+  #pp-board .ppb-mid{align-items:center;padding:.8vh 3vw;gap:.6vh 4vw}
+  #pp-board .ppb-label{font-size:clamp(10px,2.4vh,16px)}
+  #pp-board .ppb-top{width:auto;gap:12px}
+  #pp-board .ppb-setswon{font-size:clamp(18px,4.2vh,40px)}
+  #pp-board .ppb-clock{font-size:clamp(14px,4.2vh,32px)}
+  #pp-board .ppb-sets span{font-size:clamp(10px,2.2vh,15px)}
+  #pp-board .ppb-serve{min-height:34px;font-size:clamp(10px,2.2vh,15px)}
+  #pp-board .ppb-tools{grid-template-columns:repeat(5,minmax(40px,1fr))}
+  #pp-board .ppb-tools button{min-height:40px}
+  #pp-board .ppb-new{min-height:46px}
+  #pp-board .ppb-up{min-height:38px}
+  #pp-board.ppb-over .ppb-pts{font-size:clamp(40px,10vh,90px)}
 }
 </style>
 </head>
@@ -6826,7 +6899,7 @@ const HomeView=()=>{
     const sc=getScoreDisplay();
     const sA=S.setsHistory.filter(s=>s.winner==='A').length;
     const sB=S.setsHistory.filter(s=>s.winner==='B').length;
-    const setPills=S.setsHistory.length?`<div class="flex gap-1.5 md:gap-3 lg:gap-4 justify-center mb-2 md:mb-6">
+    const setPills=S.setsHistory.length?`<div class="dk-pills flex gap-1.5 md:gap-3 lg:gap-4 justify-center mb-2 md:mb-6">
         ${S.setsHistory.map(s=>`<span class="text-[9px] md:text-xs lg:text-lg font-bold px-2 md:px-4 lg:px-6 py-0.5 md:py-1 lg:py-2 rounded-full border ${s.winner==='A'?'border-primary/40 text-primary bg-primary/10':'border-outline-variant/40 text-on-surface-variant'}">${s.a}-${s.b}${s.tiebreak?'(T)':''}</span>`).join('')}
     </div>`:'' ;
 
@@ -6861,7 +6934,7 @@ const HomeView=()=>{
             </div>
 
             <!-- LIVE HEALTH DATA WIDGET -->
-            <div class="flex gap-2 justify-between items-center p-3 rounded-2xl bg-surface-container-high/40 border border-white/5 mt-3 md:mt-6">
+            <div class="dk-health flex gap-2 justify-between items-center p-3 rounded-2xl bg-surface-container-high/40 border border-white/5 mt-3 md:mt-6">
                 <div class="flex flex-col items-center flex-1">
                     <div class="text-[8px] md:text-xs font-bold text-on-surface-variant/60 uppercase tracking-widest">🔥 KCAL</div>
                     <div class="text-[12px] md:text-xl font-black text-on-surface">${S.calories || 0}</div>
@@ -6888,7 +6961,7 @@ const HomeView=()=>{
                     ${sc.scoreA}</div>
                     <!-- Como en el reloj: tocar el nombre elige quien saca, y quien
                          saca va en verde (el color del tema) con su punto -->
-                    <button onclick="event.stopPropagation();setSaque('A')" class="flex items-center gap-1.5 mt-1 px-3 rounded-full scale-press"
+                    <button onclick="event.stopPropagation();setSaque('A')" class="dk-name-btn flex items-center gap-1.5 mt-1 px-3 rounded-full scale-press"
                         style="min-height:40px;background:${S.serving==='A'?tc.primary()+'1f':'transparent'};border:1px solid ${S.serving==='A'?tc.primary()+'55':'rgba(255,255,255,0.08)'}"
                         title="${i2('Toca para que saque','Tap to serve')}">
                         <span class="w-dot" style="margin:0;background:${S.serving==='A'?tc.primary():'#3A3A3A'}"></span>
@@ -6902,7 +6975,7 @@ const HomeView=()=>{
                     ${sc.scoreB}</div>
                     <!-- Como en el reloj: tocar el nombre elige quien saca, y quien
                          saca va en verde (el color del tema) con su punto -->
-                    <button onclick="event.stopPropagation();setSaque('B')" class="flex items-center gap-1.5 mt-1 px-3 rounded-full scale-press"
+                    <button onclick="event.stopPropagation();setSaque('B')" class="dk-name-btn flex items-center gap-1.5 mt-1 px-3 rounded-full scale-press"
                         style="min-height:40px;background:${S.serving==='B'?tc.primary()+'1f':'transparent'};border:1px solid ${S.serving==='B'?tc.primary()+'55':'rgba(255,255,255,0.08)'}"
                         title="${i2('Toca para que saque','Tap to serve')}">
                         <span class="w-dot" style="margin:0;background:${S.serving==='B'?tc.primary():'#3A3A3A'}"></span>
@@ -6912,7 +6985,7 @@ const HomeView=()=>{
             </div>
             ${!S.matchOver?`
             <!-- Quien saca de los cuatro y desde que lado. Tocar cambia de jugador -->
-            <button onclick="${jugadoresDe(S.serving).length===2?'cambiarJugadorSaque()':''}" class="mx-auto flex items-center gap-1.5 px-3 rounded-full scale-press"
+            <button onclick="${jugadoresDe(S.serving).length===2?'cambiarJugadorSaque()':''}" class="dk-serve mx-auto flex items-center gap-1.5 px-3 rounded-full scale-press"
                 style="min-height:36px;color:${tc.primary()};background:none;border:none"
                 title="${jugadoresDe(S.serving).length===2?i2('Toca para cambiar quién saca de la pareja','Tap to switch the server in the pair'):''}">
                 <span style="font-size:14px">🎾</span>
@@ -6920,7 +6993,7 @@ const HomeView=()=>{
             </button>`:''}
             ${PPSync.bridge?avisoReloj():avisoWeb()}
             <!-- 7.2.8: marcador a pantalla completa (en el movil sale solo al girarlo) -->
-            <button onclick="PPBoard.open()" class="w-btn ghost mx-auto mt-1" style="width:auto;padding:0 18px">
+            <button onclick="PPBoard.open()" class="dk-big-btn w-btn ghost mx-auto mt-1" style="width:auto;padding:0 18px">
                 <span class="material-symbols-outlined">scoreboard</span>${i2('Marcador grande','Big scoreboard')}
             </button>
         </div>
@@ -7349,7 +7422,11 @@ function avisoReloj(){
         sinreloj:'⌚ '+i2('Sin reloj conectado','No watch connected')
     }[st];
     const col = st==='ok' ? tc.primary() : (st==='sinreloj' ? tc.muted() : '#FFB020');
-    return `<button onclick="S.currentView='sync';render();" class="mx-auto mt-1 flex items-center gap-2 px-4 rounded-full scale-press"
+    // 7.3.2: en pantallas bajas el aviso solo informativo (sin reloj, o ya
+    // sincronizado: lo dice tambien el punto de la cabecera) se oculta; los
+    // avisos de problema siempre se ven
+    const info = (st==='ok' || st==='sinreloj') ? ' dk-aviso-info' : '';
+    return `<button onclick="S.currentView='sync';render();" class="dk-aviso${info} mx-auto mt-1 flex items-center gap-2 px-4 rounded-full scale-press"
         style="min-height:40px;max-width:92vw;background:${col}1a;border:1px solid ${col}55;color:${col};font-size:11px;font-weight:900;letter-spacing:.3px">
         <span class="w-dot" style="margin:0;background:${col}"></span><span class="truncate">${txt}</span></button>`;
 }
@@ -7359,7 +7436,7 @@ function avisoReloj(){
  */
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=padelpulseapp2.netlify.app';
 function avisoWeb(){
-    return `<a href="${PLAY_URL}" target="_blank" rel="noopener" class="mx-auto mt-1 flex items-center gap-2 px-4 rounded-full scale-press"
+    return `<a href="${PLAY_URL}" target="_blank" rel="noopener" class="dk-aviso mx-auto mt-1 flex items-center gap-2 px-4 rounded-full scale-press"
         style="min-height:40px;max-width:92vw;background:${tc.primary()}14;border:1px solid ${tc.primary()}40;color:${tc.primary()};font-size:11px;font-weight:900;letter-spacing:.3px;text-decoration:none">
         <span class="material-symbols-outlined" style="font-size:16px">watch</span>
         <span class="truncate">${i2('Con el reloj, en la app de Android · 7 días gratis','With your watch, in the Android app · 7 days free')}</span></a>`;
@@ -8092,6 +8169,7 @@ const PPBoard = {
         const web = !window.AndroidBridge;
         const puedeCambiar = !S.matchOver && typeof jugadoresDe==='function' && jugadoresDe(S.serving).length===2;
         const micOn = (typeof voiceOn==='function') ? voiceOn() : !!S.voiceActive;
+        this.el.classList.toggle('ppb-over', !!S.matchOver);
         this.el.innerHTML = `${this.side('A')}
             <div class="ppb-mid">
                 <div class="ppb-label${hot?' hot':''}">${wEsc(label)}</div>

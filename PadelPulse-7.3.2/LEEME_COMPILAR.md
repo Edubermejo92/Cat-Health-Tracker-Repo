@@ -166,3 +166,16 @@ Solo cambian 4 archivos del móvil. El reloj es idéntico al de la copia de segu
   - Estadísticas: fuera Hold Saque, Break Conv., Breaks, Eficiencia e Índice Rendim. (eran
     estimaciones).
   - Sin puntos, «% Puntos» enseña «–» en los dos lados, con barras iguales.
+  - **Marcador en vertical** (solo cambia el estilo, en horizontal y en el ordenador se ve
+    igual que antes):
+    - Marcador grande: en un móvil de 640-800 px de alto los puntos de la pareja B salían
+      cortados abajo. Ahora los puntos se ajustan a la altura, los botones van en 2 filas y
+      SET, sets y reloj en una línea. Cabe entero de 360x600 a 412x900, también con el
+      partido acabado y el botón «Nueva partida».
+    - Marcador normal (Premium): los botones de abajo (− pareja, Deshacer, Corregir, Faltas,
+      Nueva, Fin) quedaban tapados. Ahora se compacta según la altura. En pantallas muy bajas
+      se ocultan el pulso, las kcal y el aviso «Sin reloj», que también están en Salud y en
+      Sincronización. Si aun así no cabe (letra del sistema muy grande), se desliza.
+
+> **No dejes que Gemini edite `code.html`.** Es un archivo de 540 KB y los reemplazos con
+> PowerShell lo rompen. Si hace falta cambiarlo, se cambia aquí y se prueba en el navegador.
