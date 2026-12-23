@@ -17,7 +17,8 @@ archivos sueltos) ya **no** vale: le faltan.
 - [x] Estadísticas: fuera las 4 filas estimadas (y el Índice Rendim. del historial), y
       «% Puntos» con «–» si no hay puntos.
 - [x] Reloj: revisado el arranque con permisos denegados; sin fallos claros que arreglar.
-- [ ] Edu: copiar `keystore.properties` a los dos proyectos de `PadelPulse-7.3.2/`, compilar
+- [ ] Edu (Gemini, prompt `docs/PROMPT_ANDROID_STUDIO_7.3.2_CARPETA.md`): copiar
+      `keystore.properties` a los dos proyectos de `PadelPulse-7.3.2/`, compilar
       `mobile-release.aab` y `app-release.aab` y comprobar la SHA1 (17:97:E9:…:77:D5).
 - [ ] Edu: Run de la 7320 en el reloj antes de subirla (¿abre? ¿llega al marcador?).
 - [ ] Probar el muro con un probador de licencias: el precio tiene que salir solo, sin

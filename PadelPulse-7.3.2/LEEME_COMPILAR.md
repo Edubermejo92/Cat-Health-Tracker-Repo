@@ -14,6 +14,9 @@ la copia de seguridad y no se tocan.
 > con `tools/antes-de-compilar.sh` (0 fallos), con pruebas en el navegador del `code.html`
 > y con simulaciones del pago y de los anuncios. El primer Gradle de verdad es el tuyo.
 
+Para hacerlo con Gemini en Android Studio, el prompt está en
+`docs/PROMPT_ANDROID_STUDIO_7.3.2_CARPETA.md` (en la raíz del repositorio).
+
 ---
 
 ## 1. La clave de firma (los dos proyectos)
