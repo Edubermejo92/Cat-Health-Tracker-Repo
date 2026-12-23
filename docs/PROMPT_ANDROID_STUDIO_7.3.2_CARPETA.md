@@ -182,3 +182,57 @@ MOVIL (opcional):
 - Juega un partido a 1 set hasta el final: tiene que salir "Nueva partida" y poder empezar otro.
 
 Al terminar, dame en una lista: la salida del comprobador, los resultados de a) a f), las rutas y SHA1 de los dos .aab, lo que paso en el reloj y en el movil, y los .txt si hicieron falta.
+
+## Un prompt por app (23 dic)
+
+Cada uno se pega en el Gemini de **su** ventana de Android Studio, en un chat nuevo y con
+`code.html` cerrado. Primero el móvil, después el reloj.
+
+### Móvil
+
+```
+Vamos a compilar la app MOVIL de PadelPulse Live 7.3.2 (versionCode 732) que esta en RUTA_7.3.2\PadelPulse-Movil, modulo mobile.
+Reglas: no cambies codigo, ni applicationId (padelpulseapp2.netlify.app), ni versionCode, ni el keystore. Si algo falla, dame el error exacto (archivo, linea y mensaje) y no lo arregles. No me pidas ni ensenes contrasenas. No completes ninguna compra. No uses otras carpetas de PadelPulse.
+
+1) Clave: copia keystore.properties (y padelpulse.jks si storeFile es una ruta relativa) desde la carpeta que compilo el 731 a RUTA_7.3.2\PadelPulse-Movil\. UTF-8 sin BOM, storeFile con ruta absoluta y barras normales (C:/.../padelpulse.jks).
+2) En Git Bash, desde RUTA_7.3.2: bash tools/antes-de-compilar.sh. No puede salir ningun FALLO (el aviso de keystore del reloj es normal si aun no copiaste esa clave). Dame el final de la salida.
+3) Abre RUTA_7.3.2\PadelPulse-Movil y haz Sync Project with Gradle Files. Solo mira, no cambies nada:
+ a) mobile/build.gradle.kts: versionCode = 732, versionName = "7.3.2", admobAppId "ca-app-pub-4839497814812734~7043833060" en defaultConfig.
+ b) assets/code.html (no lo abras entero, es muy grande; busca el texto): contiene "const WEB_VERSION = '7.3.2'" y "window.PPPremium = PPPremium;", y NO contiene "Hold Saque".
+ c) billing/PremiumBilling.kt contiene "CONNECT_STUCK_MS"; ads/AdsManager.kt contiene "CONSENT_RETRY_MS"; MainActivity.kt contiene "AdsManager.onReady" y APP_VERSION = "7.3.2".
+ Si algo no coincide, para y dimelo.
+4) Build > Clean Project y Build > Generate Signed App Bundle or APK > Android App Bundle > release. Dame la ruta de mobile-release.aab (lo normal: RUTA_7.3.2\PadelPulse-Movil\mobile\build\outputs\bundle\release\mobile-release.aab).
+5) SHA1 con el keytool en ingles:
+"C:\Program Files\Android\Android Studio\jbr\bin\java.exe" "-Duser.language=en" sun.security.tools.keytool.Main -printcert -jarfile RUTA_DEL_AAB
+Tiene que ser 17:97:E9:54:40:CE:A3:89:07:BD:39:DE:98:30:8C:2E:DB:FC:77:D5
+6) Prueba (opcional): Run 'mobile' con el movil por USB. Si sale INSTALL_FAILED_UPDATE_INCOMPATIBLE o "signatures do not match", NO desinstales la app del movil (se pierde el historial): saltate la prueba y dilo. Si instala:
+ - Abre el muro: el precio (1,19 euros, 7 dias gratis) tiene que salir solo, sin reiniciar. Espera hasta 1 minuto. NO compres. Si sigue en "Cargando el precio de Google Play": adb logcat -d -s PadelPulseBilling BillingClient > "%USERPROFILE%\Desktop\pago732.txt"
+ - Salud sin jugar: "% Puntos" con "-" en los dos lados y sin las filas Hold Saque, Break Conv., Breaks ni Eficiencia.
+ - Partido a 1 set hasta el final: sale "Nueva partida" y se puede empezar otro.
+Al terminar dame: salida del comprobador, resultado de a) b) c), ruta y SHA1 del .aab, lo que paso en la prueba y pago732.txt si hizo falta.
+```
+
+### Reloj
+
+```
+Vamos a compilar la app del RELOJ Wear OS de PadelPulse Live 7.3.2 (versionCode 7320) que esta en RUTA_7.3.2\PadelPulse-WearOS, modulo app.
+Reglas: no cambies codigo, ni applicationId (padelpulseapp2.netlify.app), ni versionCode, ni el keystore. Si algo falla, dame el error exacto (archivo, linea y mensaje) y no lo arregles. No me pidas ni ensenes contrasenas. No uses otras carpetas de PadelPulse.
+
+1) (Opcional, antes de instalar nada) Si el reloj aun tiene la 7290 de Google Play y esta conectado por depuracion inalambrica: adb logcat -c, abre PadelPulse en el reloj hasta que se cierre, y luego adb logcat -d -b crash > "%USERPROFILE%\Desktop\crash7290.txt". Si no conecta en 10 minutos, saltatelo y dilo.
+2) Clave: copia el MISMO keystore.properties que usaste en el movil (y padelpulse.jks si storeFile es relativa) a RUTA_7.3.2\PadelPulse-WearOS\. UTF-8 sin BOM, storeFile con ruta absoluta y barras normales.
+3) En Git Bash, desde RUTA_7.3.2: bash tools/antes-de-compilar.sh. No puede salir ningun FALLO ni avisos de keystore. Debe decir "versionCode: movil 732, reloj 7320". Dame el final de la salida.
+4) Abre RUTA_7.3.2\PadelPulse-WearOS y haz Sync Project with Gradle Files (la primera vez descarga Compose 1.7.0 y Wear Compose 1.4.1, necesita internet). Solo mira, no cambies nada:
+ a) app/build.gradle.kts: versionCode = 7320, versionName = "7.3.2" y NO aparece "billingclient".
+ b) gradle/libs.versions.toml: composeBom = "2024.09.00", composeMaterial3 = "1.4.1", composeFoundation = "1.4.1".
+ c) Existe CrashLog.kt y MainActivity.kt tiene APP_VERSION = "7.3.2".
+ Si algo no coincide, para y dimelo.
+5) Build > Clean Project y Build > Generate Signed App Bundle or APK > Android App Bundle > release. Dame la ruta de app-release.aab (lo normal: RUTA_7.3.2\PadelPulse-WearOS\app\build\outputs\bundle\release\app-release.aab).
+6) SHA1 con el keytool en ingles:
+"C:\Program Files\Android\Android Studio\jbr\bin\java.exe" "-Duser.language=en" sun.security.tools.keytool.Main -printcert -jarfile RUTA_DEL_AAB
+Tiene que ser 17:97:E9:54:40:CE:A3:89:07:BD:39:DE:98:30:8C:2E:DB:FC:77:D5 (la misma que el movil).
+7) Prueba en el reloj (importante, antes de subir): Run 'app' en el reloj. Si sale INSTALL_FAILED_UPDATE_INCOMPATIBLE, desinstala PadelPulse del reloj y repite.
+ - Dime: abre? llega al marcador? suma puntos?
+ - Deniega los permisos que pida al abrir (actividad fisica y notificaciones) y empieza un partido: no debe cerrarse.
+ - Si sale "PadelPulse se cerro", haz una foto del texto y pulsa Continuar. Si se cierra: adb logcat -d -b crash > "%USERPROFILE%\Desktop\crash7320.txt"
+Al terminar dame: crash7290.txt (o por que no), salida del comprobador, resultado de a) b) c), ruta y SHA1 del .aab, lo que paso en el reloj y crash7320.txt si hizo falta.
+```
