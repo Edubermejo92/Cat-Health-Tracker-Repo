@@ -57,6 +57,15 @@ object PremiumBilling {
         private set
     @Volatile var lastError: String? = null
         private set
+    /**
+     * 7.3.2: que ha fallado, para que el muro lo diga claro en vez de quedarse
+     * "pensando": no_product (Play no tiene la suscripcion activa), setup (Play
+     * no deja pagar en este movil o cuenta), query, not_ready, launch, purchase.
+     */
+    @Volatile var errorCode: String? = null
+        private set
+    @Volatile var responseCode: Int = 0
+        private set
     @Volatile private var product: ProductDetails? = null
     @Volatile private var cachedAt = 0L
 
@@ -82,18 +91,22 @@ object PremiumBilling {
     }
 
     @Volatile private var connecting = false
+    @Volatile private var connectingSince = 0L
 
     private fun connect() {
         val c = client ?: return
         if (c.isReady) { refresh(); return }
-        if (connecting) return
+        // Si Play no contesto a la conexion anterior en 15 s, se vuelve a
+        // intentar: antes se quedaba esperando para siempre.
+        if (connecting && System.currentTimeMillis() - connectingSince < 15_000) return
         connecting = true
+        connectingSince = System.currentTimeMillis()
         runCatching {
             c.startConnection(object : BillingClientStateListener {
                 override fun onBillingSetupFinished(result: BillingResult) {
                     connecting = false
                     available = result.responseCode == BillingClient.BillingResponseCode.OK
-                    if (available) refresh() else fail("setup ${result.responseCode}: ${result.debugMessage}")
+                    if (available) refresh() else fail("setup", result.responseCode, "setup ${result.responseCode}: ${result.debugMessage}")
                 }
                 override fun onBillingServiceDisconnected() {
                     connecting = false
@@ -101,7 +114,7 @@ object PremiumBilling {
                     notifyChange()
                 }
             })
-        }.onFailure { connecting = false; fail("startConnection: ${it.message}") }
+        }.onFailure { connecting = false; fail("setup", -1, "startConnection: ${it.message}") }
     }
 
     /** Vuelve a preguntar a Play: compras y precio. */
@@ -113,7 +126,7 @@ object PremiumBilling {
         ) { result, purchases ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                 handlePurchases(purchases, fromQuery = true)
-            } else fail("compras ${result.responseCode}: ${result.debugMessage}")
+            } else fail("query", result.responseCode, "compras ${result.responseCode}: ${result.debugMessage}")
         }
         val params = QueryProductDetailsParams.newBuilder().setProductList(
             listOf(
@@ -126,9 +139,9 @@ object PremiumBilling {
         c.queryProductDetailsAsync(params) { result, details ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                 product = details.productDetailsList.firstOrNull { it.productId == PRODUCT_ID }
-                if (product == null) fail("Play no devuelve $PRODUCT_ID (¿activo en Play Console?)")
-                else { lastError = null; notifyChange() }
-            } else fail("producto ${result.responseCode}: ${result.debugMessage}")
+                if (product == null) fail("no_product", result.responseCode, "Play no devuelve $PRODUCT_ID (¿activa en Play Console?)")
+                else { lastError = null; errorCode = null; responseCode = 0; notifyChange() }
+            } else fail("query", result.responseCode, "producto ${result.responseCode}: ${result.debugMessage}")
         }
     }
 
@@ -145,11 +158,11 @@ object PremiumBilling {
         val c = client
         val pd = product
         if (c == null || !c.isReady || pd == null) {
-            fail("Google Play aun no esta listo")
+            fail(if (pd == null && c?.isReady == true) "no_product" else "not_ready", 0, "Google Play aun no esta listo")
             refresh()
             return
         }
-        val offer = bestOffer(pd) ?: run { fail("Sin plan $BASE_PLAN en Play"); return }
+        val offer = bestOffer(pd) ?: run { fail("no_product", 0, "Sin plan $BASE_PLAN en Play"); return }
         val flow = BillingFlowParams.newBuilder().setProductDetailsParamsList(
             listOf(
                 BillingFlowParams.ProductDetailsParams.newBuilder()
@@ -159,7 +172,7 @@ object PremiumBilling {
             )
         ).build()
         val r = c.launchBillingFlow(activity, flow)
-        if (r.responseCode != BillingClient.BillingResponseCode.OK) fail("compra ${r.responseCode}: ${r.debugMessage}")
+        if (r.responseCode != BillingClient.BillingResponseCode.OK) fail("launch", r.responseCode, "compra ${r.responseCode}: ${r.debugMessage}")
     }
 
     private val purchasesListener = PurchasesUpdatedListener { result, purchases ->
@@ -167,7 +180,7 @@ object PremiumBilling {
             BillingClient.BillingResponseCode.OK -> handlePurchases(purchases.orEmpty(), fromQuery = false)
             BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> refresh()
             BillingClient.BillingResponseCode.USER_CANCELED -> notifyChange()
-            else -> fail("compra ${result.responseCode}: ${result.debugMessage}")
+            else -> fail("purchase", result.responseCode, "compra ${result.responseCode}: ${result.debugMessage}")
         }
     }
 
@@ -204,9 +217,11 @@ object PremiumBilling {
             ?.putBoolean("active", active)?.putLong("at", cachedAt)?.apply()
     }
 
-    private fun fail(msg: String) {
+    private fun fail(code: String, response: Int, msg: String) {
         Log.w(TAG, msg)
         lastError = msg
+        errorCode = code
+        responseCode = response
         notifyChange()
     }
 
@@ -228,6 +243,8 @@ object PremiumBilling {
             .put("pending", pending)
             .put("cachedAt", cachedAt)
             .put("error", lastError ?: JSONObject.NULL)
+            .put("errorCode", errorCode ?: JSONObject.NULL)
+            .put("responseCode", responseCode)
         product?.let { pd ->
             val offer = bestOffer(pd)
             val phases = offer?.pricingPhases?.pricingPhaseList.orEmpty()

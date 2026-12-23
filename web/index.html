@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="PadelPulse">
 <!-- Todo local: la app funciona sin conexion (pista sin cobertura) -->
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="tailwind.css?v=7.3.0">
+<link rel="stylesheet" href="tailwind.css?v=7.3.2">
 <style>
 *{-webkit-tap-highlight-color:transparent;user-select:none;box-sizing:border-box;}
 html{height:100%;touch-action:manipulation;background:#000;overflow:hidden;}
@@ -258,6 +258,22 @@ input[type=text]{-webkit-user-select:text;user-select:text;}
 #pp-board .ppb-tools .material-symbols-outlined{font-size:22px}
 #pp-board .ppb-lockhint{pointer-events:none;position:absolute;bottom:3vh;left:0;right:0;text-align:center;font-size:12px;font-weight:800;color:#8A8A8A;opacity:0;transition:opacity .2s}
 #pp-board .ppb-lockhint.show{opacity:1}
+/* 7.3.2: fin del partido dentro del marcador grande. Antes el aviso de fin
+   (con su boton Nuevo) salia DEBAJO del marcador y no habia forma de empezar
+   otro partido sin cerrarlo. */
+@media (max-height:540px){
+  .match-over-modal .mo-box{padding-top:8px;padding-bottom:8px}
+  .match-over-modal .mo-trophy{font-size:34px!important;margin-bottom:2px!important}
+  .match-over-modal .mo-score{font-size:40px!important}
+  .match-over-modal .mo-time{margin-bottom:6px!important}
+  .match-over-modal .mo-sharelbl{display:none}
+  .match-over-modal .mo-share{margin-bottom:8px!important}
+  .match-over-modal .mo-share button{padding:9px!important}
+}
+#pp-board .ppb-end{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+#pp-board .ppb-new{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:none;border-radius:26px;background:var(--t-primary);color:#000;font-family:inherit;font-size:clamp(13px,3.4vh,18px);font-weight:900;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 4px 20px var(--ppb-glow);cursor:pointer}
+#pp-board .ppb-new .material-symbols-outlined{font-size:22px}
+#pp-board .ppb-up{background:none;border:1px solid rgba(255,255,255,.12);border-radius:999px;min-height:44px;padding:0 12px;color:#CFCFCF;font-family:inherit;font-size:clamp(10px,2.8vh,13px);font-weight:800;cursor:pointer}
 @media (orientation:portrait){
   #pp-board{flex-direction:column}
   #pp-board .ppb-mid{width:auto;flex-direction:row;flex-wrap:wrap;justify-content:center;border:none;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);padding:1.5vh 3vw;gap:1.5vh 4vw}
@@ -404,7 +420,7 @@ const PP_PROTO = 3;
  * podia distinguir de una vieja y se perdia tiempo persiguiendo fallos ya
  * arreglados.
  */
-const WEB_VERSION = '7.3.0';
+const WEB_VERSION = '7.3.2';
 
 /** "7.1.0" en la app (la version instalada); "7.1.0 · web" en el navegador. */
 function versionLabel(){
@@ -903,6 +919,9 @@ const PPSync = {
                 // Reloj que acaba de abrir PadelPulse: ajustes y marcador en el
                 // acto, sin esperar al siguiente punto
                 if(this.paired){ this.sendSettings(); this.pushNow(); }
+                // 7.3.2: el reloj ya no pregunta a su Google Play: se le dice
+                // si hay Premium cada vez que saluda (tambien en gratis)
+                try{ if(window.AndroidBridge && window.AndroidBridge.premiumToWatch) window.AndroidBridge.premiumToWatch(); }catch(e){}
                 render();
                 break;
 
@@ -2674,11 +2693,17 @@ function showMatchOver(team){
     const el=document.createElement('div');
     el.className='match-over-modal fixed inset-0 z-50 flex flex-col items-center justify-center overflow-y-auto';
     el.style.background='rgba(0,0,0,0.96)';
+    // 7.3.2: por encima del marcador grande (z-index 145). Con el z-50 de la
+    // clase se quedaba debajo y el boton Nuevo no se veia ni se podia pulsar.
+    el.style.zIndex='160';
+    // Centrado si cabe y con scroll si no (movil en horizontal): con
+    // justify-center lo que no cabia se cortaba por arriba sin poder subir.
+    el.style.justifyContent='flex-start';
     el.innerHTML=`
-    <div class="slide-up w-full max-w-xs mx-auto px-5 py-8 text-center">
+    <div class="slide-up mo-box w-full max-w-xs mx-auto px-5 py-8 text-center" style="margin-top:auto;margin-bottom:auto">
 
         <!-- Trophy -->
-        <div style="font-size:72px;line-height:1;margin-bottom:12px">🏆</div>
+        <div class="mo-trophy" style="font-size:72px;line-height:1;margin-bottom:12px">🏆</div>
 
         <!-- Etiqueta -->
         <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:3px;color:${p};margin-bottom:10px">¡Partido finalizado!</div>
@@ -2688,7 +2713,7 @@ function showMatchOver(team){
         ${wPlayers?`<div style="font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:12px">${wPlayers}</div>`:''}
 
         <!-- Resultado sets -->
-        <div style="font-size:56px;font-weight:900;letter-spacing:-3px;color:${p};line-height:1;margin-bottom:6px">
+        <div class="mo-score" style="font-size:56px;font-weight:900;letter-spacing:-3px;color:${p};line-height:1;margin-bottom:6px">
             ${wSets}<span style="color:rgba(255,255,255,0.15);font-weight:200;margin:0 6px">–</span>${lSets}
         </div>
 
@@ -2701,11 +2726,11 @@ function showMatchOver(team){
         </div>
 
         <!-- Tiempo -->
-        <div style="font-size:11px;color:rgba(255,255,255,0.2);margin-bottom:28px">⏱ ${formatTime(S.gameTime)}</div>
+        <div class="mo-time" style="font-size:11px;color:rgba(255,255,255,0.2);margin-bottom:28px">⏱ ${formatTime(S.gameTime)}</div>
 
         <!-- Compartir Redes Sociales -->
-        <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:rgba(255,255,255,0.4);margin-top:16px;margin-bottom:8px">Compartir Resultado</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px">
+        <div class="mo-sharelbl" style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:rgba(255,255,255,0.4);margin-top:16px;margin-bottom:8px">Compartir Resultado</div>
+        <div class="mo-share" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px">
             <!-- WhatsApp -->
             <button onclick="shareSocial('whatsapp')" style="background:#25D366;color:#FFF;border:none;border-radius:16px;padding:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 15px rgba(37,211,102,0.3)" class="scale-press">
                 <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
@@ -7983,7 +8008,12 @@ const PPBoard = {
             if(h){ h.classList.add('show'); clearTimeout(this.hintT); this.hintT=setTimeout(()=>h.classList.remove('show'),1500); }
             return;
         }
-        if(S.matchOver) return;
+        if(S.matchOver){
+            // Tocar el marcador con el partido acabado no hace nada: se dice
+            // donde esta el boton para empezar otro
+            showToast(i2('Partido terminado · pulsa «Nueva partida»','Match over · tap «New match»'),1800);
+            return;
+        }
         const side=this.el && this.el.querySelector('.ppb-'+team);
         if(side){ side.classList.add('flash'); setTimeout(()=>side.classList.remove('flash'),160); }
         addPoint(team);
@@ -8021,6 +8051,14 @@ const PPBoard = {
     setBright(on){
         this.bright=!!on;
         try{ const b=window.AndroidBridge; if(b && b.setScreenBrightness) b.setScreenBrightness(on?100:-1); }catch(e){}
+    },
+    /** 7.3.2: partido acabado: boton grande para empezar otro (y, gratis, el aviso de Premium). */
+    endBlock(){
+        const libre = (typeof PPPremium!=='undefined' && PPPremium.free);
+        return `<div class="ppb-end">
+            <button class="ppb-new" onclick="event.stopPropagation();newMatch()"><span class="material-symbols-outlined">restart_alt</span>${i('newMatchBtn')}</button>
+            ${libre?`<button class="ppb-up" onclick="event.stopPropagation();PPPremium.openPaywall()">⭐ ${i2('Gratis: 1 set · 3 y 5 sets con Premium','Free: 1 set · 3 and 5 sets with Premium')}</button>`:''}
+        </div>`;
     },
     tick(){
         const c=this.el && this.el.querySelector('.ppb-clock');
@@ -8070,6 +8108,7 @@ const PPBoard = {
                 </div>
                 ${sets?`<div class="ppb-sets">${sets}</div>`:''}
                 ${saca?`<button class="ppb-serve${puedeCambiar?' can':''}" onclick="event.stopPropagation();${puedeCambiar?'cambiarJugadorSaque()':''}" title="${puedeCambiar?i2('Toca para cambiar quién saca de la pareja','Tap to switch the server in the pair'):''}">${saca}</button>`:''}
+                ${S.matchOver?this.endBlock():''}
                 <div class="ppb-tools">
                     <button onclick="event.stopPropagation();undoPoint()" title="${i('undo')}"><span class="material-symbols-outlined">undo</span></button>
                     <button class="${S.goldenPoint?'on':''}" onclick="event.stopPropagation();PPBoard.toggleGolden()" title="${i2('Punto de oro','Golden point')}">${i2('ORO','GOLD')}</button>
@@ -8121,8 +8160,29 @@ const PPPremium = {
         }
         if(typeof render==='function' && !SPECTATOR) render();
     },
-    buy(){ try{ window.AndroidBridge.premiumBuy(); }catch(e){ showToast(i2('No se pudo abrir Google Play','Could not open Google Play'), 2200, true); } },
-    retry(){ try{ window.AndroidBridge.premiumRefresh(); }catch(e){} showToast(i2('Comprobando en Google Play…','Checking in Google Play…'), 1600); },
+    buy(){
+        // 7.3.2: sin precio de Google Play el boton ya no se queda muerto:
+        // vuelve a preguntar y dice por que no puede abrir el pago todavia
+        const pr = this.st && this.st.product;
+        if(!(pr && pr.price)){ this.retry(); return; }
+        try{ window.AndroidBridge.premiumBuy(); }catch(e){ showToast(i2('No se pudo abrir Google Play','Could not open Google Play'), 2200, true); }
+    },
+    /** Desde cuando el muro espera el precio (para no quedarse "pensando" sin decir nada). */
+    _waitSince: 0, _waitT: null,
+    waiting(){
+        if(!this._waitSince) this._waitSince = Date.now();
+        if(!this._waitT) this._waitT = setTimeout(()=>{ this._waitT=null; if(S.currentView==='home' && PPPremium.gate && typeof render==='function') render(); }, 12500);
+        return Date.now() - this._waitSince > 12000;
+    },
+    /** Explicacion clara de por que no hay precio o no se pudo pagar. */
+    problema(st){
+        const c = st.errorCode, r = st.responseCode|0;
+        if(c==='no_product') return i2('La suscripción todavía no está disponible en Google Play. Vuelve a intentarlo más tarde.','The subscription is not available in Google Play yet. Please try again later.');
+        if(c==='setup' && r===3) return i2('Google Play no permite pagos en este móvil: abre Play Store, comprueba que tienes tu cuenta y que la app está instalada desde Google Play.','Google Play does not allow payments on this phone: open Play Store, check your account and that the app was installed from Google Play.');
+        if(c==='launch' || c==='purchase') return i2('No se pudo completar el pago en Google Play. Inténtalo otra vez.','The payment could not be completed in Google Play. Please try again.');
+        return i2('Google Play no responde ahora. Revisa la conexión y vuelve a intentarlo.','Google Play is not responding. Check your connection and try again.');
+    },
+    retry(){ this._waitSince = Date.now(); try{ window.AndroidBridge.premiumRefresh(); }catch(e){} showToast(i2('Comprobando en Google Play…','Checking in Google Play…'), 1600); if(S.currentView==='home' && typeof render==='function') setTimeout(render, 50); },
     manage(){ try{ window.AndroidBridge.premiumManage(); }catch(e){} },
     openPaywall(){ PPBoard.manual=false; try{ PPBoard.hide(); }catch(e){} S.currentView='home'; render(); },
     /** Gratis (7.2.9): el marcador grande, solo a 1 set. */
@@ -8204,9 +8264,15 @@ const PaywallView = () => {
     const ok = `<span class="material-symbols-outlined" style="color:${tc.primary()}">check_circle</span>`;
     const ventaja = (t) => `<div class="w-check">${ok}<span>${t}</span></div>`;
     let estado = '';
+    const fallo = st.errorCode && (!listo || st.errorCode==='launch' || st.errorCode==='purchase');
     if(st.pending) estado = i2('Tu pago está pendiente en Google Play. En cuanto se confirme, se activa solo.','Your payment is pending in Google Play. It will activate as soon as it is confirmed.');
-    else if(!listo && st.error) estado = i2('Google Play no responde ahora. Revisa la conexión y vuelve a intentarlo.','Google Play is not responding. Check your connection and try again.');
-    else if(!listo) estado = i2('Cargando el precio de Google Play…','Loading the price from Google Play…');
+    else if(fallo) estado = PPPremium.problema(st);
+    else if(!listo) estado = PPPremium.waiting()
+        ? i2('Google Play está tardando en dar el precio. Pulsa «Volver a intentarlo» o vuelve en un momento.','Google Play is taking long to return the price. Tap «Try again» or come back in a moment.')
+        : i2('Cargando el precio de Google Play…','Loading the price from Google Play…');
+    if(listo) PPPremium._waitSince = 0;
+    // Detalle tecnico pequeño: ayuda a saber que pasa si alguien escribe a soporte
+    const codigo = (fallo && st.errorCode) ? `<div class="w-s" style="text-align:center;font-size:10px;opacity:.55">${i2('Código','Code')}: ${wEsc(st.errorCode)}${st.responseCode?(' · '+(st.responseCode|0)):''}</div>` : '';
     return `
 ${wHeader('PadelPulse Premium')}
 <div class="flex-1 scrollable w-full">
@@ -8226,9 +8292,9 @@ ${wHeader('PadelPulse Premium')}
         ${ventaja(i2('Pulso, calorías y distancia del reloj','Heart rate, calories and distance from the watch'))}
         ${ventaja(i2('Árbitro por voz y quién saca de los cuatro','Voice referee and who serves of the four'))}
     </div>
-    ${estado?`<div class="w-s" style="text-align:center;padding:2px 8px">${estado}</div>`:''}
-    <button onclick="PPPremium.buy()" class="w-btn primary" ${listo?'':'disabled style="opacity:.5"'}>
-        <span class="material-symbols-outlined">workspace_premium</span>${prueba?i2('Empezar '+prueba+' días gratis','Start '+prueba+'-day free trial'):i2('Suscribirme','Subscribe')}
+    ${estado?`<div class="w-s" style="text-align:center;padding:2px 8px">${estado}</div>`:''}${codigo}
+    <button onclick="PPPremium.buy()" class="w-btn primary">
+        <span class="material-symbols-outlined">${listo?'workspace_premium':'refresh'}</span>${listo ? (prueba?i2('Empezar '+prueba+' días gratis','Start '+prueba+'-day free trial'):i2('Suscribirme','Subscribe')) : i2('Volver a intentarlo','Try again')}
     </button>
     <button onclick="PPPremium.useFree()" class="w-btn ghost" style="border-color:${tc.primary()}55;color:${tc.primary()}"><span class="material-symbols-outlined">scoreboard</span>${i2('Seguir gratis · 1 set','Continue free · 1 set')}</button>
     <button onclick="PPPremium.retry()" class="w-status" style="color:${tc.muted()};min-height:44px"><span class="material-symbols-outlined" style="font-size:16px">refresh</span>${i2('Ya pagué: comprobar','I already paid: check')}</button>

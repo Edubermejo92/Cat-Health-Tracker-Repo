@@ -27,8 +27,8 @@ android {
         // IMPORTANTE: reloj y movil comparten applicationId, asi que Google Play
         // exige versionCode DISTINTO en cada uno. El del reloj va en su propia
         // serie -el del movil x10- y siempre por encima: movil 518, reloj 5180.
-        versionCode = 7290
-        versionName = "7.2.9"
+        versionCode = 7320
+        versionName = "7.3.2"
     }
 
     signingConfigs {
@@ -84,8 +84,8 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.foundation)
     implementation("androidx.core:core-ktx:1.12.0")
-    // 7.2.9: el reloj mira en su Google Play si hay Premium (no compra)
-    implementation("com.android.billingclient:billing:8.0.0")
+    // 7.3.2: SIN Google Play Billing en el reloj. La 7290 lo llevaba y se
+    // cerraba al abrirla; el Premium lo dice el movil (WatchPremium).
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
     // Actividad en curso: obligatoria para pasar la revision de Wear OS
     implementation("androidx.wear:wear-ongoing:1.0.0")

@@ -1,6 +1,23 @@
 # Acciones pendientes: PadelPulse Live
 
-Última actualización: 17 de diciembre de 2026. Los prompts están en `docs/PROMPTS_7.2.7.md`.
+Última actualización: 23 de diciembre de 2026. Los prompts están en `docs/PROMPTS_7.2.7.md`.
+
+## 0000. 7.3.2 · Arreglos de la 7.3.0 publicada (móvil 732, reloj 7320), 23 dic
+Detalle en `docs/DECISIONES_7.3.2.md`. Se suben **las dos** apps.
+- [x] Móvil: el muro de pago ya no se queda «pensando» y dice por qué no hay pago. En el marcador
+      grande, botón «Nueva partida» al acabar; el aviso de fin de partido sale encima.
+- [x] Reloj: las librerías de la 7260 (Compose 1.7.0 y Wear Compose 1.4.1), sin Play Billing, y
+      pantalla con el error si se cierra.
+- [ ] **Cowork, prompt A** (`docs/PROMPT_COWORK_7.3.2.md`):
+      - ¿existe y está activa la suscripción `padelpulse_premium`? Es la causa más probable del
+        fallo del pago;
+      - pila del fallo del reloj en Android vitals;
+      - **detener el lanzamiento del reloj 7290** (solo con «DETÉN EL RELOJ»).
+- [ ] Edu: compilar 732 y 7320 con `docs/PROMPT_ANDROID_STUDIO_7.3.2.md` y **probar la 7320 en el
+      reloj** con Run antes de subirla. Pasar los dos AAB a Claude.
+- [ ] Cowork, prompt B: prueba interna → probar en el móvil y el reloj → producción (solo con
+      «ENVÍA A PRODUCCIÓN»).
+- [ ] Si llega la pila del fallo de la 7290, Claude confirma la causa.
 
 ## 000. 7.3.0 · Anuncios solo en la versión gratuita (rama `claude/padelpulse-7.3.0-anuncios`)
 Solo móvil (730); el reloj se queda en 7290. Se publica **después** de aprobar la 7.2.9.

@@ -36,7 +36,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener, SensorEve
 
     companion object {
         const val TAG = "PadelPulseWatch"
-        const val APP_VERSION = "7.2.9"
+        const val APP_VERSION = "7.3.2"
         var gameEngine: GameEngine? = null
         var instance: MainActivity? = null
         private const val KEY_HEALTH_DISCLOSURE = "health_disclosure_seen"
@@ -44,6 +44,12 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener, SensorEve
 
     private lateinit var tts: TextToSpeech
     private var ttsReady = false
+
+    /**
+     * 7.3.2: la app se abrio para enseñar el error de la vez anterior
+     * (CrashScreen). No se arranca nada mas hasta pulsar Continuar.
+     */
+    private var safeMode = false
 
     /** Version de protocolo del movil; si no cuadra con la nuestra, hay que avisar. */
     var phoneProtocol by mutableIntStateOf(0)
@@ -746,6 +752,20 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener, SensorEve
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 7.3.2: si la app se cae, el error se apunta; y si la vez anterior se
+        // cayo, se enseña antes de arrancar nada (sin depender de nada mas)
+        CrashLog.install(this)
+        val fallo = CrashLog.pending(this)
+        if (fallo != null) {
+            safeMode = true
+            setContent {
+                CrashScreen(fallo) {
+                    CrashLog.clear(this)
+                    recreate()
+                }
+            }
+            return
+        }
         instance = this
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         lifecycle.addObserver(ambientObserver)
@@ -805,6 +825,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener, SensorEve
 
     override fun onResume() {
         super.onResume()
+        if (safeMode) return
         WatchPremium.refresh()
         refreshVoiceLevel()
         registerHeartRateSensor()
@@ -830,12 +851,14 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener, SensorEve
 
     override fun onStop() {
         super.onStop()
+        if (safeMode) return
         // Con la app fuera de pantalla no se escucha: gasta y no se ve que oye
         voice.stop()
     }
 
     override fun onPause() {
         super.onPause()
+        if (safeMode) return
         PhoneLink.removeListeners(this, messageListener, capabilityListener)
         helloJob?.cancel()
     }

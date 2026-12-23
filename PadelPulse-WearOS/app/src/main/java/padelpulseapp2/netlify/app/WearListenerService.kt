@@ -20,6 +20,12 @@ class WearListenerService : WearableListenerService() {
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    override fun onCreate() {
+        super.onCreate()
+        // 7.3.2: un cierre por error tambien se apunta si empieza aqui
+        CrashLog.install(this)
+    }
+
     override fun onMessageReceived(event: MessageEvent) {
         val payload = String(event.data, StandardCharsets.UTF_8)
         val path = event.path

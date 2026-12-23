@@ -19,8 +19,8 @@ import androidx.wear.compose.material.Text
 
 /**
  * Reloj sin Premium (7.2.9). No se cobra aqui: el boton abre el pago en el
- * movil, y en cuanto se paga el movil se lo dice al reloj (o el reloj lo ve en
- * su Google Play) y esta pantalla desaparece sola.
+ * movil, y en cuanto se paga el movil se lo dice al reloj y esta pantalla
+ * desaparece sola (7.3.2: el reloj ya no mira su Google Play).
  *
  * Es una lista con su indicador de desplazamiento: con la letra grande no
  * cabe entera, y Play rechaza el texto cortado en los relojes redondos.
