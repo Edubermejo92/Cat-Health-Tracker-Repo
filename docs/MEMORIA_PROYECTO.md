@@ -1,6 +1,6 @@
 # Memoria del proyecto: PadelPulse Live
 
-Última actualización: 17 de diciembre de 2026.
+Última actualización: 23 de diciembre de 2026.
 
 ## Qué es
 - Dos apps con el **mismo applicationId** `padelpulseapp2.netlify.app` y una sola ficha en Play
@@ -11,7 +11,8 @@
   `Edubermejo92/padelpulse` (es el mismo `index.html` que el `code.html` del móvil).
 - Backend: Supabase, proyecto «PadelPulse Live» (`fdlcdzlvvxqhzougcjwd`, plan gratuito). Tiene
   la Edge Function `delete-account`. Ver `docs/CUENTAS_SUPABASE.md`.
-- Este repositorio y `Edubermejo92/cat-health-tracker-repo` tienen las mismas ramas y commits.
+- Este repositorio (`Edubermejo92/Nuevo_repo`) se renombró en GitHub a
+  `Edubermejo92/Cat-Health-Tracker-Repo` el 23 dic: es el mismo repo, y la URL antigua redirige.
 - Se compila en Windows con Android Studio (Gemini), con el keystore `padelpulse.jks`. El keystore
   y `keystore.properties` **nunca** se suben al repo.
 
@@ -30,6 +31,8 @@
 | 7.2.6 | 726 / 7260 | **solo en el ordenador de Edu (no está en GitHub)**. Se abandona | **rechazada el 22 nov** (ver abajo) y bloqueada por `screen.portrait` |
 | 7.2.7 | 727 / 7270 | rama `claude/padelpulse-7.2.4-eliminar-cuenta` (commit 2f28270) | pendiente de compilar y enviar |
 | 7.2.8 | 728 / 7280 | rama `claude/padelpulse-7.2.8` | en desarrollo: marcador grande y vibraciones |
+| 7.2.9 / 7.3.0 / 7.3.1 | 731 / 7290 | rama `claude/padelpulse-7.3.0-anuncios` (commit a6e43c1) | **producción al 100 %** (dic). Fallos: muro «Cargando…», reloj se cierra al abrir, no se podía empezar partido nuevo |
+| 7.3.2 | 732 / 7320 | carpeta `PadelPulse-7.3.2/`, rama `claude/padelpulse-7.3.2-compilar` | pendiente de compilar (`PadelPulse-7.3.2/LEEME_COMPILAR.md`) |
 
 **Decisión del 2 dic:** el repositorio vuelve a ser la fuente de verdad. La 7.2.7 se hace desde la
 7.2.5 del repo (más el arreglo de `screen.portrait` y las versiones), y lo que Gemini cambió en local
@@ -168,3 +171,48 @@ ancho y `FitText`) cabe en los relojes redondos.
   4 min).
 - Solo cuando Play confirma que no hay Premium; con Premium, ninguno.
 - El reloj y la web, sin anuncios. Pasos para producción en `docs/DECISIONES_7.3.0.md`.
+
+## 7.3.2 · Arreglos de lo publicado (carpeta `PadelPulse-7.3.2/`), 23 dic
+- Se compila desde la carpeta **`PadelPulse-7.3.2/`**, que tiene los dos proyectos (cada uno se
+  abre por separado) y `tools/`. Las carpetas `PadelPulse-Movil` y `PadelPulse-WearOS` de la raíz
+  quedan como copia de seguridad. Pasos en `PadelPulse-7.3.2/LEEME_COMPILAR.md`. Rama:
+  `claude/padelpulse-7.3.2-compilar`.
+- **Causa del muro «Cargando el precio de Google Play…» (731):**
+  - El móvil avisa a la web con `evalJs("if(window.PPPremium) PPPremium.onNative(...)")`.
+  - En `code.html`, `PPPremium` es un `const`, y un `const` **no** queda en `window`, así que el
+    aviso no hacía nada.
+  - La web solo leía el estado una vez, al arrancar. Si Google Play contestaba después, el precio
+    no se pintaba nunca: eso explica «pasa a ratos y a veces no se recupera».
+  - Lo mismo pasaba con el Premium recién comprado, con los anuncios (que esperan a saber que no
+    hay Premium) y con el inicio de sesión por enlace del correo (`Auth`).
+  - Arreglo: `window.PPPremium = PPPremium; window.PPAds = PPAds; window.Auth = Auth;`, como
+    ya tenía `PPSync`.
+  - **Regla:** cualquier objeto al que llame el nativo con `if(window.X)` tiene que estar en
+    `window`. Las `function` sí quedan; `const` y `let`, no.
+- `PremiumBilling.kt` es el que escribió Edu:
+  - Si la conexión no contesta en 6 s, abre otra; si la primera contesta tarde, la aprovecha.
+  - Vuelve a pedir el precio a los 2, 6, 12, 20 (cliente nuevo), 35 y 65 s, y luego en cada
+    vuelta a la app.
+  - Revisado con una simulación de 7 casos: sin fallos.
+- Anuncios (`AdsManager.kt`):
+  - Si falla, la consulta del consentimiento se reintenta a los 5, 15 y 30 s, y al volver a la
+    app.
+  - Nunca se piden anuncios sin `canRequestAds()`.
+  - Al arrancar el SDK, la web llama a `PPAds.sync()`: el banner sale aunque ya estés en
+    Historial o Salud.
+- Estadísticas:
+  - Fuera Hold Saque, Break Conv., Breaks, Eficiencia e Índice Rendim. Eran estimaciones: el
+    partido no guarda quién sacó cada juego.
+  - Sin puntos, «% Puntos» es «–».
+  - `statRow` acepta valores sin número: barras iguales y ningún lado resaltado.
+- Reloj 7320 (sin cambios en esta carpeta):
+  - Sin Play Billing.
+  - Compose 1.7.0 y Wear Compose 1.4.1.
+  - `CrashLog`: si se cierra, al abrir de nuevo enseña el error.
+  - Revisado el arranque con permisos denegados:
+    - el servicio «health» solo arranca con ACTIVITY_RECOGNITION (o BODY_SENSORS hasta API 35);
+    - los sensores miran el permiso;
+    - Health Services y Wearable van protegidos.
+  - Sin el error real de la 7290, la causa no está confirmada.
+- Lección de entorno: en este entorno de Claude no hay Android SDK. Nada de esto está
+  compilado hasta que Edu lo compile.

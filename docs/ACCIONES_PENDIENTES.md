@@ -4,6 +4,26 @@
 
 ## 0000. 7.3.2 · Arreglos de la 7.3.0 publicada (móvil 732, reloj 7320), 23 dic
 Detalle en `docs/DECISIONES_7.3.2.md`. Se suben **las dos** apps.
+
+**23 dic, tarde: se compila desde la carpeta `PadelPulse-7.3.2/`** (rama
+`claude/padelpulse-7.3.2-compilar`) con `PadelPulse-7.3.2/LEEME_COMPILAR.md`. Lleva todo lo de
+abajo más los arreglos siguientes. La opción B de `docs/PROMPT_ANDROID_STUDIO_7.3.2.md` (copiar
+archivos sueltos) ya **no** vale: le faltan.
+- [x] Muro de pago: la web no recibía el precio si Google Play contestaba después de abrirse.
+      Faltaba `window.PPPremium`; ver la memoria.
+- [x] `PremiumBilling.kt` de Edu puesto tal cual: otra conexión a los 6 s y reintentos.
+- [x] Anuncios: reintento del consentimiento (5, 15 y 30 s, y al volver a la app),
+      `canRequestAds()` siempre y el banner al arrancar el SDK.
+- [x] Estadísticas: fuera las 4 filas estimadas (y el Índice Rendim. del historial), y
+      «% Puntos» con «–» si no hay puntos.
+- [x] Reloj: revisado el arranque con permisos denegados; sin fallos claros que arreglar.
+- [ ] Edu: copiar `keystore.properties` a los dos proyectos de `PadelPulse-7.3.2/`, compilar
+      `mobile-release.aab` y `app-release.aab` y comprobar la SHA1 (17:97:E9:…:77:D5).
+- [ ] Edu: Run de la 7320 en el reloj antes de subirla (¿abre? ¿llega al marcador?).
+- [ ] Probar el muro con un probador de licencias: el precio tiene que salir solo, sin
+      reiniciar la app. Si no, `adb logcat -d -s PadelPulseBilling BillingClient > pago732.txt`.
+- [ ] Web (`web/index.html`, Netlify): no lleva estos cambios de estadísticas. Pasarlos con
+      `tools/sync-web.sh` cuando se quiera, desde la raíz.
 - [x] Móvil: el muro de pago ya no se queda «pensando» y dice por qué no hay pago. En el marcador
       grande, botón «Nueva partida» al acabar; el aviso de fin de partido sale encima.
 - [x] Reloj: las librerías de la 7260 (Compose 1.7.0 y Wear Compose 1.4.1), sin Play Billing, y

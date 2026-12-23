@@ -1,0 +1,19 @@
+# Secretos de firma: nunca al repositorio
+keystore.properties
+*.jks
+*.keystore
+
+# Android / Gradle
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild
+.cxx
+
+# Node (solo para tools/)
+node_modules/
+entrega732

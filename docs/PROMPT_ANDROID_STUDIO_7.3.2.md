@@ -1,5 +1,10 @@
 # Prompt de Android Studio (Gemini) · ZIP de la 7.3.2 (arreglos)
 
+> **23 dic, tarde:** para COMPILAR ya no se usa este prompt: hazlo desde la carpeta
+> `PadelPulse-7.3.2/` con `PadelPulse-7.3.2/LEEME_COMPILAR.md` (rama
+> `claude/padelpulse-7.3.2-compilar`). Lleva más arreglos que la opción B de abajo (sobre todo,
+> el del muro de pago). Los pasos 1 y 1b (registros de la 7290 y la 731) siguen valiendo.
+
 Del ZIP `PadelPulse-7.3.2-arreglos.zip` salen **dos AAB**, y esta vez hay que subir **los dos**:
 - **App 1 · Wear OS (reloj):** `PadelPulse-WearOS`, módulo `app`, versión **7.3.2 (7320)**.
 - **App 2 · Móvil:** `PadelPulse-Movil`, módulo `mobile`, versión **7.3.2 (732)**.
