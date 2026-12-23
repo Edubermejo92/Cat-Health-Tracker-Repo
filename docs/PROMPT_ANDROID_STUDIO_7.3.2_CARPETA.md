@@ -112,3 +112,73 @@ Las dos tienen que ser 17:97:E9:54:40:CE:A3:89:07:BD:39:DE:98:30:8C:2E:DB:FC:77:
 5) lo que pasó en el reloj, 6) lo que pasó en el móvil (o por qué se saltó),
 y pago732.txt / crash7320.txt si hicieron falta.
 ```
+
+## Si Gemini contesta «Model query failed: INVALID_ARGUMENT» (23 dic)
+
+La petición es demasiado grande para Gemini. Antes de volver a pegar:
+
+1. Cierra las pestañas de archivos grandes, sobre todo `code.html`, porque Gemini añade el
+   archivo abierto.
+2. Empieza una conversación nueva con `/clear` o el botón de chat nuevo.
+3. Pega estas 3 partes, de una en una, esperando a que termine cada una.
+
+### Parte 1 de 3
+
+```
+Te paso un trabajo en 3 partes. Esta es la 1. Haz solo lo de esta parte y espera la siguiente.
+
+Vamos a compilar PadelPulse Live 7.3.2 desde la carpeta RUTA_7.3.2.
+Son DOS apps con el mismo applicationId (padelpulseapp2.netlify.app), firmadas con la MISMA clave:
+- RELOJ: RUTA_7.3.2\PadelPulse-WearOS, modulo app, 7.3.2 (7320)
+- MOVIL: RUTA_7.3.2\PadelPulse-Movil, modulo mobile, 7.3.2 (732)
+
+Reglas:
+- No cambies codigo, ni applicationId, ni versionCode, ni el keystore. Si algo falla, dame el error exacto y no lo arregles.
+- No me pidas ni ensenes contrasenas. No completes ninguna compra.
+- Cada app en su propia ventana. No uses otras carpetas de PadelPulse, solo las de RUTA_7.3.2.
+
+Paso 1, la clave: copia keystore.properties (y padelpulse.jks si storeFile es una ruta relativa) desde la carpeta que compilo el 731 a RUTA_7.3.2\PadelPulse-Movil\ y a RUTA_7.3.2\PadelPulse-WearOS\. El mismo archivo en las dos. Debe estar en UTF-8 sin BOM y storeFile con ruta absoluta y barras normales (C:/.../padelpulse.jks).
+
+Paso 2: en Git Bash, desde RUTA_7.3.2, ejecuta: bash tools/antes-de-compilar.sh
+No puede salir ningun FALLO. Debe decir "versionCode: movil 732, reloj 7320" y "versionName 7.3.2 en las dos apps". Dame el final de la salida.
+```
+
+### Parte 2 de 3
+
+```
+Parte 2. Haz solo esto y espera la parte 3.
+
+Abre RUTA_7.3.2\PadelPulse-WearOS en una ventana y RUTA_7.3.2\PadelPulse-Movil en otra, y en cada una haz Sync Project with Gradle Files. Solo mira, no cambies nada:
+a) Reloj, app/build.gradle.kts: versionCode = 7320, versionName = "7.3.2" y NO aparece "billingclient".
+b) Reloj, gradle/libs.versions.toml: composeBom = "2024.09.00", composeMaterial3 = "1.4.1", composeFoundation = "1.4.1".
+c) Reloj: existe CrashLog.kt y MainActivity.kt tiene APP_VERSION = "7.3.2".
+d) Movil, mobile/build.gradle.kts: versionCode = 732, versionName = "7.3.2", admobAppId "ca-app-pub-4839497814812734~7043833060" en defaultConfig.
+e) Movil: busca en assets/code.html (no lo abras entero, es muy grande) estos textos: "const WEB_VERSION = '7.3.2'" y "window.PPPremium = PPPremium;". Y que NO este "Hold Saque".
+f) Movil: PremiumBilling.kt contiene "CONNECT_STUCK_MS", AdsManager.kt contiene "CONSENT_RETRY_MS" y MainActivity.kt contiene "AdsManager.onReady".
+Si algo no coincide, para y dimelo.
+
+Despues, en cada ventana: Build > Clean Project y Build > Generate Signed App Bundle or APK > Android App Bundle > release.
+Dame la ruta de app-release.aab (reloj) y de mobile-release.aab (movil).
+SHA1 de cada uno con el keytool en ingles:
+"C:\Program Files\Android\Android Studio\jbr\bin\java.exe" "-Duser.language=en" sun.security.tools.keytool.Main -printcert -jarfile RUTA_DEL_AAB
+Las dos deben ser 17:97:E9:54:40:CE:A3:89:07:BD:39:DE:98:30:8C:2E:DB:FC:77:D5
+```
+
+### Parte 3 de 3
+
+```
+Parte 3, pruebas.
+
+RELOJ:
+- Antes de instalar nada, si el reloj aun tiene la 7290 de Google Play y esta conectado por depuracion inalambrica: adb logcat -c, abre PadelPulse en el reloj hasta que se cierre, y luego adb logcat -d -b crash > "%USERPROFILE%\Desktop\crash7290.txt". Si no conecta en 10 minutos, saltatelo.
+- En la ventana del reloj: Run 'app' en el reloj. Si sale INSTALL_FAILED_UPDATE_INCOMPATIBLE, desinstala PadelPulse del reloj y repite.
+- Dime: abre? llega al marcador? suma puntos? Deniega los permisos que pida y empieza un partido: no debe cerrarse.
+- Si sale "PadelPulse se cerro", haz una foto del texto. Si se cierra: adb logcat -d -b crash > "%USERPROFILE%\Desktop\crash7320.txt".
+
+MOVIL (opcional):
+- Run 'mobile' con el movil por USB. Si sale INSTALL_FAILED_UPDATE_INCOMPATIBLE o "signatures do not match", NO desinstales la app del movil (se pierde el historial): saltate esto y dilo.
+- Abre el muro: el precio (1,19 euros, 7 dias gratis) tiene que salir solo, sin reiniciar. Espera hasta 1 minuto. NO compres. Si sigue en "Cargando el precio de Google Play", ejecuta: adb logcat -d -s PadelPulseBilling BillingClient > "%USERPROFILE%\Desktop\pago732.txt"
+- En Salud, sin jugar: "% Puntos" muestra "-" en los dos lados y no salen las filas Hold Saque, Break Conv., Breaks ni Eficiencia.
+- Juega un partido a 1 set hasta el final: tiene que salir "Nueva partida" y poder empezar otro.
+
+Al terminar, dame en una lista: la salida del comprobador, los resultados de a) a f), las rutas y SHA1 de los dos .aab, lo que paso en el reloj y en el movil, y los .txt si hicieron falta.
