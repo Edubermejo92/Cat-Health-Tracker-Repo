@@ -8,8 +8,8 @@ Qué arregla: `docs/DECISIONES_7.3.2.md`.
 
 ```
 Proyecto PadelPulse Live 7.3.2 (arreglos de la 7.3.0 publicada).
-Carpeta NUEVA: C:\Users\34620\AndroidStudioProjects\PADELPULSEMAYO2026 - RELOJ\PadelPulse-7.3.2-arreglos\
-(descomprime ahí PadelPulse-7.3.2-arreglos.zip).
+Carpeta: la nueva C:\Users\34620\AndroidStudioProjects\PADELPULSEMAYO2026 - RELOJ\PadelPulse-7.3.2-arreglos\
+(descomprime ahí PadelPulse-7.3.2-arreglos.zip) o la de la 7.3.0 con la opción B del paso 2.
 Hay DOS apps distintas con el mismo applicationId (padelpulseapp2.netlify.app). Salen DOS AAB:
   · APP 1 = RELOJ WEAR OS → carpeta PadelPulse-WearOS, módulo "app",    versión 7.3.2 (7320)
   · APP 2 = MÓVIL ANDROID → carpeta PadelPulse-Movil,  módulo "mobile", versión 7.3.2 (732)
@@ -38,10 +38,27 @@ El reloj 7290 instalado desde Google Play se cierra al abrirlo. Necesito el erro
   sáltate este paso y dilo.
 
 ══════════ 2. PREPARACIÓN (las dos) ══════════
-- Copia keystore.properties y padelpulse.jks desde la carpeta de la 7.3.0
+Elige UNA de estas dos formas (la B es más rápida si la carpeta de la 7.3.0 compila bien):
+- A) Carpeta nueva: copia keystore.properties y padelpulse.jks desde la carpeta de la 7.3.0
   (...\PadelPulse-7.3.0-anuncios\PadelPulse-WearOS\ y ...\PadelPulse-Movil\) a las mismas
   carpetas de la 7.3.2. El MISMO .jks en los dos. Si storeFile es una ruta absoluta que sigue
   existiendo, no la cambies.
+- B) En la carpeta de la 7.3.0 (la que compiló el 731, que ya tiene la clave): copia ENCIMA,
+  sustituyéndolos, SOLO estos archivos del ZIP (misma ruta dentro de la carpeta):
+    PadelPulse-Movil\mobile\build.gradle.kts
+    PadelPulse-Movil\mobile\src\main\assets\code.html
+    PadelPulse-Movil\mobile\src\main\java\padelpulseapp2\netlify\app\MainActivity.kt
+    PadelPulse-Movil\mobile\src\main\java\padelpulseapp2\netlify\app\billing\PremiumBilling.kt
+    PadelPulse-WearOS\app\build.gradle.kts
+    PadelPulse-WearOS\gradle\libs.versions.toml
+    PadelPulse-WearOS\app\src\main\java\padelpulseapp2\netlify\app\CrashLog.kt   (NUEVO)
+    PadelPulse-WearOS\app\src\main\java\padelpulseapp2\netlify\app\MainActivity.kt
+    PadelPulse-WearOS\app\src\main\java\padelpulseapp2\netlify\app\PremiumLockScreen.kt
+    PadelPulse-WearOS\app\src\main\java\padelpulseapp2\netlify\app\WatchPremium.kt
+    PadelPulse-WearOS\app\src\main\java\padelpulseapp2\netlify\app\WearListenerService.kt
+  y además las carpetas docs\ y tools\ y web\index.html. No toques keystore.properties ni el .jks.
+  Si Android Studio tenía cambios propios en esos archivos (de Gemini), se pierden: es lo
+  correcto, el ZIP ya lleva lo bueno.
 - Trampas de Windows ya vistas:
   · keystore.properties en UTF-8 SIN BOM (con BOM: "getProperty(...) must not be null").
   · storeFile con ruta ABSOLUTA y barras normales.
