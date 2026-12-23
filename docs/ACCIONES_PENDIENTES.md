@@ -8,11 +8,16 @@ Detalle en `docs/DECISIONES_7.3.2.md`. Se suben **las dos** apps.
       grande, botón «Nueva partida» al acabar; el aviso de fin de partido sale encima.
 - [x] Reloj: las librerías de la 7260 (Compose 1.7.0 y Wear Compose 1.4.1), sin Play Billing, y
       pantalla con el error si se cierra.
-- [ ] **Cowork, prompt A** (`docs/PROMPT_COWORK_7.3.2.md`):
-      - ¿existe y está activa la suscripción `padelpulse_premium`? Es la causa más probable del
-        fallo del pago;
-      - pila del fallo del reloj en Android vitals;
-      - **detener el lanzamiento del reloj 7290** (solo con «DETÉN EL RELOJ»).
+- [x] 23 dic, Cowork prompt A (solo mirar):
+      - suscripción **existe y activa** (monthly 1,19 € con IVA, prueba-7-dias);
+      - sin probadores de licencia;
+      - Android vitals sin datos todavía;
+      - 731 y 7290 al 100 % en producción. La versión anterior del reloj era la **7270**.
+- [ ] Edu: escribir a Cowork «DETÉN EL RELOJ» (se puede aunque esté al 100 %: Play vuelve a
+      dar la 7270 a quien no tenga la 7290). Se deshace con «Reanudar lanzamiento».
+- [ ] Gemini: Logcat `PadelPulseBilling` del 731 en el móvil (paso 1b) y, si se puede, el
+      error del reloj 7290 (paso 1).
+- [ ] Cowork, prompt B, paso 0: probador de licencias con la cuenta del móvil de Edu.
 - [ ] Edu: compilar 732 y 7320 con `docs/PROMPT_ANDROID_STUDIO_7.3.2.md` y **probar la 7320 en el
       reloj** con Run antes de subirla. Pasar los dos AAB a Claude.
 - [ ] Cowork, prompt B: prueba interna → probar en el móvil y el reloj → producción (solo con

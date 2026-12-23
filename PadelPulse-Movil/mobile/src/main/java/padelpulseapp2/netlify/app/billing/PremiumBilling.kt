@@ -111,7 +111,9 @@ object PremiumBilling {
                 override fun onBillingServiceDisconnected() {
                     connecting = false
                     available = false
-                    notifyChange()
+                    // 7.3.2: antes no se apuntaba y el muro se quedaba en
+                    // "Cargando el precio" sin decir nada
+                    fail("disconnected", -1, "Play cerro la conexion de pagos")
                 }
             })
         }.onFailure { connecting = false; fail("setup", -1, "startConnection: ${it.message}") }
@@ -139,7 +141,9 @@ object PremiumBilling {
         c.queryProductDetailsAsync(params) { result, details ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                 product = details.productDetailsList.firstOrNull { it.productId == PRODUCT_ID }
-                if (product == null) fail("no_product", result.responseCode, "Play no devuelve $PRODUCT_ID (¿activa en Play Console?)")
+                // 7.3.2: por que no viene (Billing 8): el codigo de Play va al muro
+                val porQue = details.unfetchedProductList.firstOrNull { it.productId == PRODUCT_ID }?.statusCode ?: -1
+                if (product == null) fail("no_product", porQue, "Play no devuelve $PRODUCT_ID (estado $porQue)")
                 else { lastError = null; errorCode = null; responseCode = 0; notifyChange() }
             } else fail("query", result.responseCode, "producto ${result.responseCode}: ${result.debugMessage}")
         }

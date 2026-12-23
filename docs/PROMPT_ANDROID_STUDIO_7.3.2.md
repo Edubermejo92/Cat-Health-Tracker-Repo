@@ -37,6 +37,18 @@ El reloj 7290 instalado desde Google Play se cierra al abrirlo. Necesito el erro
   Dame el contenido de crash7290.txt entero. Si no consigues conectar el reloj en 10 minutos,
   sáltate este paso y dilo.
 
+══════════ 1b. EL PAGO DEL MÓVIL 731 (5 minutos, opcional) ══════════
+La suscripción está activa en Play Console, pero el muro del 731 se queda en "Cargando el
+precio…". Necesito lo que contesta Google Play en el móvil.
+- Móvil por USB con depuración USB activada (Android Studio lo ve en el selector de
+  dispositivos). El 731 instalado DESDE GOOGLE PLAY: no instales nada con Run en este paso.
+- En una terminal:
+    adb logcat -c
+    (abre PadelPulse en el móvil, espera al muro de pago, pulsa el botón y espera 20 s)
+    adb logcat -d -s PadelPulseBilling BillingClient > "%USERPROFILE%\Desktop\pago731.txt"
+- Dame pago731.txt entero (no lleva contraseñas ni datos de pago). Si sale vacío, dilo.
+- NO completes ninguna compra.
+
 ══════════ 2. PREPARACIÓN (las dos) ══════════
 Elige UNA de estas dos formas (la B es más rápida si la carpeta de la 7.3.0 compila bien):
 - A) Carpeta nueva: copia keystore.properties y padelpulse.jks desde la carpeta de la 7.3.0
@@ -108,7 +120,7 @@ Es la única forma de saber que el reloj ya abre antes de mandarlo a Play.
 - Después puedes dejarla o desinstalarla: cuando Play publique la 7320, se instala la buena.
   Si al reinstalar desde Play no deja, desinstala antes la de Android Studio.
 
-Al terminar, dame: crash7290.txt (o por qué no se pudo), el resultado de cada comprobación, las
+Al terminar, dame: crash7290.txt (o por qué no se pudo), pago731.txt, el resultado de cada comprobación, las
 rutas de los dos .aab, las dos huellas SHA1 y lo que pasó en la prueba del reloj.
 ```
 

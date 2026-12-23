@@ -6,12 +6,17 @@ Esta versión los arregla. Hay que subir **las dos apps**, porque el reloj tambi
 ## 1. El muro de pago se queda «pensando» (móvil)
 **Qué pasaba.** El botón «Suscribirme / Empezar 7 días gratis» estaba **desactivado** mientras
 Google Play no devolvía el precio de `padelpulse_premium`. Si Play no lo devuelve, el muro se
-queda en «…», el botón no hace nada y no dice por qué. Play no lo devuelve cuando:
-- la suscripción no existe o no está **activa** en Play Console. El 19 dic Cowork vio que **no
-  existía**: es la causa más probable;
-- la app no está instalada desde Google Play, o Play Store no tiene sesión (código `setup · 3`);
-- la suscripción se acaba de crear y aún no ha llegado a todos los servidores de Play (pueden
-  pasar unas horas).
+queda en «Cargando el precio…», el botón no hace nada y no dice por qué.
+
+**23 dic, revisión de Cowork en Play Console (solo mirando):**
+- La suscripción **existe y está activa**: plan `monthly` activo, a 1,19 € en España con IVA;
+  oferta `prueba-7-dias` activa, 7 días gratis solo para quien nunca la ha tenido.
+- **No falla la configuración**: falla la respuesta de Play en el móvil, o la app.
+- En la 731, «Cargando el precio…» sin mensaje de error quiere decir que Play **no contestó
+  nada**: ni precio ni error. Pasa cuando la conexión con el servicio de pagos de Play no
+  llega a abrirse o se cierra sola. La 731 no lo apuntaba.
+- **No hay probadores de licencia**: una compra de prueba podría cobrarse de verdad (aunque con
+  la prueba gratis, cancelando antes de 7 días no se cobra).
 
 **Arreglo:**
 - El botón ya no se queda muerto. Sin precio dice «Volver a intentarlo» y vuelve a preguntar a
@@ -27,16 +32,22 @@ queda en «…», el botón no hace nada y no dice por qué. Play no lo devuelve
 - `PremiumBilling.kt`:
   - manda `errorCode` y `responseCode` a la pantalla;
   - si la conexión con Play no contesta en 15 s, se vuelve a intentar (antes se quedaba esperando
-    para siempre).
+    para siempre);
+  - si Play cierra la conexión de pagos, lo dice (`disconnected · -1`);
+  - si Play no devuelve la suscripción, pone el motivo que da Play (Billing 8,
+    `UnfetchedProduct.statusCode`) en `no_product · N`.
 
-**Lo que tiene que hacer Play Console (Cowork):** comprobar que `padelpulse_premium` existe y
-está activa, con el plan base `monthly` y la oferta `prueba-7-dias`, también activos. Con eso el
-muro enseña el precio y el botón abre el pago de Google Play. Prompt:
-`docs/PROMPT_COWORK_7.3.2.md`.
+**Siguiente paso:**
+- Con la 732, el muro dice el código exacto.
+- Antes, con la 731 y el móvil conectado, Gemini lo puede leer en Logcat con la etiqueta
+  `PadelPulseBilling` (paso 1b del prompt de Android Studio).
+- Para probar el pago sin cobros: añadir la cuenta de Google del móvil de Edu como probador de
+  licencias (prompt B de Cowork, paso 0).
 
 ## 2. El reloj se cierra al abrirlo (7290)
-**Lo que se sabe.** Sin el registro del fallo no hay certeza. Comparando el AAB 7260 (el último
-que abría bien en el reloj de Edu) con el 7290, hay dos diferencias:
+**Lo que se sabe.** Sin el registro del fallo no hay certeza. Android vitals aún no tiene datos
+(23 dic). Comparando el AAB 7260, que abría bien en el reloj de Edu, con el 7290 hay dos
+diferencias:
 
 | | 7260 (abría) | 7290 (se cierra) |
 |---|---|---|
@@ -46,9 +57,16 @@ que abría bien en el reloj de Edu) con el 7290, hay dos diferencias:
 | Google Play Billing | no | 8.0.0, con Firebase transport y location |
 
 - La 7260 se compiló en el proyecto local de Edu, que Gemini había puesto al día.
-- La 7290 se compiló por primera vez desde una copia limpia del repo, cuyo
+- La 7290 se compiló desde una copia limpia del repo, cuyo
   `libs.versions.toml` seguía con Compose 1.6.1 y Wear Compose 1.2.0.
 - Además, la 7290 estrenó Play Billing en Wear OS, que no se había probado en ningún reloj.
+
+- **La versión anterior en producción era la 7270** (del 4 al 23 dic), no la 7260. Entre la
+  7270 y la 7290, en el repositorio, el manifiesto y las librerías solo se diferencian en Play
+  Billing. No hay AAB de la 7270 para saber con qué librerías se compiló.
+- **Hipótesis de Cowork, descartada:** el servicio en primer plano de tipo salud, sin permiso.
+  Ese servicio solo arranca al empezar un partido, no al abrir la app, y desde antes de la 7270
+  comprueba el permiso y captura el error.
 
 Se ha descartado una llamada a un método inexistente: se analizaron los dex de los dos AAB y no
 falta ningún método ni campo (las únicas clases que faltan son las del sistema del reloj,

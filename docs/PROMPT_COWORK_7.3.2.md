@@ -73,7 +73,7 @@ AL TERMINAR, dame en un bloque:
 Requisitos:
 - Los dos AAB nuevos, `mobile-release.aab` (732) y `app-release.aab` (7320), compilados con
   `docs/PROMPT_ANDROID_STUDIO_7.3.2.md` y revisados por Claude.
-- La suscripción, activa (prompt A).
+- La suscripción, activa: comprobado el 23 dic (monthly a 1,19 € y prueba-7-dias, activos).
 
 ```
 Google Play Console, cuenta EBLDigital, app "PadelPulseLive Marcador pádel"
@@ -86,8 +86,19 @@ REGLAS
 - NO pulses "Enviar a revisión", "Enviar X cambios para revisión", "Iniciar lanzamiento en
   producción" ni "Publicar" en PRODUCCIÓN hasta que yo escriba: ENVÍA A PRODUCCIÓN.
   En PRUEBA INTERNA sí puedes guardar y lanzar.
-- NO cambies precios, países, firma, suscripciones ni probadores. NO borres versiones.
+- NO cambies precios, países, firma ni suscripciones. NO borres versiones. Probadores: solo
+  lo del paso 0.
 - Si algo no coincide con lo que te digo, PARA y enséñamelo.
+
+0. PROBADOR DE LICENCIAS (para probar el pago sin que se cobre)
+   Configuración > Prueba de licencias (desde "Gestionar cuenta" / Configuración de la cuenta
+   de desarrollador). Ahora no hay ninguna lista marcada.
+   - Te digo la cuenta de Google que uso en la Play Store de mi móvil (no la escribas en ningún
+     sitio más).
+   - Crea una lista "PadelPulse pagos" con esa cuenta, márcala y guarda. NO marques las listas
+     que ya existen (CHV, FORMULARIO PADEL, Testers TestudoTracker v1).
+   - Antes de guardar, enséñame la pantalla y PARA. Guardas solo si escribo: AÑADE EL PROBADOR.
+   Con eso, en mi móvil el pago sale con "Tarjeta de prueba" y no se cobra nada.
 
 1. PRUEBA INTERNA · TELÉFONO
    Prueba y publicación > Pruebas > Prueba interna (formato Teléfono) > Crear versión nueva.
@@ -102,14 +113,15 @@ REGLAS
    Nombre: 7.3.2 reloj (7320). Notas (es-ES): Arreglado el cierre del reloj al abrir la app.
    Guardar > Revisar versión > copia errores y avisos > Lanzar en prueba interna.
 3. Dame el enlace de participación de la prueba interna y PARA. Yo instalo y pruebo en mi móvil
-   y en mi reloj, y te digo si sigue.
+   y en mi reloj, y te digo si sigue. En el móvil pruebo el pago con la "Tarjeta de prueba";
+   si el muro enseña un "Código: …", te lo paso.
 
 --- Solo cuando yo escriba: SIGUE CON PRODUCCIÓN ---
 4. PRODUCCIÓN · TELÉFONO: Producción > Crear versión nueva > "Añadir desde la biblioteca" el 732.
    Nombre 7.3.2 (732). Mismas notas. Lanzamiento escalonado al 20 %. Guardar > Revisar versión.
 5. PRODUCCIÓN · WEAR OS: formato Wear OS > Producción > Crear versión nueva > biblioteca > 7320.
    Nombre 7.3.2 reloj (7320). Escalonado al 20 % si lo permite. Guardar > Revisar versión.
-   Si el 7290 estaba detenido, la versión nueva lo sustituye.
+   Si el 7290 estaba detenido, la versión nueva lo sustituye (se publica sobre la 7270).
 6. Vista general de la publicación: dime qué cambios están listos y PARA.
    Cuando yo escriba ENVÍA A PRODUCCIÓN, envíalos a revisión UNA vez y dime la hora y el estado.
 
