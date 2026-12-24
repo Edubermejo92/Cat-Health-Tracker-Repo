@@ -30,3 +30,12 @@ No edites archivos con PowerShell (Set-Content, -replace...): rompe `code.html`.
   sin depender de que el sistema arranque el servicio en segundo plano (en OPPO/ColorOS a veces no lo hace).
   Los repetidos se descartan por su numero de secuencia.
 - Version 7.3.3: versionCode 733 (movil) y 7330 (reloj). Las AAB 7.3.2 firmadas antes NO valen.
+
+## Continuar con Google (7.3.3)
+- Boton "Continuar con Google" en la pantalla de entrar/registrarse del movil (solo en la app).
+- Para que aparezca: pega el ID de cliente OAuth "Aplicacion web" en
+  `mobile/src/main/res/values/google.xml` (sustituye PON_AQUI_EL_ID_DE_CLIENTE_WEB). Es publico.
+  El secreto NO va en la app: solo en Supabase > Authentication > Providers > Google.
+- Google Cloud: clientes OAuth "Android" con el paquete padelpulseapp2.netlify.app y el SHA1 de tu clave
+  (17:97:E9:54:40:CE:A3:89:07:BD:39:DE:98:30:8C:2E:DB:FC:77:D5) y otro con el SHA1 de la firma de Google Play.
+- El reloj no cambia: recibe la sesion del movil como siempre.

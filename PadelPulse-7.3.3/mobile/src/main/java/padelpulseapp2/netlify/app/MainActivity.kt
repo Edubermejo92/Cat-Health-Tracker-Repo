@@ -502,6 +502,24 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
     class AndroidBridge(private val activity: MainActivity) {
 
+        /** 7.3.3: hay ID de cliente de Google puesto (si no, no sale el boton). */
+        @JavascriptInterface
+        fun googleAvailable(): Boolean =
+            padelpulseapp2.netlify.app.auth.GoogleSignIn.configured(activity)
+
+        /** 7.3.3: abre el selector de cuentas de Google; contesta en Auth.onGoogle. */
+        @JavascriptInterface
+        fun googleSignIn() {
+            activity.runOnUiThread {
+                padelpulseapp2.netlify.app.auth.GoogleSignIn.start(activity) { ok, token, nonce, error ->
+                    val json = JSONObject()
+                        .put("ok", ok).put("id_token", token).put("nonce", nonce).put("error", error)
+                        .toString()
+                    activity.evalJs("if(window.Auth && Auth.onGoogle) Auth.onGoogle(${JSONObject.quote(json)});")
+                }
+            }
+        }
+
         /** Envio generico: PPSync construye el JSON y lo manda por aqui. */
         @JavascriptInterface
         fun send(path: String, payload: String) {

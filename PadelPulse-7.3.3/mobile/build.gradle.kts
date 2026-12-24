@@ -85,6 +85,10 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
     implementation("androidx.webkit:webkit:1.12.1")
+    // 7.3.3: "Continuar con Google" (Credential Manager + Sign in with Google)
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     // Abrir la Play Store en el reloj desde el movil ("Instalar en el reloj")
     implementation("androidx.wear:wear-remote-interactions:1.0.0")
     // Su startRemoteActivity devuelve un ListenableFuture: Guava entera, que el

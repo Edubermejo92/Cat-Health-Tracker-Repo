@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 7.3.3: "Continuar con Google". Pega aqui el ID de cliente OAuth de tipo
+         "Aplicacion web" de Google Cloud (el mismo que va en Supabase > Google).
+         Es publico y termina en .apps.googleusercontent.com. El SECRETO no va aqui.
+         Mientras ponga PON_AQUI..., el boton de Google no aparece. -->
+    <string name="google_web_client_id" translatable="false">PON_AQUI_EL_ID_DE_CLIENTE_WEB</string>
+</resources>
