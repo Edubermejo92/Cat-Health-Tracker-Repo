@@ -32,12 +32,25 @@ class WearListenerService : WearableListenerService() {
         // Un mensaje raro o a medias -llegan por Bluetooth, de un movil que puede
         // ser de otra version- no puede tumbar el proceso: se descarta y se sigue.
         mainHandler.post {
-            runCatching { dispatch(path, payload) }
+            runCatching { PhoneInbox(applicationContext).dispatch(path, payload) }
                 .onFailure { Log.e(TAG, "Error atendiendo $path", it) }
         }
     }
 
-    private fun dispatch(path: String, payload: String) {
+    companion object {
+        private const val TAG = "PadelPulseWatchSvc"
+    }
+}
+
+/**
+ * 7.3.2: lo que se hace con cada mensaje del movil. Lo usan el servicio (app
+ * cerrada) y la pantalla abierta (MainActivity), porque en algunos relojes y
+ * moviles el sistema no arranca el servicio con la app delante y el mensaje
+ * se quedaba sin atender. Los repetidos los descarta PhoneLink.acceptSeq.
+ */
+class PhoneInbox(private val ctx: android.content.Context) {
+
+    fun dispatch(path: String, payload: String) {
         val obj = runCatching { JSONObject(payload) }.getOrElse {
             Log.w(TAG, "Payload no es JSON en $path")
             return
@@ -53,7 +66,7 @@ class WearListenerService : WearableListenerService() {
         if (!PhoneLink.paired && path != SyncProtocol.PATH_HELLO &&
             path != SyncProtocol.PATH_PAIR && path != SyncProtocol.PATH_LEGACY_BT) {
             PhoneLink.paired = true
-            PhoneLink.save(applicationContext)
+            PhoneLink.save(ctx)
         }
 
         if (!PhoneLink.acceptSeq(obj.optLong("seq", 0L))) return
@@ -62,7 +75,7 @@ class WearListenerService : WearableListenerService() {
         // arranca solo y la sesion tiene que estar lista para cuando el
         // usuario levante la muñeca.
         if (path == SyncProtocol.PATH_ACCOUNT) {
-            WatchAccount.applyFromPhone(applicationContext, obj)
+            WatchAccount.applyFromPhone(ctx, obj)
             MainActivity.instance?.onAccountChanged()
             // Cuenta eliminada desde el movil: el signout ya cerro la sesion y
             // borro el historial sincronizado; solo falta decirlo.
@@ -74,7 +87,7 @@ class WearListenerService : WearableListenerService() {
         }
         // El historial igual: se guarda aunque la app este cerrada
         if (path == SyncProtocol.PATH_HISTORY) {
-            CloudHistory.applyFromPhone(applicationContext, obj)
+            CloudHistory.applyFromPhone(ctx, obj)
             return
         }
         // 7.2.9: Premium pagado en el movil, vale tambien aqui
@@ -84,10 +97,7 @@ class WearListenerService : WearableListenerService() {
         }
 
         val engine = MainActivity.gameEngine ?: return
-        // 7.2.9: sin Premium el reloj juega solo (1 set): el marcador del movil
-        // no entra. Ajustes y salud si (no son el marcador).
-        if (!WatchPremium.allowed && (path == SyncProtocol.PATH_STATE || path == SyncProtocol.PATH_LEGACY_SYNC ||
-                path == SyncProtocol.PATH_CMD || path == SyncProtocol.PATH_LEGACY_POINT)) return
+        // 7.3.2: sincronizar con el movil es gratis para todos (antes, Premium)
 
         when (path) {
             SyncProtocol.PATH_HELLO -> onHello(obj)
@@ -181,7 +191,7 @@ class WearListenerService : WearableListenerService() {
     private fun onSettings(engine: GameEngine, obj: JSONObject) {
         engine.applySettings(obj)
         WatchPremium.applyFromPhone(obj)
-        SyncProtocol.optNullableString(obj, "inviteUrl")?.let { InviteLink.applyFromPhone(applicationContext, it) }
+        SyncProtocol.optNullableString(obj, "inviteUrl")?.let { InviteLink.applyFromPhone(ctx, it) }
     }
 
     companion object {

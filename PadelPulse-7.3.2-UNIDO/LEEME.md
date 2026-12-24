@@ -22,3 +22,11 @@ sin cambiar nada de las apps. Solo se juntan:
    SHA1 de los dos: 17:97:E9:54:40:CE:A3:89:07:BD:39:DE:98:30:8C:2E:DB:FC:77:D5
 
 No edites archivos con PowerShell (Set-Content, -replace...): rompe `code.html`.
+
+## Cambios de esta carpeta (sincronizacion gratis y arreglo de "El reloj no contesta")
+- Unir y sincronizar movil y reloj es gratis para todos. El arbitro por voz del marcador grande, tambien.
+  Premium sigue siendo: sin anuncios, 3 y 5 sets, historial y estadisticas.
+- Con la app abierta, cada mensaje se atiende en la propia pantalla (MainActivity del movil y del reloj),
+  sin depender de que el sistema arranque el servicio en segundo plano (en OPPO/ColorOS a veces no lo hace).
+  Los repetidos se descartan por su numero de secuencia.
+- versionCode sin cambiar (732 y 7320): las AAB firmadas antes de este cambio NO valen, hay que generarlas otra vez.

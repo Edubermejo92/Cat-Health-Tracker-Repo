@@ -82,10 +82,19 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             else Toast.makeText(this, "Permiso de audio denegado", Toast.LENGTH_SHORT).show()
         }
 
-    // El contenido lo procesa PhoneWearableListenerService; aqui solo presencia.
-    private val messageListener = MessageClient.OnMessageReceivedListener {
+    // 7.3.2: con la app abierta el mensaje del reloj se entrega aqui mismo a la
+    // web. Antes solo se apuntaba la presencia y el contenido dependia de que el
+    // sistema arrancase PhoneWearableListenerService, cosa que en algunos moviles
+    // (OPPO/ColorOS) no pasa: el movil decia "El reloj no contesta". Si llega por
+    // los dos lados, PPSync descarta el repetido por su seq.
+    private val messageListener = MessageClient.OnMessageReceivedListener { ev ->
         WearLink.setConnected(true)
         WearLink.updateAppOnWatch(true)
+        if (ev.path.startsWith("/padel")) {
+            val payload = String(ev.data, Charsets.UTF_8)
+            Log.d(TAG, "Del reloj (app abierta): ${ev.path}")
+            if (!deliverToWeb(ev.path, payload)) PendingInbox.put(this, ev.path, payload)
+        }
     }
 
     // La capacidad dice si PadelPulse esta en el reloj, no si hay enlace (eso

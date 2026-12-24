@@ -56,8 +56,8 @@ fun PremiumLockScreen(
         }
         item {
             Text(
-                if (es) "Gratis juegas a 1 set. Con Premium: 3 y 5 sets, móvil y reloj sincronizados e historial. Se paga en el móvil y vale para los dos."
-                else "Free plays 1 set. Premium adds 3 and 5 sets, phone and watch in sync and history. Pay on your phone; it works on both.",
+                if (es) "Gratis juegas a 1 set. Con Premium: 3 y 5 sets e historial. Se paga en el móvil y vale para los dos."
+                else "Free plays 1 set. Premium adds 3 and 5 sets and history. Pay on your phone; it works on both.",
                 color = Color(0xFFCFCFCF), fontSize = 13.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 12.dp)
             )

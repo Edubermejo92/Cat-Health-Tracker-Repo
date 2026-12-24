@@ -106,9 +106,16 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener, SensorEve
 
     // ── Enlace con el movil ─────────────────────────────────────────────
 
-    // El contenido lo procesa WearListenerService; aqui solo refrescamos presencia.
-    private val messageListener = MessageClient.OnMessageReceivedListener {
+    // 7.3.2: con la app abierta el mensaje se atiende aqui mismo; antes solo se
+    // apuntaba la presencia y el contenido dependia de que el sistema arrancase
+    // WearListenerService, cosa que no siempre pasa. Repetidos: acceptSeq.
+    private val messageListener = MessageClient.OnMessageReceivedListener { ev ->
         PhoneLink.setConnected(true)
+        if (ev.path.startsWith("/padel")) {
+            val payload = String(ev.data, Charsets.UTF_8)
+            runCatching { PhoneInbox(applicationContext).dispatch(ev.path, payload) }
+                .onFailure { android.util.Log.e("PadelPulseWatch", "Error atendiendo ${ev.path}", it) }
+        }
     }
 
     // La capacidad dice si PadelPulse esta en el movil, no si hay enlace: el
@@ -217,8 +224,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener, SensorEve
     /** Difunde el estado al movil. Siempre que haya movil vinculado. */
     fun pushStateToPhone() {
         val engine = gameEngine ?: return
-        // 7.2.9: la sincronizacion con el movil es Premium
-        if (!WatchPremium.allowed) return
+        // 7.3.2: sincronizar con el movil es gratis para todos (antes, Premium)
         if (PhoneLink.applyingRemote) return
         if (!PhoneLink.paired) return
         PhoneLink.send(

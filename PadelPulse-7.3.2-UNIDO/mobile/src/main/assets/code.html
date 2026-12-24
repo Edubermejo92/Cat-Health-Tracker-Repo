@@ -786,7 +786,6 @@ const PPSync = {
     push(){
         if(this._applyingRemote) return;
         if(!this.paired) return;
-        if(typeof PPPremium!=='undefined' && PPPremium.free) return;   // 7.2.9: sincronizar es Premium
         if(this._pushTimer) return;
         this._pushTimer = setTimeout(()=>{
             this._pushTimer = null;
@@ -808,7 +807,6 @@ const PPSync = {
     /** Fuerza el envio inmediato saltandose la agrupacion (boton Sincronizar). */
     pushNow(){
         if(!this.paired) return;
-        if(typeof PPPremium!=='undefined' && PPPremium.free) return;   // 7.2.9: sincronizar es Premium
         if(this._pushTimer){ clearTimeout(this._pushTimer); this._pushTimer = null; }
         const st = this.buildState();
         this._lastPushed = JSON.stringify(st);
@@ -1005,8 +1003,7 @@ const PPSync = {
 
             case PP_PATH.state:
             case PP_PATH.legacySync: {
-                // 7.2.9: sin Premium el marcador del reloj no entra (cada uno juega solo)
-                if(typeof PPPremium!=='undefined' && PPPremium.free){ if(obj.health) this.applyHealth(obj.health); break; }
+                // 7.3.2: sincronizar con el reloj es gratis para todos
                 const st = obj.snapshot ? JSON.parse(obj.snapshot) : obj;
                 // La salud viene de los sensores del reloj: se acepta siempre,
                 // aunque el marcador que acompañe sea viejo.
@@ -1022,7 +1019,6 @@ const PPSync = {
 
             case PP_PATH.cmd:
             case PP_PATH.legacyPoint:
-                if(typeof PPPremium!=='undefined' && PPPremium.free) break;   // 7.2.9
                 this.onCommand(obj);
                 break;
 
@@ -8184,7 +8180,7 @@ const PPBoard = {
                     <button onclick="event.stopPropagation();undoPoint()" title="${i('undo')}"><span class="material-symbols-outlined">undo</span></button>
                     <button class="${S.goldenPoint?'on':''}" onclick="event.stopPropagation();PPBoard.toggleGolden()" title="${i2('Punto de oro','Golden point')}">${i2('ORO','GOLD')}</button>
                     <button class="${S.superTiebreak?'on':''}" onclick="event.stopPropagation();PPBoard.toggleSuperTb()" title="${i2('Súper tie-break a 10','Super tie-break to 10')}">STB</button>
-                    <button class="${micOn?'on':''}" onclick="event.stopPropagation();if(PPPremium.free){PPPremium.soloPremium(i2('El árbitro por voz','The voice referee'));return;}toggleVoice()" title="${i2('Marcar hablando: di «punto para…»','Score by voice')}"><span class="material-symbols-outlined">${micOn?'mic':'mic_off'}</span></button>
+                    <button class="${micOn?'on':''}" onclick="event.stopPropagation();toggleVoice()" title="${i2('Marcar hablando: di «punto para…»','Score by voice')}"><span class="material-symbols-outlined">${micOn?'mic':'mic_off'}</span></button>
                     <button class="${S.soundEnabled===false?'on':''}" onclick="event.stopPropagation();PPBoard.toggleSound()" title="${S.soundEnabled===false?i2('Activar sonido','Sound on'):i2('Silenciar','Mute')}"><span class="material-symbols-outlined">${S.soundEnabled===false?'volume_off':'volume_up'}</span></button>
                     ${web?'':`<button onclick="event.stopPropagation();boostVolume()" title="${i2('Volumen del móvil al máximo','Phone volume to max')}">VOL+</button>`}
                     ${web?'':`<button class="${this.bright?'on':''}" onclick="event.stopPropagation();PPBoard.toggleBright()" title="${i2('Brillo al máximo','Max brightness')}"><span class="material-symbols-outlined">light_mode</span></button>`}
@@ -8373,10 +8369,7 @@ ${wHeader('PadelPulse Premium')}
     <div class="w-card" style="display:flex;flex-direction:column;gap:2px">
         ${ventaja(i2('Sin anuncios','No ads'))}
         ${ventaja(i2('Partidos completos a 3 o 5 sets, con súper tie-break','Full matches to 3 or 5 sets, with super tie-break'))}
-        ${ventaja(i2('Marcador en el móvil y en el reloj, sincronizados','Scoreboard on phone and watch, in sync'))}
         ${ventaja(i2('Historial y estadísticas por jugador en el reloj','History and per-player stats on the watch'))}
-        ${ventaja(i2('Pulso, calorías y distancia del reloj','Heart rate, calories and distance from the watch'))}
-        ${ventaja(i2('Árbitro por voz y quién saca de los cuatro','Voice referee and who serves of the four'))}
     </div>
     ${estado?`<div class="w-s" style="text-align:center;padding:2px 8px">${estado}</div>`:''}${codigo}
     <button onclick="PPPremium.buy()" class="w-btn primary">
