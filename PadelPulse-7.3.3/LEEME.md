@@ -37,5 +37,5 @@ No edites archivos con PowerShell (Set-Content, -replace...): rompe `code.html`.
   `mobile/src/main/res/values/google.xml` (sustituye PON_AQUI_EL_ID_DE_CLIENTE_WEB). Es publico.
   El secreto NO va en la app: solo en Supabase > Authentication > Providers > Google.
 - Google Cloud: clientes OAuth "Android" con el paquete padelpulseapp2.netlify.app y el SHA1 de tu clave
-  (17:97:E9:54:40:CE:A3:89:07:BD:39:DE:98:30:8C:2E:DB:FC:77:D5) y otro con el SHA1 de la firma de Google Play.
+  (17:97:E9:54:40:CE:A3:89:07:BD:39:DE:98:30:8C:2E:DB:FC:77:D5) y otro con el SHA1 de la firma de Google Play (A9:D0:29:4B:8C:99:E6:7E:10:23:01:CF:76:B5:66:46:1A:5E:5C:98).
 - El reloj no cambia: recibe la sesion del movil como siempre.

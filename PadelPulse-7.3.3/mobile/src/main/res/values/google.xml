@@ -4,5 +4,5 @@
          "Aplicacion web" de Google Cloud (el mismo que va en Supabase > Google).
          Es publico y termina en .apps.googleusercontent.com. El SECRETO no va aqui.
          Mientras ponga PON_AQUI..., el boton de Google no aparece. -->
-    <string name="google_web_client_id" translatable="false">PON_AQUI_EL_ID_DE_CLIENTE_WEB</string>
+    <string name="google_web_client_id" translatable="false">783268225846-3cdarqrab3sk07op34k9796d31kvmj2n.apps.googleusercontent.com</string>
 </resources>
