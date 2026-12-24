@@ -22,7 +22,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "PadelPulse Live"
+rootProject.name = "PadelPulse Live 7.3.3"
 // Las dos apps en un solo proyecto (7.3.2). Comparten applicationId y clave:
 // en el menu Run elige "mobile" con el movil o "wear" con el reloj.
 include(":mobile")

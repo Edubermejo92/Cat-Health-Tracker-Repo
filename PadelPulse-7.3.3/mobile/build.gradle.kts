@@ -26,8 +26,8 @@ android {
         // Serie propia del movil. Debe ser DISTINTO al del reloj, que va en la
         // misma serie x10: movil 518, reloj 5180.
         // 731: igual que la 730 (prueba interna) pero con los IDs REALES de AdMob
-        versionCode = 732
-        versionName = "7.3.2"
+        versionCode = 733
+        versionName = "7.3.3"
         // AdMob: ID de la app REAL de EBLDigital. La build debug lo cambia por el
         // de prueba de Google (abajo), igual que los bloques en AdsManager.kt.
         manifestPlaceholders["admobAppId"] = "ca-app-pub-4839497814812734~7043833060"

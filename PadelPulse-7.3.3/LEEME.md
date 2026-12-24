@@ -1,10 +1,10 @@
-# PadelPulse Live 7.3.2 · un solo proyecto para el movil y el reloj
+# PadelPulse Live 7.3.3 · un solo proyecto para el movil y el reloj
 
 Mismo codigo que `PadelPulse-7.3.2/PadelPulse-Movil` y `PadelPulse-7.3.2/PadelPulse-WearOS`,
 sin cambiar nada de las apps. Solo se juntan:
 
-- `mobile/` = app del movil (versionCode 732)
-- `wear/`   = app del reloj (versionCode 7320)
+- `mobile/` = app del movil (versionCode 733)
+- `wear/`   = app del reloj (versionCode 7330)
 - Una sola `keystore.properties` aqui, en esta carpeta (sirve para las dos).
 
 ## Pasos
@@ -29,4 +29,4 @@ No edites archivos con PowerShell (Set-Content, -replace...): rompe `code.html`.
 - Con la app abierta, cada mensaje se atiende en la propia pantalla (MainActivity del movil y del reloj),
   sin depender de que el sistema arranque el servicio en segundo plano (en OPPO/ColorOS a veces no lo hace).
   Los repetidos se descartan por su numero de secuencia.
-- versionCode sin cambiar (732 y 7320): las AAB firmadas antes de este cambio NO valen, hay que generarlas otra vez.
+- Version 7.3.3: versionCode 733 (movil) y 7330 (reloj). Las AAB 7.3.2 firmadas antes NO valen.
