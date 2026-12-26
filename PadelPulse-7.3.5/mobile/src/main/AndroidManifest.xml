@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Red: la app es 100% local (Tailwind, tipografias e iconos van en assets).
+         INTERNET solo hace falta para compartir resultado y para la IA opcional. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Comandos de voz -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <!-- La app funciona igual en movil, tablet y Chromebook -->
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <!-- Ver si WhatsApp esta instalado, para mandar la invitacion directa a un chat -->
+    <queries>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+    </queries>
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.NoActionBar"
+        android:usesCleartextTraffic="false"
+        tools:targetApi="34">
+
+        <!-- singleTask para que la vuelta del enlace del correo reentre en la
+             misma pantalla en vez de abrir una segunda copia de la app. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Vuelta del enlace de "he perdido la contraseña". Supabase
+                 redirige aqui con la sesion temporal y esta pantalla pide la
+                 contraseña nueva. El esquema hay que darlo de alta en Supabase
+                 (Authentication > URL Configuration > Additional Redirect
+                 URLs) o el correo no vuelve a la app. -->
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="padelpulse" android:host="auth" />
+                <!-- El reloj abre esto para iniciar sesion en el movil -->
+                <data android:scheme="padelpulse" android:host="login" />
+                <!-- El reloj abre esto para suscribirse a Premium en el movil -->
+                <data android:scheme="padelpulse" android:host="premium" />
+            </intent-filter>
+        </activity>
+
+        <!-- Recibe los mensajes del reloj tambien con la app en segundo plano o
+             cerrada. Sin esto la sincronizacion solo funciona con la app abierta.
+             El pathPrefix tiene que coincidir con el del reloj: /padel -->
+        <service
+            android:name=".sync.PhoneWearableListenerService"
+            android:exported="true"
+            android:permission="com.google.android.wearable.permission.BIND_LISTENER">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <action android:name="com.google.android.gms.wearable.CAPABILITY_CHANGED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/padel" />
+            </intent-filter>
+        </service>
+
+        <!-- Para adjuntar el logo en las invitaciones (cache/share/) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <uses-library android:name="wear-sdk" tools:node="remove" />
+        <!-- 7.3.0: AdMob (anuncios solo en la version gratuita). El valor sale de
+             build.gradle.kts (admobAppId): hoy es el ID de prueba de Google. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
+    </application>
+</manifest>

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Arbitro por voz: cantar los puntos y que se sumen -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Podometro: sin ACTIVITY_RECOGNITION Android 10+ no entrega pasos -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <!-- Pulso, solo hasta Wear OS 5. En Wear OS 6 el pulso exige el permiso de
+         Salud conectada android.permission.health.READ_HEART_RATE, y Play lo
+         rechazo tres veces (oct 2026): solo lo admite si el pulso es esencial
+         para la app, y en un marcador no lo es. Por eso no se declara, y el
+         "remove" impide que lo cuele alguna libreria al fusionar manifiestos.
+         En Wear OS 6 el marcador funciona igual, sin pulso. -->
+    <uses-permission android:name="android.permission.BODY_SENSORS" android:maxSdkVersion="35" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" tools:node="remove" />
+
+    <!-- Actividad en curso del partido (obligatoria en Wear OS): notificacion
+         persistente + servicio en primer plano mientras se juega -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
+
+    <uses-feature android:name="android.hardware.type.watch" android:required="true" />
+    <!-- NUNCA screenOrientation en las activities del reloj: Play lo convierte en
+         la funcion obligatoria screen.portrait, que los relojes no declaran, y la
+         app deja de ser instalable en Wear OS (bloqueo del 7260, nov 2026).
+         Esta linea es el seguro por si alguna libreria la vuelve a meter. -->
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
+
+    <queries>
+        <!-- Health Services: el entreno propio que tapa la deteccion automatica -->
+        <package android:name="com.google.android.wearable.healthservices" />
+        <!-- Samsung Health, para abrirlo desde el boton de la deteccion automatica -->
+        <package android:name="com.samsung.android.wear.shealth" />
+        <!-- Reconocimiento de voz del sistema, para el arbitro por voz -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@android:style/Theme.DeviceDefault"
+        android:allowBackup="false"
+        android:supportsRtl="true">
+
+        <uses-library android:name="com.google.android.wearable" android:required="false" />
+
+        <!--
+          standalone=false: la app del reloj es la companera del movil.
+          Con esto Play instala automaticamente PadelPulse en el reloj del tester
+          en cuanto instala la app del movil, sin buscarla a mano en la muñeca.
+          Si algun dia quieres que se pueda instalar sola desde el reloj, ponlo a true.
+        -->
+        <meta-data
+            android:name="com.google.android.wearable.standalone"
+            android:value="false" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Politica de privacidad dentro del reloj, desde Ajustes y desde el
+             aviso previo al permiso del pulso. Sin los intent de Salud
+             conectada: la app ya no usa esos permisos. -->
+        <activity
+            android:name=".PrivacyPolicyActivity"
+            android:exported="false"
+            android:taskAffinity="" />
+
+        <!-- Mantiene viva la actividad en curso del partido: es lo que hace que
+             el marcador salga en la esfera, en recientes y en el carrusel. -->
+        <service
+            android:name=".MatchOngoingService"
+            android:exported="false"
+            android:foregroundServiceType="health" />
+
+        <!-- Tile del marcador: el partido de un vistazo desde el carrusel de
+             tiles y un toque para abrir el marcador. -->
+        <service
+            android:name=".ScoreTileService"
+            android:exported="true"
+            android:label="@string/tile_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/tile_preview" />
+        </service>
+
+        <!-- Recibe los mensajes del movil tambien con la app cerrada.
+             El pathPrefix tiene que coincidir con el del movil: /padel -->
+        <service
+            android:name=".WearListenerService"
+            android:exported="true"
+            android:permission="com.google.android.wearable.permission.BIND_LISTENER">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <action android:name="com.google.android.gms.wearable.CAPABILITY_CHANGED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/padel" />
+            </intent-filter>
+        </service>
+
+    </application>
+</manifest>
