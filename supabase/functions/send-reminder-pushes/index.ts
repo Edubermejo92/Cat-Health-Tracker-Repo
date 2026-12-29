@@ -148,6 +148,18 @@ function remTimes(r: ReminderRow): string[] {
    hasta 2 pasadas perdidas antes de dar el aviso por caducado. */
 const WINDOW_MINUTES = 15;
 
+// Convertir cada instante real conserva la fecha de ayer al cruzar medianoche
+// y evita inventar horas locales durante un cambio de horario.
+function deliveryWindow(tz: string, at: Date): Map<string, NowParts> {
+  const slots = new Map<string, NowParts>();
+  for (let delay = 0; delay <= WINDOW_MINUTES; delay++) {
+    const local = nowInTz(tz, new Date(at.getTime() - delay * 60000));
+    const time = String(local.hh).padStart(2, "0") + ":" + String(local.mm).padStart(2, "0");
+    slots.set(time, local);
+  }
+  return slots;
+}
+
 interface Subscription {
   id: string; user_id: string; endpoint: string; p256dh: string; auth: string; tz: string;
 }
@@ -184,22 +196,21 @@ Deno.serve(async (req) => {
 
     let sent = 0, skippedDup = 0, pruned = 0, errors = 0;
 
-    for (const sub of subs) {
+    const at = new Date();
+    const windows = new Map<string, Map<string, NowParts>>();
+    subscriptions: for (const sub of subs) {
       const userReminders = remindersByUser.get(sub.user_id);
       if (!userReminders || !userReminders.length) continue;
 
       const tz = safeTz(sub.tz);
-      const now = nowInTz(tz);
-      const nowMin = now.hh * 60 + now.mm;
+      const slots = windows.get(tz) ?? deliveryWindow(tz, at);
+      windows.set(tz, slots);
 
       for (const r of userReminders) {
         if (r.alarm === 0) continue;                 // el usuario apagó la alarma para este recordatorio
-        if (!remOccursOn(r, now)) continue;
-
-        for (const time of remTimes(r)) {
-          const [hh, mm] = time.split(":").map(Number);
-          const delta = nowMin - (hh * 60 + mm);
-          if (delta < 0 || delta > WINDOW_MINUTES) continue;
+        for (const time of new Set(remTimes(r))) {
+          const now = slots.get(time);
+          if (!now || !remOccursOn(r, now)) continue;
 
           const dedupeKey = `${r.id}|${now.iso}|${time}`;
 
@@ -233,9 +244,15 @@ Deno.serve(async (req) => {
               // El navegador dio de baja esta suscripción (desinstaló, borró datos...).
               await rest(`/rest/v1/push_subscriptions?id=eq.${sub.id}`, { method: "DELETE" }).catch(() => {});
               pruned++;
+              continue subscriptions;
             } else {
               errors++;
-              console.error("push error", sub.id, String(err));
+              // Solo liberar la reserva si el proveedor rechazó expresamente la entrega.
+              if (status === 429 || (status && status >= 500 && status < 600)) {
+                const key = encodeURIComponent(dedupeKey);
+                await rest(`/rest/v1/push_log?subscription_id=eq.${sub.id}&dedupe_key=eq.${key}`, { method: "DELETE" });
+              }
+              console.error("push error", status ?? "network");
             }
           }
         }
@@ -251,7 +268,7 @@ Deno.serve(async (req) => {
       { headers: { "Content-Type": "application/json" } },
     );
   } catch (err) {
-    console.error("send-reminder-pushes fatal", String(err));
-    return new Response(JSON.stringify({ error: String(err) }), { status: 500 });
+    console.error("send-reminder-pushes fatal", err instanceof Error ? err.name : "unknown");
+    return new Response(JSON.stringify({ error: "delivery failed" }), { status: 500 });
   }
 });

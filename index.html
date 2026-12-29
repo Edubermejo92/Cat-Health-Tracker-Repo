@@ -649,6 +649,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
 .ad-link small,.plan-row small{display:block;font:600 10px system-ui;text-transform:uppercase;letter-spacing:.09em;margin-bottom:4px}
 .ad-link span,.plan-row span{flex:1}
 .plan-row{width:100%;margin:12px 0}
+#google:disabled{opacity:.55;cursor:default;margin-bottom:4px}
 #google{color:#303134;background:white;border:1px solid #aaa;margin:0 0 14px;min-height:46px}
 
 #report{display:none}
@@ -705,6 +706,15 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
 .day-list p{font-size:12px;line-height:1.45;margin:7px 0;color:var(--muted)}
 .day-list progress{width:100%;height:8px;display:block;accent-color:var(--g2);margin:3px 0 5px}
 .day-task{cursor:pointer;display:flex;align-items:center;gap:11px;min-height:48px;font-size:14px;border-bottom:1px solid var(--border);padding:6px 0}
+.day-task:focus-within,.reminder-card:focus{outline:2px solid var(--g1);outline-offset:2px;border-radius:8px;background:var(--tint)}
+#rc-profile{font-size:14px;color:var(--g1);font-weight:600;margin-bottom:12px}
+#rc-fields .form-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+#rc-fields .form-hint{font-size:12px;line-height:1.5;color:var(--muted)}
+#rc-fields input[type=range]{accent-color:var(--g1);padding:0;height:26px}
+#rc-split{display:block;color:var(--g1);font-size:13px;font-weight:600}
+#rc-fields :disabled{opacity:.55}
+#rc-unit{margin-top:4px;padding:7px}
+#rc-result .result-row{gap:6px}
 .day-task input{accent-color:var(--g1);width:22px;height:22px;flex-shrink:0}
 .day-task span{flex:1;overflow-wrap:anywhere}
 .day-task input:checked+span{color:var(--muted);text-decoration:line-through}
@@ -869,7 +879,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
   <button class="guide-link" onclick="openAdvice()"><span data-i18n="guide.title"></span></button>
   <div class="ration-btn" onclick="openRationCalc()">
     <div class="rb-ico">🧮</div>
-    <div class="rb-text"><strong data-i18n="ration.title">Calculadora de ración diaria</strong><div class="rb-sub" data-i18n="ration.sub">Kcal y gramos exactos según peso y estado</div></div>
+    <div class="rb-text"><strong data-i18n="ration.title">Calculadora de ración diaria</strong><div class="rb-sub" data-i18n="ration.sub">Estimación según peso y etapa</div></div>
     <div class="rb-arrow">›</div>
   </div>
   <div id="foods-list"></div>
@@ -1022,31 +1032,50 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
     <button class="modal-close" onclick="closeModalById('modal-ration')" aria-label="Cerrar">✕</button>
     <div class="modal-handle"></div>
     <div class="modal-title">🧮 <span data-i18n="ration.title">Calculadora de ración diaria</span></div>
-    <div id="rc-fields">
-    <div class="form-row">
-      <div class="form-group"><label data-i18n="form.weight_kg">Peso (kg)</label><input type="number" id="rc-weight" step="0.1" min="0.2" placeholder="4.5"/></div>
-      <div class="form-group"><label data-i18n="form.state">Estado</label>
-        <select id="rc-state">
-          <option value="2.5" data-i18n="state.kitten">Gatito (2–3 meses)</option>
-          <option value="2.0" data-i18n="state.kitten2">Gatito (4–11 meses)</option>
-          <option value="1.4" data-i18n="state.adult">Adulto entero</option>
-          <option value="1.2" selected data-i18n="state.neutered">Adulto esterilizado</option>
-          <option value="1.0" data-i18n="state.senior">Senior poco activo</option>
-          <option value="0.8" data-i18n="state.diet">Plan de pérdida de peso</option>
-          <option value="1.6" data-i18n="state.active">Muy activo / exterior</option>
-          <option value="2.0" data-i18n="state.gestation">Gestación</option>
-          <option value="3.0" data-i18n="state.lactation">Lactancia</option>
-        </select>
+    <div id="rc-profile"></div>
+    <form id="rc-fields" oninput="resetRationResult()" onsubmit="event.preventDefault();calcRation()">
+      <div class="form-row">
+        <div class="form-group"><label for="rc-weight" data-i18n="form.weight_kg"></label><input type="number" inputmode="decimal" id="rc-weight" step="any" min="0.2" max="30" placeholder="4.5" required></div>
+        <div class="form-group"><label for="rc-state" data-i18n="form.state"></label>
+          <select id="rc-state" required>
+            <option value="" data-i18n="ration.choose"></option>
+            <option value="2.5" data-i18n="state.kitten"></option>
+            <option value="2.0" data-i18n="state.kitten2"></option>
+            <option value="1.4" data-i18n="state.adult"></option>
+            <option value="1.2" data-i18n="state.neutered"></option>
+            <option value="1.0" data-i18n="state.senior"></option>
+            <option value="1.6" data-i18n="state.active"></option>
+            <option value="diet" data-i18n="state.diet"></option>
+            <option value="pregnant" data-i18n="state.gestation"></option>
+            <option value="nursing" data-i18n="state.lactation"></option>
+          </select>
+        </div>
       </div>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label data-i18n="form.kcal_dry">Kcal/100 g pienso</label><input type="number" id="rc-dry" min="100" max="600" placeholder="380"/><div class="form-hint" data-i18n="hint.label">Mira la etiqueta del saco</div></div>
-      <div class="form-group"><label data-i18n="form.kcal_wet">Kcal/100 g húmedo</label><input type="number" id="rc-wet" min="20" max="300" placeholder="80"/></div>
-    </div>
-    <div class="form-group"><label data-i18n="form.wet_pct">% de la dieta en húmedo</label><input type="number" id="rc-pct" min="0" max="100" value="30"/></div>
-    <button class="btn btn-primary btn-w" onclick="calcRation()"><span data-i18n="btn.calc">Calcular</span></button>
-    </div>
-    <div id="rc-result"></div>
+      <fieldset id="rc-food" style="border:0;min-width:0;padding:0;margin:0">
+      <div class="form-group"><label for="rc-pct" data-i18n="form.wet_pct"></label>
+        <input type="range" id="rc-pct" min="0" max="100" step="5" value="30">
+        <output for="rc-pct" id="rc-split"></output>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label for="rc-dry" data-i18n="ration.dry"></label>
+          <input type="number" inputmode="decimal" id="rc-dry" step="any" required placeholder="380">
+          <select id="rc-unit" aria-label="Unidad del pienso / Dry food unit">
+            <option value="1">kcal/100 g</option><option value="10">kcal/kg</option>
+          </select>
+        </div>
+        <div class="form-group"><label for="rc-wet" data-i18n="ration.wet"></label>
+          <input type="number" inputmode="decimal" id="rc-wet" min="20" max="300" step="any" required placeholder="80">
+          <div class="form-hint">kcal/100 g</div>
+        </div>
+      </div>
+      <div class="form-group"><label for="rc-treats" data-i18n="ration.treats"></label>
+        <input id="rc-treats" type="number" inputmode="decimal" step="any" min="0" value="0">
+        <div class="form-hint" data-i18n="ration.hint"></div>
+      </div>
+      <button class="btn btn-primary btn-w" type="submit"><span data-i18n="btn.calc"></span></button>
+      </fieldset>
+    </form>
+    <div id="rc-result" aria-live="polite"></div>
     <div class="note-box" style="margin:12px 0 0" data-i18n="ration.disclaimer">Cálculo orientativo (RER = 70 × peso^0,75). Ajusta siempre según la condición corporal real y la pauta de tu veterinario.</div>
   </div>
 </div>
@@ -1333,6 +1362,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
         <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.34l2.58-2.58A8.65 8.65 0 0 0 9 0 9 9 0 0 0 .95 4.96l3.01 2.33A5.39 5.39 0 0 1 9 3.58"/>
       </svg><span data-i18n="auth.google">Continuar con Google</span>
     </button>
+    <div id="google-note" class="form-hint" role="status"></div>
     <p class="form-hint" style="margin-bottom:10px" data-i18n="auth.sync_notice"></p>
     <div class="auth-tabs">
       <button class="auth-tab active" id="auth-tab-in" onclick="setAuthMode('in')" data-i18n="auth.signin">Entrar</button>
@@ -1357,6 +1387,26 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
     </form>
     <button class="auth-link" onclick="authForgot()" data-i18n="auth.forgot">He olvidado mi contraseña</button>
     <button class="auth-link" onclick="closeModalById('modal-auth')" data-i18n="auth.skip">Seguir sin cuenta (solo en este móvil)</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-recovery">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="recovery-title">
+    <button class="modal-close" onclick="cancelRecovery()" aria-label="Cerrar / Close">✕</button>
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="recovery-title" data-i18n="recover.title"></div>
+    <p id="recovery-status" role="status"></p>
+    <form id="recovery-form" hidden onsubmit="event.preventDefault();saveNewPassword()">
+      <div class="form-group">
+        <label for="recovery-password" data-i18n="recover.new"></label>
+        <input type="password" id="recovery-password" autocomplete="new-password" minlength="8" required>
+        <p class="form-hint" data-i18n="hint.password"></p>
+        <label for="recovery-repeat" data-i18n="recover.repeat"></label>
+        <input type="password" id="recovery-repeat" autocomplete="new-password" minlength="8" required>
+      </div>
+      <button id="recovery-save" type="submit" class="btn btn-primary btn-w" data-i18n="recover.save"></button>
+    </form>
+    <button class="auth-link" onclick="cancelRecovery();openAccount()" data-i18n="recover.back"></button>
   </div>
 </div>
 
@@ -1448,6 +1498,11 @@ const I18N = {
 "rem.play":{es:"Dedicar tiempo al juego",en:"Make time for play"},
 "coat.filter":{es:"Filtrar por pelaje",en:"Filter by coat"},
 "auth.sync_notice":{es:"Al entrar, los datos de este dispositivo se combinarán con los de tu cuenta.",en:"Signing in merges this device’s data with your account."},
+"recover.title":{es:"Recuperar acceso",en:"Recover access"},
+"recover.new":{es:"Nueva contraseña",en:"New password"},
+"recover.repeat":{es:"Repite la contraseña",en:"Repeat password"},
+"recover.save":{es:"Guardar contraseña",en:"Save password"},
+"recover.back":{es:"Volver a mi cuenta",en:"Back to my account"},
 "auth.google":{es:"Continuar con Google",en:"Continue with Google"},
 "nav.home":{es:"Inicio",en:"Home"},
 "nav.breeds":{es:"Razas",en:"Breeds"},
@@ -1568,7 +1623,12 @@ const I18N = {
 "form.state":{es:"Estado",en:"Status"},
 "form.kcal_dry":{es:"Kcal/100 g pienso",en:"Kcal/100 g dry"},
 "form.kcal_wet":{es:"Kcal/100 g húmedo",en:"Kcal/100 g wet"},
-"form.wet_pct":{es:"% de la dieta en húmedo",en:"% of diet as wet food"},
+"form.wet_pct":{es:"Reparto de calorías del alimento",en:"Food calorie split"},
+"ration.choose":{es:"Elige etapa",en:"Select stage"},
+"ration.treats":{es:"Premios al día (kcal)",en:"Daily treats (kcal)"},
+"ration.dry":{es:"Pienso seco",en:"Dry food"},
+"ration.wet":{es:"Húmedo",en:"Wet food"},
+"ration.hint":{es:"Usa las calorías de la etiqueta. Los premios se descuentan del total diario.",en:"Use calories from the label. Treats are deducted from the daily total."},
 "state.kitten":{es:"Gatito (2–3 meses)",en:"Kitten (2–3 months)"},
 "state.kitten2":{es:"Gatito (4–11 meses)",en:"Kitten (4–11 months)"},
 "state.adult":{es:"Adulto entero",en:"Intact adult"},
@@ -2874,7 +2934,7 @@ function initLang(){
    NAVEGACIÓN Y MODALES
    ═══════════════════════════════════════ */
 function switchTab(id, btn){
-  if(!premium && paidTabs.includes(id)) return openPlan();
+  if(tabsLocked() && paidTabs.includes(id)) return openPlan();
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nb').forEach(b => b.classList.remove('active'));
   document.getElementById('panel-' + id)?.classList.add('active');
@@ -2886,6 +2946,7 @@ function switchTab(id, btn){
 }
 function openModal(id){
   document.getElementById(id)?.classList.add('open');
+  if(id === 'modal-auth') checkGoogleProvider();
   if(id === 'modal-health'){
     document.getElementById('h-date').value = isoToday();
     renderCatSelect('h-cat');
@@ -3073,7 +3134,7 @@ function renderChecklist(cat,slots,checks){
       ${slots.map(({r,h,done},index)=>{
         const when = done && new Date(done);
         const stamp = done ? tr('Hecho','Done')+' · '+pad2(when.getHours())+':'+pad2(when.getMinutes()) : h;
-        return `<label class="day-task">
+        return `<label class="day-task" data-reminder="${esc(r.id)}" data-time="${esc(h)}">
           <input type="checkbox" data-index="${index}" ${done?'checked':''}>
           <span>${esc(remTitle(r))}${done?' · '+esc(h):''}</span><small>${esc(stamp)}</small>
         </label>`;
@@ -3188,12 +3249,26 @@ function renderShortcuts(){
   settingsButton.ariaLabel = t('settings.title');
   renderPlan();
 }
-function openReminderList(){
+function openReminderList(tag=''){
+  const [id,date,time]=String(tag).split('|');
+  const reminder=id && recordatorios.find(r=>r.cloudId===id || r.id===id);
+  if(reminder?.catId && catById(reminder.catId)) selectCat(reminder.catId);
   document.querySelector('#nav .nb').click();
-  document.getElementById(currentCat?'daily-care':'manage-rem').scrollIntoView();
+  let target;
+  if(reminder && date===isoToday()){
+    const task=[...document.querySelectorAll('.day-task')].find(el=>
+      el.dataset.reminder===reminder.id && el.dataset.time===time);
+    target=task?.querySelector('input');
+  }
+  if(!target && (id || !currentCat)){
+    document.getElementById('manage-rem').open=true;
+    target=[...document.querySelectorAll('.reminder-card')].find(el=>el.dataset.reminder===reminder?.id);
+  }
+  target?.focus({preventScroll:true});
+  (target || document.getElementById(!id && currentCat?'daily-care':'manage-rem')).scrollIntoView({block:'center'});
 }
 function openAgenda(){
-  if(!premium) return openPlan();
+  if(tabsLocked()) return openPlan();
   calSelected = isoToday(); calCursor = new Date();
   document.querySelector('#nav .nb:last-child').click();
   document.querySelector('.hvt-btn:nth-child(2)').click();
@@ -3201,16 +3276,29 @@ function openAgenda(){
 
 const paidTabs = ['alimentacion','salud','historial'];
 let premium = false;
+// Las pestañas locales siguen abiertas hasta que el despliegue admita suscripciones.
+let subscriptionsAvailable = false;
+function tabsLocked(){ return subscriptionsAvailable && !premium; }
+async function checkAvailability(){
+  try {
+    const res=await fetch('/.netlify/functions/plan?action=availability',{cache:'no-store',redirect:'error'});
+    if(!res.ok) return;
+    const data=await res.json();
+    if(typeof data.available!=='boolean') return;
+    subscriptionsAvailable=data.available;
+    renderPlan();
+  } catch { /* Una copia estática o sin conexión conserva los registros locales. */ }
+}
 let billingState = {};
 function renderPlan(){
-  if(!premium && paidTabs.some(id=>document.getElementById('panel-'+id).classList.contains('active'))){
+  document.body.classList.toggle('premium',premium);
+  if(tabsLocked() && paidTabs.some(id=>document.getElementById('panel-'+id).classList.contains('active'))){
     closeModalById('modal-health');
     switchTab('inicio',document.querySelector('[data-tab=inicio]'));
     return;
   }
-  document.body.classList.toggle('premium',premium);
   document.querySelectorAll('#nav .nb').forEach(button=>{
-    const locked = !premium && paidTabs.includes(button.dataset.tab);
+    const locked = tabsLocked() && paidTabs.includes(button.dataset.tab);
     button.classList.toggle('locked',locked);
     button.ariaLabel = button.textContent.trim()+(locked?' · Premium':'');
   });
@@ -3234,14 +3322,16 @@ function renderPlan(){
       billingState.billing === false ? tr('Las suscripciones aún no están disponibles. No se realizará ningún cargo.','Subscriptions are not available yet. You will not be charged.') :
       tr('Tus gatos y registros se conservan.','Your cats and records will be kept.')}</div>
     ${signedIn() && billingState.billing===false ? '' : button(start,"planAction('checkout',this)",true)}`;
+  const preview = '<p>'+tr('Tienes acceso a las seis secciones, incluidos Alimentos, Salud e Historial.','All six sections are available, including Food, Health and History.')+'</p>'+
+    '<div class="plan-notice">'+tr('Las nuevas suscripciones no están disponibles en este momento. Premium añade informes de 90 días y elimina los anuncios.','New subscriptions are currently unavailable. Premium adds 90-day reports and removes ads.')+'</div>';
   const reports = '<p>'+tr('Premium activo. Informe de los últimos 90 días sincronizados.','Premium active. Report for the last 90 synced days.')+'</p>'+
     (!c ? tr('Añade un gato para empezar.','Add a cat to get started.') :
       '<strong>'+esc(c.name)+'</strong>'+button(tr('Imprimir o guardar PDF','Print or save PDF'),'exportReport(false)',true)+
       button(tr('Descargar CSV','Download CSV'),'exportReport(true)'));
   document.getElementById('plan-body').innerHTML =
-    (premium ? reports : offer)+
-    button(tr('Ya me he suscrito, comprobar','Already subscribed? Check access'),"planAction('check',this)")+
-    button(tr('Gestionar / cancelar suscripción','Manage / cancel subscription'),"planAction('portal',this)")+
+    (premium ? reports : subscriptionsAvailable ? offer : preview)+
+    (subscriptionsAvailable || signedIn() ? button(tr('Ya me he suscrito, comprobar','Already subscribed? Check access'),"planAction('check',this)")+
+    button(tr('Gestionar / cancelar suscripción','Manage / cancel subscription'),"planAction('portal',this)") : '')+
     '<div class="account-caption">'+tr('Cuenta','Account')+' · '+esc(session?.user?.email || tr('Sin sesión','Signed out'))+'</div>'+
     '<div id="plan-feedback" role="status"></div>';
 }
@@ -3259,7 +3349,7 @@ async function planAction(action,btn){
     if(action==='checkout') setAuthMode('up');
     return;
   }
-  if(action==='check') return refreshPlan(true);
+  if(action==='check'){ await checkAvailability(); return refreshPlan(true); }
   btn.disabled = true;
   const message = document.getElementById('plan-feedback');
   try {
@@ -3293,6 +3383,7 @@ async function refreshPlan(feedback=false){
   try {
     billingState = await planRequest();
     premium = billingState.premium === true;
+    if(billingState.billing===true) subscriptionsAvailable=true;
     renderPlan();
     if(feedback) toast(premium ? tr('Premium activo','Premium active') : tr('Plan gratuito','Free plan'));
   } catch {
@@ -3441,7 +3532,7 @@ function renderReminders(){
   const ordered = recordatorios.slice().sort((a,b) => order(a).localeCompare(order(b)));
   el.innerHTML = ordered.map(r => {
     const c = r.catId ? catById(r.catId) : null;
-    return `<div class="card"><div class="reminder-card${r.on ? '' : ' rem-off'}">
+    return `<div class="card"><div tabindex="-1" data-reminder="${esc(r.id)}" class="reminder-card${r.on ? '' : ' rem-off'}">
       <div class="reminder-ico">${esc(r.ico || '🔔')}</div>
       <div class="reminder-info">
         <div class="reminder-title">${esc(remTitle(r))}</div>
@@ -3679,8 +3770,11 @@ function showNextAlarm(){
   document.getElementById('alarm-sub').textContent = a.time + (c ? ' · ' + c.name : ' · ' + t('alarm.all'));
   document.getElementById('modal-alarm').classList.add('open');
   if(a.rem.alarm === 2) beep();
-  if('Notification' in window && Notification.permission === 'granted'){
-    try { new Notification((a.rem.ico || '🔔') + ' ' + remTitle(a.rem), {body: t('notif.body',{title:remTitle(a.rem)}), tag:a.key}); } catch(e){}
+  if(pushState!=='on' && 'Notification' in window && Notification.permission === 'granted'){
+    try {
+      const alert=new Notification((a.rem.ico || '🔔')+' '+remTitle(a.rem),{body:t('notif.body',{title:remTitle(a.rem)}),tag:a.key});
+      alert.onclick=()=>openReminderList(a.key);
+    } catch(e){}
   }
 }
 function completeAlarm(){
@@ -4011,52 +4105,74 @@ function showFoodDetail(name){
 /* ── Calculadora de ración ── */
 function needsFeedingPlan(c){ return stageOf(c)==='baby' || !!c?.conditions?.length; }
 function openRationCalc(){
-  const c = catById(currentCat);
+  const c=catById(currentCat);
   const months=ageMonths(c);
-  document.getElementById('rc-result').replaceChildren();
-  document.getElementById('rc-fields').hidden = needsFeedingPlan(c);
-  if(needsFeedingPlan(c)) calcRation();
-  document.getElementById('rc-weight').value = c?.weight || '';
-  document.getElementById('rc-state').value = months!==null && months<12 ? (months<4 ? '2.5':'2.0') : c?.neutered ? '1.2' : '1.4';
-  if(!document.getElementById('rc-dry').value) document.getElementById('rc-dry').value = 380;
-  if(!document.getElementById('rc-wet').value) document.getElementById('rc-wet').value = 80;
+  const fields=document.getElementById('rc-fields');
+  fields.reset();
+  fields.hidden=needsFeedingPlan(c);
+  document.getElementById('rc-profile').textContent=c ? c.name+' · '+stageInfo(stageOf(c))[0] : '';
+  const latest=c && weightLogs(c.id).at(-1)?.peso;
+  document.getElementById('rc-weight').value=latest || c?.weight || '';
+  document.getElementById('rc-state').value=months===null ? '' :
+    months<12 ? (months<4 ? '2.5':'2.0') : c?.neutered ? '1.2' : '1.4';
+  resetRationResult();
+  if(fields.hidden) calcRation();
   openModal('modal-ration');
+  fields.closest('.modal-sheet').scrollTop=0;
+}
+function resetRationResult(){
+  const pct=Number(document.getElementById('rc-pct').value);
+  const unit=Number(document.getElementById('rc-unit').value);
+  const dry=document.getElementById('rc-dry');
+  dry.min=100*unit;
+  dry.max=600*unit;
+  dry.placeholder=String(380*unit);
+  dry.disabled=pct===100;
+  document.getElementById('rc-unit').disabled=pct===100;
+  document.getElementById('rc-wet').disabled=pct===0;
+  document.getElementById('rc-split').textContent=(100-pct)+'% '+t('ration.dry')+' · '+pct+'% '+t('ration.wet');
+  document.getElementById('rc-result').replaceChildren();
+  const special=['diet','pregnant','nursing'].includes(document.getElementById('rc-state').value);
+  document.getElementById('rc-food').hidden=special;
+  document.getElementById('rc-food').disabled=special;
+  if(special) calcRation();
+}
+function rationEstimate({weight,factor,dry,wet,pct,treats}){
+  const valid=(v,min,max)=>Number.isFinite(v) && v>=min && v<=max;
+  if(!valid(weight,.2,30) || ![1,1.2,1.4,1.6,2,2.5].includes(factor) ||
+     !valid(pct,0,100) || (pct<100 && !valid(dry,100,600)) ||
+     (pct>0 && !valid(wet,20,300))) return {error:'inputs'};
+  const total=70*Math.pow(weight,.75)*factor;
+  if(!valid(treats,0,total*.1)) return {error:'treats'};
+  const food=total-treats;
+  return {total, dryGrams:pct<100 ? food*(100-pct)/dry : 0, wetGrams:pct>0 ? food*pct/wet : 0};
 }
 function calcRation(){
-  const w = parseFloat(document.getElementById('rc-weight').value);
-  const factor = parseFloat(document.getElementById('rc-state').value);
-  const kcalDry = parseFloat(document.getElementById('rc-dry').value) || 380;
-  const kcalWet = parseFloat(document.getElementById('rc-wet').value) || 80;
-  let pct = parseFloat(document.getElementById('rc-pct').value);
-  if(isNaN(pct)) pct = 30;
-  pct = Math.min(100, Math.max(0, pct));
-  const out = document.getElementById('rc-result');
+  const out=document.getElementById('rc-result');
+  const read=id=>Number(document.getElementById('rc-'+id).value);
+  const state=document.getElementById('rc-state').value;
   const profile=catById(currentCat);
-  if(needsFeedingPlan(profile)){
-    out.innerHTML='<div class="note-box">'+tr('La calculadora general no contempla la lactancia ni condiciones clínicas. Consulta la ración con tu veterinario.','This general calculator does not account for nursing kittens or medical conditions. Ask your vet for a feeding plan.')+`</div><button class="btn btn-ghost btn-w" onclick="closeModalById('modal-ration');openAdvice()">${t('guide.title')}</button>`;
-    return;
+  if(needsFeedingPlan(profile) || ['diet','pregnant','nursing'].includes(state)){
+    out.innerHTML='<div class="note-box">'+tr('Esta situación requiere una pauta individual. Consulta la ración con tu veterinario.','This situation needs an individual feeding plan. Ask your vet for advice.')+`</div><button class="btn btn-ghost btn-w" onclick="closeModalById('modal-ration');openAdvice()">${t('guide.title')}</button>`;
+  } else {
+    const treats=read('treats');
+    const result=rationEstimate({weight:read('weight'),factor:read('state'),dry:read('dry')/read('unit'),wet:read('wet'),pct:read('pct'),treats});
+    if(result.error){
+      out.textContent=result.error==='treats' ?
+        tr('Los premios superan el 10 % de la energía diaria. Revisa las kcal y reduce los premios.','Treats exceed 10% of daily calories. Check the kcal and reduce treats.') :
+        tr('Revisa el peso, la etapa y las calorías de la etiqueta.','Check weight, stage and label calories.');
+    } else {
+      const row=(label,value)=>`<div class="result-row"><span>${label}</span><strong>${value}</strong></div>`;
+      out.innerHTML=`<div class="result-box">
+        <div class="result-lbl">${tr('Energía diaria estimada','Estimated daily energy')}</div>
+        <div class="result-big">${Math.round(result.total)} kcal</div>
+        ${row(t('ration.dry'),num(result.dryGrams,1)+' g')}
+        ${row(t('ration.wet'),num(result.wetGrams,1)+' g')}
+        ${row(tr('Premios incluidos','Treats included'),num(treats,1)+' kcal')}
+        <div class="form-hint">${tr('Cantidades para todo el día. Deja agua fresca disponible.','Amounts for the entire day. Keep fresh water available.')}</div></div>`;
+    }
   }
-  if(!w || w <= 0){
-    out.innerHTML = '<div class="result-box">' + (currentLang === 'es' ? 'Introduce el peso del gato.' : 'Enter the weight of the cat.') + '</div>';
-    return;
-  }
-  const rer = 70 * Math.pow(w, 0.75);
-  const der = rer * factor;
-  const kcalWetPart = der * pct/100, kcalDryPart = der - kcalWetPart;
-  const gDry = kcalDryPart / kcalDry * 100;
-  const gWet = kcalWetPart / kcalWet * 100;
-  const water = Math.round(w * 50);
-  out.innerHTML = `<div class="result-box">
-    <div class="result-lbl">${currentLang==='es'?'Estimación energética diaria':'Estimated daily energy needs'}</div>
-    <div class="result-big">${Math.round(der)} kcal<span style="font-size:13px;color:var(--muted)">/${currentLang==='es'?'día':'day'}</span></div>
-    <div style="margin-top:10px">
-      <div class="result-row"><span>🥫 ${currentLang==='es'?'Pienso seco':'Dry food'} (${Math.round(100-pct)}%)</span><strong>${Math.round(gDry)} g</strong></div>
-      <div class="result-row"><span>🍲 ${currentLang==='es'?'Comida húmeda':'Wet food'} (${Math.round(pct)}%)</span><strong>${Math.round(gWet)} g</strong></div>
-      <div class="result-row"><span>💧 ${currentLang==='es'?'Agua estimada':'Estimated water'}</span><strong>${water} ml</strong></div>
-      <div class="result-row"><span>🍽️ ${currentLang==='es'?'Repartido en':'Split into'}</span><strong>3-4 ${currentLang==='es'?'tomas':'meals'}</strong></div>
-      <div class="result-row"><span>🦴 ${currentLang==='es'?'Máximo en premios':'Max. from treats'}</span><strong>${Math.round(der*0.1)} kcal</strong></div>
-    </div>
-  </div>`;
+  out.scrollIntoView({block:'nearest'});
 }
 
 /* ═══════════════════════════════════════
@@ -4481,7 +4597,7 @@ function resetHealthForm(type){
   renderBcsScale(); renderSymptomChips(); toggleHealthFields();
 }
 function openQuickAdd(type){
-  if(!premium) return openPlan();
+  if(tabsLocked()) return openPlan();
   resetHealthForm(typeof type === 'string' ? type : 'peso');
   renderCatSelect('h-cat');
   const sel = document.getElementById('h-cat');
@@ -4489,7 +4605,7 @@ function openQuickAdd(type){
   openModal('modal-health');
 }
 function openQuickWeight(){
-  if(!premium) return openPlan();
+  if(tabsLocked()) return openPlan();
   openQuickAdd('peso');
   setTimeout(() => document.getElementById('h-peso')?.focus(), 350);
 }
@@ -5456,6 +5572,19 @@ function storeSession(data){
 function base64Url(bytes){
   return btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 }
+async function checkGoogleProvider(){
+  const button=document.getElementById('google');
+  const note=document.getElementById('google-note');
+  button.disabled=false;
+  note.textContent='';
+  try {
+    const config=await apiFetch('/auth/v1/settings',{auth:false});
+    if(config.external?.google===false){
+      button.disabled=true;
+      note.textContent=tr('Google aún no está habilitado. Puedes usar tu correo.','Google is not enabled yet. You can use email.');
+    }
+  } catch { /* El botón volverá a consultar al pulsarlo. */ }
+}
 async function googleLogin(btn){
   btn.disabled = true;
   authMsg('');
@@ -5473,8 +5602,80 @@ async function googleLogin(btn){
   } catch { authMsg(tr('No se pudo conectar con Google.','Unable to connect to Google.')); }
   finally { btn.disabled = false; }
 }
-async function finishGoogle(){
+// El enlace de recuperación usa una sesión temporal. No mezclar sus datos con los del móvil.
+let recovery=null;
+function cancelRecovery(){
+  recovery=null;
+  document.getElementById('recovery-form').reset();
+  document.getElementById('recovery-form').hidden=true;
+  document.getElementById('recovery-status').textContent='';
+  closeModalById('modal-recovery');
+}
+function recoveryFailure(){
+  recovery=null;
+  const form=document.getElementById('recovery-form');
+  form.reset();
+  form.hidden=true;
+  document.getElementById('recovery-status').textContent=tr('No se pudo validar el enlace. Comprueba tu conexión o solicita otro desde «He olvidado mi contraseña».','Could not verify this link. Check your connection or request another using “Forgot password”.');
+}
+async function startRecovery(token){
+  finishOnboarding();
+  cancelRecovery();
+  openModal('modal-recovery');
+  const status=document.getElementById('recovery-status');
+  status.textContent=tr('Comprobando enlace…','Checking link…');
+  if(!token) return recoveryFailure();
+  const flow={auth:false,headers:{Authorization:'Bearer '+token}};
+  recovery=flow;
+  try {
+    const user=await apiFetch('/auth/v1/user',flow);
+    if(recovery!==flow) return;
+    if(!user?.id || !user.email) return recoveryFailure();
+    status.textContent=tr('Cambiar la contraseña de ','Change the password for ')+user.email;
+    document.getElementById('recovery-form').hidden=false;
+    document.getElementById('recovery-password').focus();
+  } catch { if(recovery===flow) recoveryFailure(); }
+}
+async function saveNewPassword(){
+  const flow=recovery;
+  const button=document.getElementById('recovery-save');
+  if(!flow || button.disabled || document.getElementById('recovery-form').hidden) return;
+  const password=document.getElementById('recovery-password').value;
+  const status=document.getElementById('recovery-status');
+  if(password.length<8 || password!==document.getElementById('recovery-repeat').value){
+    status.textContent=tr('Escribe la misma contraseña de al menos 8 caracteres en ambos campos.','Enter the same password of at least 8 characters in both fields.');
+    return;
+  }
+  button.disabled=true;
+  try {
+    const updated=await apiFetch('/auth/v1/user',{...flow,method:'PUT',json:{password}});
+    if(recovery!==flow) return;
+    if(!updated?.id) throw new Error('update');
+    cancelRecovery();
+    const message=tr('Contraseña actualizada. Ya puedes entrar con ella.','Password updated. You can now sign in with it.');
+    if(signedIn()) toast(message);
+    else { openAccount(); authMsg(message,'ok'); }
+  } catch(e){
+    if(recovery!==flow) return;
+    if(e.status===401 || e.status===403) recoveryFailure();
+    else status.textContent=tr('No se pudo guardar. Comprueba tu conexión y usa una contraseña nueva y segura.','Could not save. Check your connection and choose a strong new password.');
+  } finally { button.disabled=false; }
+}
+async function finishAuthRedirect(){
   const url = new URL(location.href);
+  const fragment=new URLSearchParams(url.hash.slice(1));
+  if(fragment.get('type')==='recovery'){
+    history.replaceState(null,'',url.pathname);
+    return startRecovery(fragment.get('access_token'));
+  }
+  if(fragment.get('error_code')==='otp_expired' || url.searchParams.get('error_code')==='otp_expired'){
+    history.replaceState(null,'',url.pathname);
+    finishOnboarding();
+    openAccount();
+    const expired=tr('El enlace ha caducado o ya se ha utilizado. Solicita uno nuevo.','The link has expired or was already used. Request a new one.');
+    if(signedIn()) toast(expired); else authMsg(expired);
+    return;
+  }
   const code = url.searchParams.get('code');
   const error = url.searchParams.has('error') || new URLSearchParams(url.hash.slice(1)).has('error');
   if(!code && !error){
@@ -5537,7 +5738,7 @@ async function signIn(email, password){
   storeSession(data);
 }
 async function resetPassword(email){
-  await apiFetch('/auth/v1/recover', {method:'POST', auth:false, json:{email}});
+  await apiFetch('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+'/'), {method:'POST', auth:false, json:{email}});
 }
 async function signOut(){
   await unsubscribeFromPush();                          // borra la suscripcion en el servidor mientras el token aun vale
@@ -5838,7 +6039,11 @@ async function syncNow(silent){
     const remRows = recordatorios
       .filter(r => isNewer('reminders', r))
       .map(r => remToRow(r, uid, r.catId ? uuidByLocal[r.catId] : null));
-    up += (await upsert('reminders', remRows)).length;
+    const savedRems=await upsert('reminders',remRows);
+    up+=savedRems.length;
+    // El tag del servidor usa el UUID, mientras que las tareas se identifican localmente.
+    const cloudIds=new Map([...remoteRems,...savedRems].map(r=>[r.local_id,r.id]));
+    for(const r of recordatorios) if(cloudIds.has(r.id)) r.cloudId=cloudIds.get(r.id);
 
     /* 4. Guardar y refrescar */
     if(!catById(currentCat)) currentCat = gatos[0]?.id || null;
@@ -5905,7 +6110,7 @@ async function authSubmit(){
   try {
     if(authMode === 'up'){
       const r = await signUp(email, pass, name);
-      if(r === 'confirm'){ authMsg(t('auth.ok_signup'), 'info'); btn.disabled = false; return; }
+      if(r === 'confirm'){ document.getElementById('auth-pass').value=''; setAuthMode('in'); authMsg(t('auth.ok_signup'), 'info'); btn.disabled = false; return; }
       if(!settings.username){ settings.username = name; save(LS.set, settings); }
     } else {
       await signIn(email, pass);
@@ -5987,6 +6192,7 @@ function renderAll(){
 document.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => document.getElementById('splash').classList.add('out'), 1600);
   initLang();
+  checkAvailability();
   renderAll();
   document.getElementById('h-date').value = isoToday();
   toggleHealthFields();
@@ -6016,22 +6222,26 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(restorePush,1800);
   }
   setInterval(()=>{ if(signedIn() && !document.hidden && navigator.onLine) refreshPlan(); }, 30*60*1000);
-  finishGoogle();
+  finishAuthRedirect();
   setInterval(() => { if(!document.hidden) renderToday(); },60000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) renderReminders(); });
   window.addEventListener('storage',e=>{ if(e.key===LS.checks) renderToday(); });
   navigator.serviceWorker?.addEventListener('message',e => {
-    if(e.data === 'agenda') openReminderList();
+    if(e.data === 'agenda' || e.data?.type==='agenda') openReminderList(e.data?.tag);
   });
-  if(location.hash === '#agenda') openReminderList();
+  if(location.hash === '#agenda' || location.hash.startsWith('#agenda?')){
+    const tag=new URLSearchParams(location.hash.split('?')[1]).get('tag') || '';
+    history.replaceState(null,'',location.pathname);
+    openReminderList(tag);
+  }
   if(location.hash === '#premium'){
     history.replaceState(null,'',location.pathname);
     openPlan();
   }
-  window.addEventListener('online', () => { if(signedIn()){ syncNow(true); refreshPlan(); restorePush(); } });
+  window.addEventListener('online', () => { checkAvailability(); if(signedIn()){ syncNow(true); refreshPlan(); restorePush(); } });
   document.addEventListener('visibilitychange', () => { if(!document.hidden && signedIn()) scheduleSync(); });
 
-  if(!localStorage.getItem(LS.onb)) setTimeout(() => { if(!signedIn()) openModal('modal-onboard'); }, 2000);
+  if(!localStorage.getItem(LS.onb)) setTimeout(() => { if(!signedIn() && !document.querySelector('.modal-overlay.open')) openModal('modal-onboard'); }, 2000);
 
   /* Service worker opcional (uso como PWA) */
   if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){

@@ -84,3 +84,17 @@ test('Una tarea global distingue gato, hora y día, y se puede desmarcar', () =>
   run("isoToday=()=> '2099-01-01'");
   assert.equal(run('Object.keys(todayChecks().done).length'),0);
 });
+
+test('Se conservan las calorías totales tras descontar premios y mezclar alimentos',()=>{
+  const run=app();
+  for(const pct of [0,30,100]){
+    const {dryGrams,wetGrams,total}=run(`rationEstimate({weight:4,factor:1.2,dry:380,wet:80,pct:${pct},treats:10})`);
+    assert.ok(Math.abs(dryGrams*3.8+wetGrams*.8+10-total)<1e-8);
+  }
+  run('const data={weight:4,factor:1.2,dry:380,wet:80,pct:30,treats:10}');
+  assert.equal(run("rationEstimate({...data,treats:40}).error"),'treats');
+  assert.equal(run("rationEstimate({...data,dry:-1}).error"),'inputs');
+  assert.equal(run("rationEstimate({...data,wet:0}).error"),'inputs');
+  assert.equal(run("rationEstimate({...data,pct:0,wet:0}).wetGrams"),0);
+  assert.equal(run("rationEstimate({...data,pct:100,dry:0}).dryGrams"),0);
+});

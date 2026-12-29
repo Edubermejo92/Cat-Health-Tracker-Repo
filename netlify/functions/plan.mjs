@@ -7,6 +7,16 @@ const reply = (data, status=200) => Response.json(data, {
 });
 
 export default async function plan(request) {
+  // Indicador público para la interfaz. Nunca otorga acceso a informes.
+  if(request.method==='GET' && new URL(request.url).searchParams.get('action')==='availability'){
+    const {STRIPE_SECRET_KEY,STRIPE_PRICE_ID,CAT_APP_URL}=process.env;
+    let available=false;
+    try {
+      const home=new URL(CAT_APP_URL);
+      available=home.protocol==='https:' && !!STRIPE_SECRET_KEY && !!STRIPE_PRICE_ID;
+    } catch { /* Sin configuración de cobro se mantiene el acceso local. */ }
+    return reply({available});
+  }
   if(request.method !== 'POST') return reply({},405);
   const authorization = request.headers.get('authorization');
   if(!authorization?.startsWith('Bearer ')) return reply({},401);

@@ -39,3 +39,22 @@ test('Se aplica la sesión del usuario, el gato y el intervalo de 90 días sin c
   assert.match(result.headers.get('Cache-Control'),/no-store/);
   assert.deepEqual((await result.json()).records,data);
 });
+
+test('El estado público de suscripciones solo devuelve un booleano y no da acceso a informes', async t=>{
+  const endpoint='https://app.test/.netlify/functions/plan?action=availability';
+  const fetch=t.mock.method(globalThis,'fetch',()=>{throw new Error('unexpected network')});
+  const env={STRIPE_SECRET_KEY:'mock',STRIPE_PRICE_ID:'price_test',CAT_APP_URL:'https://app.test/'};
+  const before=Object.fromEntries(Object.keys(env).map(key=>[key,process.env[key]]));
+  t.after(()=>{for(const [key,value] of Object.entries(before)){
+    if(value===undefined) delete process.env[key]; else process.env[key]=value;
+  }});
+  Object.assign(process.env,env);
+  assert.deepEqual(await (await plan(new Request(endpoint))).json(),{available:true});
+  for(const key of Object.keys(env)){
+    delete process.env[key];
+    assert.deepEqual(await (await plan(new Request(endpoint))).json(),{available:false});
+    Object.assign(process.env,env);
+  }
+  assert.equal((await plan(new Request(endpoint+'&cat=c1',{method:'POST'}))).status,401);
+  assert.equal(fetch.mock.callCount(),0);
+});

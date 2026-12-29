@@ -2,7 +2,7 @@
    Cachea el shell de la app para que funcione sin conexión.
    Sube CACHE_VERSION (a la par de APP_VERSION en index.html) cada vez
    que publiques una versión nueva. */
-const CACHE_VERSION = 'cht-1.3.0-3';
+const CACHE_VERSION = 'cht-1.3.0-4';
 const ASSETS = ['index.html', 'manifest.json'];
 
 self.addEventListener('install', e => {
@@ -67,10 +67,14 @@ self.addEventListener('push', e => {
 
 self.addEventListener('notificationclick', e => {
   e.notification.close();
+  const tag = e.notification.data?.tag || '';
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-      for (const c of list) if ('focus' in c) { c.postMessage('agenda'); return c.focus(); }
-      if (self.clients.openWindow) return self.clients.openWindow('./#agenda');
+      for (const c of list) if ('focus' in c && c.url.startsWith(self.registration.scope)) {
+        c.postMessage({type:'agenda',tag});
+        return c.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow('./#agenda'+(tag?'?tag='+encodeURIComponent(tag):''));
     })
   );
 });

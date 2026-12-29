@@ -35,9 +35,13 @@ El registro por correo sigue usando Supabase Auth y requiere confirmación cuand
 3. En URL Configuration establece `https://cathealthtrackerapp.netlify.app/` como Site URL y redirección permitida. Añade el origen exacto del entorno de prueba con barra final si lo usas. El intercambio PKCE necesita volver a la misma pestaña y origen.
 4. Comprueba el registro con correo, la confirmación, el acceso con Google, la sincronización y el cierre de sesión desde un perfil limpio. El botón de Google indica si el proveedor aún está deshabilitado.
 
+El enlace de recuperación estándar de Supabase devuelve el token en el fragmento de la URL. La app retira el fragmento, valida el token mediante Auth y muestra el correo de la cuenta antes de pedir la nueva contraseña. Este proceso conserva la sesión local y evita sincronizar las fichas del dispositivo con la cuenta del enlace. Si la plantilla de recuperación se personaliza, conserva el enlace de confirmación de Supabase para el flujo implícito.
+
 ### Premium y suscripciones
 
-Inicio, Razas y Cuidados son gratuitos. Alimentos, Salud e Historial requieren Premium. El bloqueo de pestañas es local y no protege los datos del navegador. La exportación JSON y los recordatorios siguen disponibles. Al volver a abrir la app hace falta conexión para verificar Premium.
+Inicio, Razas y Cuidados son gratuitos. Al configurar las suscripciones, Alimentos, Salud e Historial requieren Premium en la interfaz. La exportación JSON y los recordatorios siguen disponibles.
+
+Al arrancar, la app consulta `GET /.netlify/functions/plan?action=availability`. El indicador solo comprueba la presencia de la clave, el identificador de precio y una URL HTTPS válida. La validación del precio se realiza en Checkout. Si la app arranca en modo estático, sin conexión o sin configuración de cobro, conserva las seis secciones locales con anuncios. Esto no habilita los informes, que requieren verificación en el servidor. El bloqueo de pestañas es local y no protege los datos del navegador.
 
 La función `netlify/functions/plan.mjs` comprueba la sesión de Supabase y consulta Stripe en el servidor. Para los informes usa el token del usuario y las políticas RLS. El intervalo abarca el día UTC en curso y los 89 días anteriores. Solo incluye registros sincronizados. Un despliegue estático de `dist/` por sí solo no incluye las funciones.
 
@@ -52,7 +56,7 @@ El banner inferior enlaza a Amazon.es sin seguimiento propio. Para atribuir vent
 
 ### Comprobaciones antes de publicar
 
-- Ejecuta `node build.mjs` y `node --test tests/*.test.mjs`. Las pruebas de permisos usan respuestas simuladas.
+- Usa Node 24 para ejecutar `node build.mjs` y `node --test tests/*.test.mjs`. Las pruebas de permisos y entrega de notificaciones usan respuestas simuladas.
 - Comprueba en una vista previa de Netlify el estado de Premium, la impresión y el CSV con una cuenta de prueba. Verifica también una cuenta gratuita.
 - Para Web Push, verifica que la clave pública VAPID de la app coincide con Vault y que la función y el cron descritos más abajo están activos. Activa los avisos en Ajustes. La prueba local confirma solo la visualización del dispositivo. Programa un aviso real, sincroniza y cierra la app para verificar la entrega. Al pulsarlo debe abrirse la agenda. Desactiva los avisos y comprueba que al recargar siguen desactivados.
 - En iOS 16.4 o posterior instala la PWA en Inicio desde Safari y ábrela desde su icono antes de pedir permisos.
@@ -73,6 +77,8 @@ El banner inferior enlaza a Amazon.es sin seguimiento propio. Para atribuir vent
 Desde Inicio y Cuidados se puede explorar la guía sin crear una cuenta. Con un perfil seleccionado se usan su edad, raza, esterilización y problemas de salud. La opción **Explorar otro perfil** permite probar otras combinaciones sin editar registros.
 
 La guía distingue menos de 2 meses, 2–11 meses, 1–6 años, 7–10 años y 11 años en adelante. Ofrece cuidados para las 54 razas y orientación sobre tipos de alimento para 18 problemas de salud. Las dietas veterinarias tienen su propio filtro y carecen de enlaces de compra. Para menores de dos meses y gatos con problemas registrados, la calculadora remite al veterinario. Las recomendaciones son orientativas y requieren revisión veterinaria antes de su uso clínico.
+
+En Alimentos, la calculadora de ración pide la densidad energética real del pienso en kcal/kg o kcal/100 g y del alimento húmedo en kcal/100 g. Se descuenta la energía de los premios antes de repartir las calorías restantes. La estimación queda desactivada para lactancia, gestación y planes de pérdida de peso.
 
 En **Cuidados de hoy** se puede añadir una rutina de agua, apetito, arenero y juego sin alarmas. Las marcas de cada día se guardan por gato en el dispositivo y se incluyen en la exportación JSON. Marcar una tarea evita la alarma local de esa toma, pero los avisos push programados en el servidor siguen activos. **Urgencias** permite guardar el teléfono de la clínica en el dispositivo.
 
@@ -221,14 +227,11 @@ avisar. Sin cuenta, la app sigue avisando igual mientras la pestaña permanece a
    recordatorios activos tocan ahora mismo — mismo cálculo de frecuencia (`remOccursOn` /
    `remTimes`) que usa el cliente, reimplementado en Deno con comentarios en paralelo para
    que sea fácil mantener las dos versiones sincronizadas si cambia la lógica.
-4. Para cada aviso que toca, inserta una fila en `push_log` (clave: recordatorio + fecha +
-   hora); si ya existía, no reenvía — así una ventana de tolerancia de 15 minutos (para
-   cubrir hasta 2 pasadas de cron perdidas) no duplica avisos.
-5. Envía el Web Push firmado con la clave VAPID privada. Si el navegador dio de baja el
-   endpoint (410/404 — desinstaló, borró datos del sitio), la suscripción se borra sola.
-6. El `service worker` (`sw.js`) recibe el push incluso con la app cerrada y muestra la
-   notificación del sistema; al tocarla, enfoca la app si ya está abierta en una pestaña o
-   abre una nueva.
+4. El servidor comprueba los 15 minutos anteriores y el minuto actual en la zona del dispositivo. Puede recuperar un aviso del día anterior al cruzar la medianoche. Registra una reserva en `push_log` por dispositivo, recordatorio, día y hora para evitar duplicados.
+5. Envía Web Push con la clave VAPID privada. Si el proveedor devuelve 429 o 5xx, libera la reserva para volver a intentar el envío en la siguiente ejecución dentro de la ventana. Si devuelve 410 o 404, elimina la suscripción caducada.
+6. Al tocar la notificación, el service worker enfoca o abre la app. Si el aviso se ha sincronizado y pertenece a hoy, selecciona el gato y enfoca la tarea sin marcarla como hecha. Un aviso anterior lleva a la gestión de recordatorios.
+
+Los cambios en la función requieren desplegar `send-reminder-pushes` en Supabase por separado. La prueba local de Ajustes solo comprueba que el dispositivo muestra notificaciones. Para validar el envío completo, programa un recordatorio de prueba, sincroniza y cierra la app antes de la hora elegida.
 
 **Secretos: nunca en un archivo.** Las claves VAPID y el secreto que autentica al cron
 viven cifrados en **Supabase Vault** (ya instalado en el proyecto), leídos en el momento de
