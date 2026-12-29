@@ -682,6 +682,37 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
 .coat-filter{margin:0 14px;color:var(--g1);font:600 12px system-ui}
 .coat-filter summary{cursor:pointer;padding:5px 0}
 #breed-coat-tabs{padding-inline:0}
+
+.guide-link{margin:10px 14px;display:flex;align-items:center;width:calc(100% - 28px);gap:10px;padding:13px;border:1px solid var(--border2);background:var(--tint);border-radius:14px;color:var(--g1);font:600 14px system-ui;text-align:left;cursor:pointer}
+.guide-link:after{content:'›';font-size:23px;margin-left:auto}
+.guide-link small{display:block;color:var(--muted);font:12px system-ui;margin-top:3px;overflow-wrap:anywhere}
+.advice-block,.urgent-note{padding:13px;margin:10px 0;background:var(--bg);border-radius:12px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.advice-block h3{font-size:15px;margin-bottom:4px}
+#modal-advice h2{overflow-wrap:anywhere}
+.diet-choice{background:var(--tint);color:var(--g1)}
+.advice-block.plan-notice{background:#fff5da}
+#advice-body select{margin:4px 0 10px}
+.guide-sources{font-size:12px;color:var(--muted);margin:14px 0;line-height:1.6}
+.guide-sources a{color:var(--g1)}
+.urgent-note,#sym-warning{background:#fff1ed;color:#8f2d23}
+#urgent-body p,#urgent-body li{font-size:14px;margin:9px 0;line-height:1.5}
+#urgent-body ul{padding-left:19px}
+#urgent-body button,#sym-warning{margin-top:9px}
+#sym-warning[hidden]{display:none}
+#modal-urgent{z-index:410}
+#shortcuts button:last-child svg{color:#ac402c;background:#ffede7}
+.day-list{padding:10px 14px}
+.day-list p{font-size:12px;line-height:1.45;margin:7px 0;color:var(--muted)}
+.day-list progress{width:100%;height:8px;display:block;accent-color:var(--g2);margin:3px 0 5px}
+.day-task{cursor:pointer;display:flex;align-items:center;gap:11px;min-height:48px;font-size:14px;border-bottom:1px solid var(--border);padding:6px 0}
+.day-task input{accent-color:var(--g1);width:22px;height:22px;flex-shrink:0}
+.day-task span{flex:1;overflow-wrap:anywhere}
+.day-task input:checked+span{color:var(--muted);text-decoration:line-through}
+.day-task small,.care-count{font-variant-numeric:tabular-nums;color:var(--g1);font-weight:600}
+#manage-rem summary{display:flex;align-items:center;padding:12px 15px;cursor:pointer;font-size:15px;font-weight:600;color:var(--g1)}
+#manage-rem summary:after{content:'＋';margin-left:auto}
+#manage-rem[open] summary:after{content:'−'}
+#manage-rem summary::-webkit-details-marker{display:none}
 </style>
 </head>
 <body>
@@ -738,14 +769,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
   </div>
   <div class="home-cat-sel" id="home-cat-sel"></div>
   <div id="shortcuts"></div>
-
-  <div class="section-head">
-    <div>
-      <div class="section-title" data-i18n="home.reminders">Recordatorios de hoy</div>
-      <div class="section-sub" data-i18n="home.reminders_sub">Comida, agua limpia, arenero y más</div>
-    </div>
-  </div>
-  <div id="home-reminders"></div>
+  <button class="guide-link" onclick="openAdvice()"><span><span data-i18n="guide.title"></span><small id="guide-summary"></small></span></button>
+  <div id="daily-care"></div>
+  <details id="manage-rem">
+    <summary data-i18n="guide.manage"></summary>
+    <div id="home-reminders"></div>
+  </details>
   <div class="home-sticky">
     <div class="section-head" style="padding-bottom:4px">
       <div>
@@ -831,11 +860,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
     <div class="pill-tabs" id="food-filter-tabs">
       <button class="pt-btn active" onclick="setFoodFilter('all',this)" data-i18n="filter.all_m">Todos</button>
       <button class="pt-btn" onclick="setFoodFilter('Sí',this)">✅ <span data-i18n="food.apt">Aptos</span> <span class="pt-count" id="cnt-si"></span></button>
+      <button class="pt-btn" onclick="setFoodFilter('clinical',this)">🩺 <span data-i18n="food.clinical">Veterinarios</span> <span class="pt-count" id="cnt-clinical"></span></button>
       <button class="pt-btn" onclick="setFoodFilter('Ocasional',this)">⚠️ <span data-i18n="food.occ">Ocasional</span> <span class="pt-count" id="cnt-occ"></span></button>
       <button class="pt-btn" onclick="setFoodFilter('No',this)">❌ <span data-i18n="food.no">No dar</span> <span class="pt-count" id="cnt-no"></span></button>
       <button class="pt-btn" onclick="setFoodFilter('Tóxico',this)">☠️ <span data-i18n="food.toxic">Tóxico</span> <span class="pt-count" id="cnt-tox"></span></button>
     </div>
   </div>
+  <button class="guide-link" onclick="openAdvice()"><span data-i18n="guide.title"></span></button>
   <div class="ration-btn" onclick="openRationCalc()">
     <div class="rb-ico">🧮</div>
     <div class="rb-text"><strong data-i18n="ration.title">Calculadora de ración diaria</strong><div class="rb-sub" data-i18n="ration.sub">Kcal y gramos exactos según peso y estado</div></div>
@@ -888,6 +919,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
     <svg class="si" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
     <input type="text" id="care-search" placeholder="Buscar en la guía..." data-i18n-ph="ph.search_care" oninput="renderCare()"/>
   </div>
+  <button class="guide-link" onclick="openAdvice()"><span data-i18n="guide.title"></span></button>
   <div id="care-list"></div>
 </div>
 
@@ -990,12 +1022,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
     <button class="modal-close" onclick="closeModalById('modal-ration')" aria-label="Cerrar">✕</button>
     <div class="modal-handle"></div>
     <div class="modal-title">🧮 <span data-i18n="ration.title">Calculadora de ración diaria</span></div>
+    <div id="rc-fields">
     <div class="form-row">
       <div class="form-group"><label data-i18n="form.weight_kg">Peso (kg)</label><input type="number" id="rc-weight" step="0.1" min="0.2" placeholder="4.5"/></div>
       <div class="form-group"><label data-i18n="form.state">Estado</label>
         <select id="rc-state">
-          <option value="2.5" data-i18n="state.kitten">Gatito (&lt; 4 meses)</option>
-          <option value="2.0" data-i18n="state.kitten2">Gatito (4-12 meses)</option>
+          <option value="2.5" data-i18n="state.kitten">Gatito (2–3 meses)</option>
+          <option value="2.0" data-i18n="state.kitten2">Gatito (4–11 meses)</option>
           <option value="1.4" data-i18n="state.adult">Adulto entero</option>
           <option value="1.2" selected data-i18n="state.neutered">Adulto esterilizado</option>
           <option value="1.0" data-i18n="state.senior">Senior poco activo</option>
@@ -1012,6 +1045,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
     </div>
     <div class="form-group"><label data-i18n="form.wet_pct">% de la dieta en húmedo</label><input type="number" id="rc-pct" min="0" max="100" value="30"/></div>
     <button class="btn btn-primary btn-w" onclick="calcRation()"><span data-i18n="btn.calc">Calcular</span></button>
+    </div>
     <div id="rc-result"></div>
     <div class="note-box" style="margin:12px 0 0" data-i18n="ration.disclaimer">Cálculo orientativo (RER = 70 × peso^0,75). Ajusta siempre según la condición corporal real y la pauta de tu veterinario.</div>
   </div>
@@ -1050,6 +1084,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
     <div class="form-group" id="h-sym-group" style="display:none">
       <label>🤒 <span data-i18n="form.symptoms">¿Qué le pasa?</span></label>
       <div class="sym-chips" id="h-sym-chips"></div>
+      <button type="button" class="btn btn-w" hidden id="sym-warning" onclick="openUrgent()"></button>
       <label style="margin-top:8px" data-i18n="form.severity">Gravedad</label>
       <select id="h-sev">
         <option value="leve" data-i18n="sev.mild">🟢 Leve — lo vigilo en casa</option>
@@ -1276,7 +1311,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
     <div class="alarm-sub" id="alarm-sub"></div>
     <div class="alarm-btns">
       <button class="btn btn-ghost" onclick="snoozeAlarm()">😴 <span data-i18n="alarm.snooze">Posponer 10 min</span></button>
-      <button class="btn btn-primary" onclick="dismissAlarm()">✅ <span data-i18n="alarm.done">Hecho</span></button>
+      <button class="btn btn-primary" onclick="completeAlarm()">✅ <span data-i18n="alarm.done">Hecho</span></button>
     </div>
   </div>
 </div>
@@ -1336,6 +1371,27 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
 </div>
 
 <div id="report"></div>
+<div class="modal-overlay" id="modal-advice" onclick="closeModal(event,'modal-advice')">
+  <div class="modal-sheet" role="dialog" aria-labelledby="advice-title">
+    <button class="modal-close" onclick="closeModalById('modal-advice')" aria-label="Cerrar / Close">✕</button>
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="advice-title" style="padding-right:36px" data-i18n="guide.title"></div>
+    <div id="advice-body"></div>
+    <div class="guide-sources"><span data-i18n="guide.info"></span><br>
+      <a target="_blank" rel="noopener noreferrer" href="https://wsava.org/global-guidelines/global-nutrition-guidelines/">WSAVA</a> ·
+      <a target="_blank" rel="noopener noreferrer" href="https://www.aaha.org/resources/2021-aaha-aafp-feline-life-stage-guidelines/">AAHA / AAFP</a>
+    </div>
+    <button class="btn btn-ghost btn-w" onclick="openUrgent()" data-i18n="guide.urgent"></button>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-urgent" onclick="closeModal(event,'modal-urgent')">
+  <div class="modal-sheet" role="dialog" aria-labelledby="urgent-title">
+    <button class="modal-close" onclick="closeModalById('modal-urgent')" aria-label="Cerrar / Close">✕</button>
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="urgent-title" data-i18n="guide.urgent"></div>
+    <div id="urgent-body"></div>
+  </div>
+</div>
 <div class="modal-overlay" id="modal-plan" onclick="closeModal(event,'modal-plan')">
   <div class="modal-sheet" onclick="event.stopPropagation()">
     <button class="modal-close" onclick="closeModalById('modal-plan')" aria-label="Cerrar / Close">✕</button>
@@ -1383,6 +1439,13 @@ const AMAZON_DOMAIN = 'https://www.amazon.es';
    Para añadir un idioma: añade su código a cada entrada
    y un botón en #lang-menu con setLang('xx'). */
 const I18N = {
+"food.clinical":{es:"Veterinarios",en:"Veterinary diets"},
+"guide.title":{es:"Cuidados y elección de pienso",en:"Care and food guide"},
+"guide.manage":{es:"Gestionar recordatorios",en:"Manage reminders"},
+"guide.info":{es:"Orientación general. Consulta con tu veterinario antes de iniciar una dieta terapéutica.",en:"General guidance. Consult your vet before starting a therapeutic diet."},
+"guide.urgent":{es:"Urgencias veterinarias",en:"Emergency vet care"},
+"rem.appetite":{es:"Revisar el apetito",en:"Check appetite"},
+"rem.play":{es:"Dedicar tiempo al juego",en:"Make time for play"},
 "coat.filter":{es:"Filtrar por pelaje",en:"Filter by coat"},
 "auth.sync_notice":{es:"Al entrar, los datos de este dispositivo se combinarán con los de tu cuenta.",en:"Signing in merges this device’s data with your account."},
 "auth.google":{es:"Continuar con Google",en:"Continue with Google"},
@@ -1439,7 +1502,7 @@ const I18N = {
 "fd.local":{es:"Disponible en tiendas y supermercados",en:"Available in shops and supermarkets"},
 "btn.buy_amazon":{es:"Buscar en Amazon",en:"Search on Amazon"},
 "ration.title":{es:"Calculadora de ración diaria",en:"Daily portion calculator"},
-"ration.sub":{es:"Kcal y gramos exactos según peso y estado",en:"Exact kcal and grams by weight and status"},
+"ration.sub":{es:"Estimación según peso y etapa",en:"Estimate by weight and life stage"},
 "ration.disclaimer":{es:"Cálculo orientativo (RER = 70 × peso^0,75). Ajusta siempre según la condición corporal real y la pauta de tu veterinario.",en:"Guideline only (RER = 70 × weight^0.75). Always adjust to real body condition and your vet's advice."},
 "btn.calc":{es:"Calcular",en:"Calculate"},
 "quick.reg_weight":{es:"Registrar peso ahora",en:"Log weight now"},
@@ -1506,8 +1569,8 @@ const I18N = {
 "form.kcal_dry":{es:"Kcal/100 g pienso",en:"Kcal/100 g dry"},
 "form.kcal_wet":{es:"Kcal/100 g húmedo",en:"Kcal/100 g wet"},
 "form.wet_pct":{es:"% de la dieta en húmedo",en:"% of diet as wet food"},
-"state.kitten":{es:"Gatito (< 4 meses)",en:"Kitten (< 4 months)"},
-"state.kitten2":{es:"Gatito (4-12 meses)",en:"Kitten (4-12 months)"},
+"state.kitten":{es:"Gatito (2–3 meses)",en:"Kitten (2–3 months)"},
+"state.kitten2":{es:"Gatito (4–11 meses)",en:"Kitten (4–11 months)"},
 "state.adult":{es:"Adulto entero",en:"Intact adult"},
 "state.neutered":{es:"Adulto esterilizado",en:"Neutered adult"},
 "state.senior":{es:"Senior poco activo",en:"Low-activity senior"},
@@ -1595,13 +1658,13 @@ const I18N = {
 "bc.advice_ideal":{es:"Está dentro del rango saludable de su raza. Mantén la ración actual, agua siempre limpia y pesa cada 4-8 semanas.",en:"Within the healthy range for the breed. Keep the current portion, always-fresh water and weigh every 4-8 weeks."},
 "bc.advice_over":{es:"Está por encima del rango. Pasa a ración medida (nada de comida a libre disposición), aumenta el húmedo, reparte en varias tomas y añade juego diario. Una pérdida segura es 0,5-1 % del peso por semana.",en:"Above the range. Switch to measured portions (no free feeding), add more wet food, split into several meals and add daily play. Safe loss is 0.5-1 % of body weight per week."},
 "bc.advice_obese":{es:"Obesidad. Es un factor de riesgo real de diabetes, artrosis y problemas hepáticos. No pongas a dieta a un gato por tu cuenta: un ayuno o una pérdida brusca puede causar lipidosis hepática. Pide un plan al veterinario.",en:"Obesity. A real risk factor for diabetes, arthritis and liver disease. Never crash-diet a cat: fasting or rapid loss can cause hepatic lipidosis. Ask your vet for a plan."},
-"vet.title_ok":{es:"Todo parece en orden",en:"Everything looks fine"},
+"vet.title_ok":{es:"Resumen de registros",en:"Record summary"},
 "vet.title_warn":{es:"Conviene vigilar",en:"Worth monitoring"},
 "vet.title_alert":{es:"Recomendamos ir al veterinario",en:"We recommend a vet visit"},
 "vet.sub_ok":{es:"Sin señales de alarma en los datos registrados",en:"No warning signs in the logged data"},
 "vet.sub_warn":{es:"Hay algún punto a revisar",en:"There is something to review"},
 "vet.sub_alert":{es:"Uno o más indicadores están fuera de rango",en:"One or more indicators are out of range"},
-"vet.nodata":{es:"Registra al menos un peso para activar la evaluación automática.",en:"Log at least one weight to enable the automatic assessment."},
+"vet.nodata":{es:"Añade un peso o registra síntomas para ver el resumen.",en:"Log a weight or symptoms to see the summary."},
 "vet.check_title":{es:"Evaluación de salud",en:"Health assessment"},
 "vet.disclaimer":{es:"Evaluación orientativa basada en tus registros. Ante cualquier duda, acude a tu veterinario.",en:"Guideline assessment based on your records. When in doubt, see your vet."},
 "form.repeat":{es:"Repetir",en:"Repeat"},
@@ -2220,22 +2283,22 @@ function regionName(r){ return r.name[currentLang] || r.name.es; }
 const FOODS = [
 /* ───── PIENSO SECO ───── */
 {name:"Pienso seco adulto alto en proteína animal",en:"High-protein adult dry food",cat:"Pienso",apto:"Sí",prot:"Alta",e:"🥫",az:"pienso gato alto en proteina animal",
- notes:"La base ideal de un pienso: carne o pescado como primer ingrediente, mínimo 35-40 % de proteína y taurina añadida. Combínalo siempre con comida húmeda: el gato bebe poco por instinto."},
+ notes:"Comprueba que sea un alimento completo para gatos adultos. El porcentaje de proteína y el primer ingrediente no bastan para evaluar la calidad."},
 {name:"Pienso para gatito (kitten)",en:"Kitten dry food",cat:"Pienso",apto:"Sí",prot:"Alta",e:"🍼",az:"pienso gatito kitten",
- notes:"Hasta los 12 meses (18 en razas grandes como Maine Coon). Más calórico, más proteína y con DHA para el desarrollo cerebral y visual. A libre disposición hasta los 6 meses."},
+ notes:"Para gatitos destetados, elige alimento completo de crecimiento. Pesa la ración y ajústala con el veterinario según su desarrollo."},
 {name:"Pienso senior (+7 años)",en:"Senior dry food (7+)",cat:"Pienso",apto:"Sí",prot:"Alta",e:"👴",az:"pienso gato senior 7",
- notes:"Proteína de alta digestibilidad, fósforo controlado para proteger el riñón y antioxidantes. A partir de los 7 años conviene además una analítica anual."},
+ notes:"Comprueba el aporte energético y si mantiene el peso y la musculatura. Una fórmula sénior no equivale a una dieta renal."},
 {name:"Pienso para gato esterilizado",en:"Neutered cat dry food",cat:"Pienso",apto:"Sí",prot:"Alta",e:"✂️",az:"pienso gato esterilizado",
- notes:"Tras la esterilización las necesidades energéticas caen un 20-30 %. Este tipo de pienso reduce grasa y aumenta fibra y L-carnitina. Imprescindible medir la ración."},
+ notes:"Las necesidades energéticas pueden disminuir. Valora las kcal por 100 g y mide la ración según su evolución."},
 {name:"Pienso indoor (gato de interior)",en:"Indoor dry food",cat:"Pienso",apto:"Sí",prot:"Media",e:"🏠",az:"pienso gato indoor interior",
  notes:"Menos calorías y más fibra para el control de bolas de pelo. Útil en gatos sedentarios, pero no sustituye al juego diario."},
-{name:"Pienso urinario / control de estruvita (veterinario)",en:"Urinary dry food (vet)",cat:"Pienso",apto:"Sí",prot:"Alta",e:"💧",az:"pienso gato urinary veterinario",
+{clinical:true,name:"Pienso urinario / control de estruvita (veterinario)",en:"Urinary dry food (vet)",cat:"Pienso",apto:"Sí",prot:"Alta",e:"💧",az:"pienso gato urinary veterinario",
  notes:"Dieta de prescripción que acidifica la orina y controla los minerales. Solo bajo indicación veterinaria y con seguimiento: usarla sin diagnóstico puede provocar el problema contrario (cálculos de oxalato)."},
-{name:"Pienso renal (veterinario)",en:"Renal dry food (vet)",cat:"Pienso",apto:"Sí",prot:"Media",e:"🫘",az:"pienso gato renal veterinario",
+{clinical:true,name:"Pienso renal (veterinario)",en:"Renal dry food (vet)",cat:"Pienso",apto:"Sí",prot:"Media",e:"🫘",az:"pienso gato renal veterinario",
  notes:"Fósforo y proteína ajustados para la enfermedad renal crónica, la patología más común del gato senior. Siempre con diagnóstico y control analítico."},
-{name:"Pienso hipoalergénico / proteína hidrolizada",en:"Hydrolysed protein dry food",cat:"Pienso",apto:"Sí",prot:"Media",e:"🧪",az:"pienso gato hipoalergenico hidrolizado",
+{clinical:true,name:"Pienso hipoalergénico / proteína hidrolizada",en:"Hydrolysed protein dry food",cat:"Pienso",apto:"Sí",prot:"Media",e:"🧪",az:"pienso gato hipoalergenico hidrolizado",
  notes:"Para alergias alimentarias diagnosticadas mediante dieta de eliminación (8-12 semanas sin ningún otro alimento, ni premios)."},
-{name:"Pienso gastrointestinal / digestivo",en:"Gastrointestinal dry food",cat:"Pienso",apto:"Sí",prot:"Media",e:"🩹",az:"pienso gato gastrointestinal",
+{clinical:true,name:"Pienso gastrointestinal / digestivo",en:"Gastrointestinal dry food",cat:"Pienso",apto:"Sí",prot:"Media",e:"🩹",az:"pienso gato gastrointestinal",
  notes:"Alta digestibilidad y prebióticos para diarreas, vómitos crónicos o postoperatorios. Uso temporal salvo indicación contraria."},
 {name:"Pienso dermatológico (piel y pelaje)",en:"Skin & coat dry food",cat:"Pienso",apto:"Sí",prot:"Alta",e:"✨",az:"pienso gato piel y pelaje omega",
  notes:"Enriquecido en omega-3 y omega-6, zinc y biotina. Buena opción si el pelo está apagado o hay caspa, siempre que se descarten parásitos y alergias."},
@@ -2247,8 +2310,8 @@ const FOODS = [
  notes:"Una sola fuente animal. Útil en gatos con sensibilidades y para identificar el ingrediente problemático."},
 {name:"Pienso sin cereales (grain free)",en:"Grain-free dry food",cat:"Pienso",apto:"Sí",prot:"Alta",e:"🌾",az:"pienso gato grain free sin cereales",
  notes:"Buena opción si la proteína animal es realmente alta. Cuidado: algunos 'grain free' sustituyen el cereal por patata o guisante, con el mismo almidón. Mira la tabla analítica, no el reclamo."},
-{name:"Pienso diabético (veterinario)",en:"Diabetic dry food (vet)",cat:"Pienso",apto:"Sí",prot:"Alta",e:"🩸",az:"pienso gato diabetico veterinario",
- notes:"Muy alto en proteína y bajo en hidratos. En diabetes felina el húmedo bajo en carbohidratos suele funcionar aún mejor que el seco."},
+{clinical:true,name:"Pienso diabético (veterinario)",en:"Diabetic dry food (vet)",cat:"Pienso",apto:"Sí",prot:"Alta",e:"🩸",az:"pienso gato diabetico veterinario",
+ notes:"Antes de cambiar la dieta consulta al veterinario. Puede ser necesario revisar la pauta de insulina."},
 {name:"Pienso articular / movilidad",en:"Joint support dry food",cat:"Pienso",apto:"Sí",prot:"Alta",e:"🦴",az:"pienso gato articulaciones condroitina",
  notes:"Con glucosamina, condroitina y omega-3. Recomendable en senior, Maine Coon, Scottish Fold y gatos con artrosis."},
 {name:"Pienso dental",en:"Dental dry food",cat:"Pienso",apto:"Sí",prot:"Media",e:"🦷",az:"pienso gato dental sarro",
@@ -2277,9 +2340,9 @@ const FOODS = [
  notes:"Solo válido en gatitos y en gatos con peso ideal estable. En adultos esterilizados es la causa número uno de obesidad: pesa la ración diaria y repártela."},
 {name:"Mezcla de pienso seco y húmedo (dieta mixta)",en:"Mixed dry & wet diet",cat:"Pienso",apto:"Sí",prot:"Alta",e:"🥣",
  notes:"El enfoque más recomendado: seco para saciedad y coste, húmedo para hidratación. Un reparto habitual es 60-70 % seco y 30-40 % húmedo sobre las calorías totales."},
-{name:"Pienso hepático (veterinario)",en:"Hepatic dry food (vet)",cat:"Pienso",apto:"Sí",prot:"Media",e:"🫀",az:"pienso gato hepatico veterinario",
+{clinical:true,name:"Pienso hepático (veterinario)",en:"Hepatic dry food (vet)",cat:"Pienso",apto:"Sí",prot:"Media",e:"🫀",az:"pienso gato hepatico veterinario",
  notes:"Proteína de alta calidad y cobre controlado para hepatopatías. Solo con diagnóstico."},
-{name:"Pienso hipercalórico de recuperación",en:"Recovery high-calorie food",cat:"Pienso",apto:"Sí",prot:"Alta",e:"💪",az:"comida gato recuperacion convalecencia",
+{clinical:true,name:"Pienso hipercalórico de recuperación",en:"Recovery high-calorie food",cat:"Pienso",apto:"Sí",prot:"Alta",e:"💪",az:"comida gato recuperacion convalecencia",
  notes:"Para convalecencia, anorexia o postoperatorio. Muy palatable y denso; suele darse en formato húmedo o pasta."},
 
 /* ───── COMIDA HÚMEDA ───── */
@@ -2297,12 +2360,12 @@ const FOODS = [
  notes:"Textura muy suave para el destete (a partir de las 4 semanas), mezclada con leche maternizada al principio."},
 {name:"Húmedo senior",en:"Senior wet food",cat:"Húmedo",apto:"Sí",prot:"Alta",e:"👴",az:"comida humeda gato senior",
  notes:"Textura blanda para dientes desgastados y fósforo controlado. Templar ligeramente aumenta mucho el interés del gato mayor."},
-{name:"Húmedo urinario (veterinario)",en:"Urinary wet food (vet)",cat:"Húmedo",apto:"Sí",prot:"Alta",e:"💧",az:"comida humeda gato urinary",
+{clinical:true,name:"Húmedo urinario (veterinario)",en:"Urinary wet food (vet)",cat:"Húmedo",apto:"Sí",prot:"Alta",e:"💧",az:"comida humeda gato urinary",
  notes:"En cistitis idiopática y cálculos, el húmedo es preferible al seco por el aporte de agua. Bajo prescripción."},
-{name:"Húmedo renal (veterinario)",en:"Renal wet food (vet)",cat:"Húmedo",apto:"Sí",prot:"Media",e:"🫘",az:"comida humeda gato renal",
+{clinical:true,name:"Húmedo renal (veterinario)",en:"Renal wet food (vet)",cat:"Húmedo",apto:"Sí",prot:"Media",e:"🫘",az:"comida humeda gato renal",
  notes:"Primera elección en enfermedad renal crónica: aporta agua y fósforo controlado a la vez."},
-{name:"Húmedo hipercalórico de recuperación",en:"Recovery wet food",cat:"Húmedo",apto:"Sí",prot:"Alta",e:"💪",az:"comida humeda gato recuperacion",
- notes:"Para gatos que no comen. Un gato que lleva más de 48 h sin comer corre riesgo de lipidosis hepática: es una urgencia."},
+{clinical:true,name:"Húmedo hipercalórico de recuperación",en:"Recovery wet food",cat:"Húmedo",apto:"Sí",prot:"Alta",e:"💪",az:"comida humeda gato recuperacion",
+ notes:"Si deja de comer, llama al veterinario sin esperar. La alimentación de recuperación requiere indicación profesional."},
 {name:"Caldo o sopa para gatos",en:"Cat broth/soup",cat:"Húmedo",apto:"Sí",prot:"Baja",e:"🍜",az:"caldo para gatos sin sal",
  notes:"Excelente truco de hidratación, sobre todo en verano. Que sea específico para gatos: los caldos humanos llevan sal y cebolla."},
 {name:"Topper o complemento sobre la comida",en:"Meal topper",cat:"Húmedo",apto:"Ocasional",prot:"Alta",e:"🎁",az:"topper gato complemento comida",
@@ -2695,7 +2758,7 @@ function seasonForMonth(m){
    ESTADO
    ═══════════════════════════════════════ */
 const MAX_CATS = 20;
-const LS = {cats:'cht_cats', hist:'cht_hist', rem:'cht_reminders', set:'cht_settings', fired:'cht_fired', onb:'cht_onboarded'};
+const LS = {checks:'cht_daily_checks',cats:'cht_cats', hist:'cht_hist', rem:'cht_reminders', set:'cht_settings', fired:'cht_fired', onb:'cht_onboarded'};
 
 function load(key, fallback){
   try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
@@ -2706,25 +2769,10 @@ function save(key, val){
   catch(e){ console.warn('No se pudo guardar', key, e); }
 }
 
-let gatos = load(LS.cats, null) || [
-  {id:'c1',name:'Nala',emoji:'🐈',photo:null,breed:'europeo',sex:'H',birth:'2021-05-14',weight:4.2,neutered:1}
-];
-let historial = load(LS.hist, null) || [
-  {id:'h1',catId:'c1',type:'peso',date:isoAgo(5),peso:4.2,long:46,bcs:5,notes:'Peso estable, muy activa.'},
-  {id:'h2',catId:'c1',type:'peso',date:isoAgo(40),peso:4.35,long:null,bcs:null,notes:''},
-  {id:'h3',catId:'c1',type:'peso',date:isoAgo(75),peso:4.5,long:null,bcs:null,notes:''},
-  {id:'h4',catId:'c1',type:'veterinario',date:isoAgo(120),peso:4.4,long:45,bcs:5,notes:'Revisión anual. Todo correcto, limpieza dental recomendada el año que viene.'},
-  {id:'h5',catId:'c1',type:'vacuna',date:isoAgo(120),notes:'Trivalente felina anual.'},
-  {id:'h6',catId:'c1',type:'antiparasitario',date:isoAgo(25),notes:'Pipeta mensual.'}
-];
-let recordatorios = load(LS.rem, null) || [
-  {id:'r1',ico:'🍽️',k:'rem.feed',title:'Dar de comer',freq:'times',times:['08:00','14:00','21:00'],time:'08:00',days:[],n:1,date:null,catId:'',alarm:2,on:true},
-  {id:'r2',ico:'💧',k:'rem.water',title:'Rellenar agua limpia',freq:'times',times:['09:00','20:00'],time:'09:00',days:[],n:1,date:null,catId:'',alarm:2,on:true},
-  {id:'r3',ico:'🧹',k:'rem.litter',title:'Limpiar el arenero',freq:'daily',times:[],time:'20:30',days:[],n:1,date:null,catId:'',alarm:2,on:true},
-  {id:'r4',ico:'🪮',k:'rem.brush',title:'Cepillado',freq:'weekly',times:[],time:'19:00',days:[1,4],n:1,date:null,catId:'',alarm:1,on:true},
-  {id:'r5',ico:'🐛',k:'rem.parasite',title:'Antiparasitario externo',freq:'everyn',times:[],time:'10:00',days:[],n:30,date:isoToday(),catId:'',alarm:2,on:true},
-  {id:'r6',ico:'💉',k:'rem.vaccine',title:'Vacuna anual',freq:'yearly',times:[],time:'10:00',days:[],n:1,date:isoAgo(120),catId:'',alarm:2,on:true}
-];
+// No crear registros clínicos ni alarmas de ejemplo en instalaciones nuevas.
+let gatos = load(LS.cats, null) || [];
+let historial = load(LS.hist, null) || [];
+let recordatorios = load(LS.rem, null) || [];
 let settings = load(LS.set, {});
 let firedLog = load(LS.fired, {});
 
@@ -2863,6 +2911,7 @@ const paths = {
   scale:'M6 3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3V6q0-3 3-3M7 8q5-4 10 0M12 12l2-4',
   calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2',
   bell:'M5 11a7 7 0 0 1 14 0l2 6H3zM10 20q2 3 4 0M12 2v2',
+  emergency:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
   star:'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',
   user:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0',
   settings:'M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
@@ -2872,15 +2921,254 @@ const paths = {
 function icon(name){
   return '<svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[name]+'"/></svg>';
 }
+// Edad por aniversarios locales, sin redondear años ni aplicar rangos adultos a gatitos.
+function ageMonths(c, now=new Date()){
+  const birth=parseISO(c?.birth);
+  if(!birth || isoOf(birth)!==c.birth || birth>now) return null;
+  const months=(now.getFullYear()-birth.getFullYear())*12+now.getMonth()-birth.getMonth();
+  const day=Math.min(birth.getDate(), new Date(now.getFullYear(),now.getMonth()+1,0).getDate());
+  return months-Number(now.getDate()<day);
+}
+function stageOf(c, now){
+  const m=ageMonths(c, now);
+  if(m===null) return 'unknown';
+  return m<2 ? 'baby' : m<12 ? 'kitten' : m<84 ? 'adult' : m<132 ? 'mature' : 'senior';
+}
+function stageInfo(stage){
+  return {
+    unknown:[tr('Edad por confirmar','Age unknown'),tr('Añade la fecha de nacimiento o una edad aproximada para ajustar la guía.','Add a birth date or an estimated age to tailor the guide.'),tr('Confirma primero si necesita un alimento de crecimiento o de mantenimiento.','First check whether growth or maintenance food is appropriate.')],
+    baby:[tr('Menos de 2 meses','Under 2 months'),tr('Comprueba que mama y gana peso. Si está huérfano, frío o no come, llama de inmediato al veterinario.','Check nursing and weight gain. Call a vet immediately if orphaned, cold or not feeding.'),tr('Durante la lactancia necesita leche materna o sustituto específico para gatitos bajo supervisión. Consulta cómo iniciar el destete. Evita la leche de vaca.','While nursing, kittens need maternal milk or a supervised kitten milk replacer. Ask about weaning. Avoid cow’s milk.')],
+    kitten:[tr('Gatito · 2–11 meses','Kitten · 2–11 months'),tr('Pésalo cada semana durante el crecimiento. Usa juegos cortos y practica el transportín con la puerta abierta.','Weigh weekly during growth. Use short play sessions and practise with an open carrier.'),tr('Busca pienso completo para gatitos o crecimiento. Reparte las tomas y ajusta la cantidad según su curva de crecimiento, incluso si está esterilizado.','Choose complete kitten or growth food. Split meals and adjust to growth, even after neutering.')],
+    adult:[tr('Adulto joven · 1–6 años','Young adult · 1–6 years'),tr('Alterna juego de caza, descanso y exploración. Revisa dientes y peso con regularidad.','Alternate hunting games, rest and exploration. Check teeth and weight regularly.'),tr('Elige un pienso completo de mantenimiento para gato adulto. Compara las kcal por 100 g y pesa la ración.','Choose complete adult maintenance cat food. Compare kcal per 100 g and weigh portions.')],
+    mature:[tr('Adulto maduro · 7–10 años','Mature adult · 7–10 years'),tr('Anota cambios de sed, orina y agilidad. Pregunta en la revisión qué controles preventivos le convienen.','Track thirst, urination and agility. Discuss preventive screening at check-ups.'),tr('Busca un alimento completo para adulto que mantenga el peso y la musculatura. La edad por sí sola no indica una dieta renal.','Choose complete adult food that maintains weight and muscle. Age alone does not call for a renal diet.')],
+    senior:[tr('Sénior · 11 años o más','Senior · 11+ years'),tr('Facilita el acceso a camas, agua y areneros bajos. Consulta si pierde músculo o cambia el apetito y acuerda controles semestrales.','Make beds, water and low-entry litter boxes easy to reach. Discuss muscle loss, appetite changes and twice-yearly checks with your vet.'),tr('Valora un alimento completo de adulto o sénior que coma bien. Si le cuesta masticar, pide una revisión oral y pregunta por texturas húmedas.','Consider complete adult or senior food your cat eats well. If chewing is difficult, ask about an oral exam and wet textures.')]
+  }[stage];
+}
+function breedAdvice(b){
+  if(!b) return tr('Selecciona una raza para ver cuidados de pelaje y actividad.','Select a breed for coat and activity tips.');
+  const coat=b.coat==='Sin pelo' ? tr('Evita el sol directo, ofrece abrigo y revisa los pliegues de la piel.','Avoid direct sun, provide warmth and check skin folds.') :
+    b.coat==='Rizado' ? tr('Desenreda con suavidad, sin tirar del pelo frágil.','Detangle gently without pulling fragile curls.') :
+    b.groom>=4 || b.coat==='Largo' ? tr('Revisa a diario los nudos detrás de las orejas, axilas e ingles.','Check daily for mats behind ears, in armpits and groin.') :
+    tr('Cepilla semanalmente y aumenta la frecuencia durante la muda.','Brush weekly and more often during shedding.');
+  const play=b.act>=4 ? tr('Alterna juguetes de persecución y búsqueda para canalizar su energía.','Alternate chase toys with search games to use up energy.') :
+    tr('Deja que marque el ritmo en sesiones cortas de juego.','Let your cat set the pace in short play sessions.');
+  const special=[
+    [['persa','himalayo','exotico'],tr('Vigila lagrimeo y respiración ruidosa en gatos de cara plana.','Watch for watery eyes and noisy breathing in flat-faced cats.')],
+    [['maine_coon','ragdoll'],tr('Consulta cuándo acaba el crecimiento y si conviene un control cardiaco.','Ask when growth ends and whether heart screening is appropriate.')],
+    [['scottish_fold','munchkin'],tr('Evita saltos forzados. Consulta si hay rigidez o dolor al moverse.','Avoid forced jumps. Discuss stiffness or pain with a vet.')],
+    [['bengala','savannah','chausie'],tr('Ofrece rutas de exploración seguras y puntos de observación accesibles.','Offer safe exploration routes and accessible lookout spots.')],
+    [['siames','oriental','balines'],tr('Reserva momentos de interacción y ofrece un refugio tranquilo.','Make time for interaction and offer a quiet retreat.')]
+  ].find(([ids])=>ids.includes(b.id));
+  return [currentLang==='es' && b.groomText ? b.groomText : coat,play,special?.[1]].filter(Boolean).join(' ');
+}
+function dietQuestion(id){
+  const options={
+    renal:tr('Pregunta por una dieta renal con fósforo controlado según sus análisis y apetito.','Ask about a phosphorus-controlled renal diet based on tests and appetite.'),
+    urinario:tr('Pregunta qué cristales se han identificado. El pienso urinario depende del diagnóstico y no sirve para todos los cálculos.','Ask which crystals were found. Urinary diets depend on the diagnosis and are not suitable for every stone.'),
+    cistitis:tr('Pregunta por alimento húmedo completo para aumentar el agua ingerida. No uses acidificantes por tu cuenta.','Ask about complete wet food to increase water intake. Avoid unprescribed acidifiers.'),
+    diabetes:tr('Coordina el tipo de alimento, los hidratos y los horarios con el tratamiento. No cambies la insulina por tu cuenta.','Coordinate food, carbohydrate content and meals with treatment. Never change insulin on your own.'),
+    alergia_alim:tr('Pregunta por una dieta de eliminación veterinaria con proteína hidrolizada o nueva.','Ask about a supervised elimination diet using hydrolysed or novel protein.'),
+    digestivo:tr('Consulta si conviene una fórmula digestiva o hidrolizada según la causa.','Discuss a highly digestible or hydrolysed formula based on the cause.'),
+    obesidad:tr('Pide un plan de control de peso con ración medida y seguimiento. Evita el ayuno.','Ask for a weight management plan with measured portions and follow-up. Avoid fasting.'),
+    tiroides:tr('La dieta restringida en yodo requiere un plan exclusivo supervisado. No la combines con otros tratamientos sin consultar.','Iodine-restricted diets require exclusive feeding under supervision. Discuss other treatments first.'),
+    corazon:tr('Consulta el nivel adecuado de sodio y energía con el cardiólogo antes de cambiar de pienso.','Ask the cardiologist about sodium and energy needs before changing food.'),
+    higado:tr('Pregunta si necesita una fórmula hepática. Si no come, llama al veterinario de inmediato.','Ask whether a hepatic diet is needed. Call a vet immediately if your cat stops eating.'),
+    dental:tr('Si hay dolor, pide una revisión antes de dar croquetas dentales. Consulta si necesita textura blanda.','If painful, arrange an exam before trying dental kibble. Ask about soft food.'),
+    artrosis:tr('Revisa el aporte energético para mantener masa muscular y peso saludable.','Review energy intake to maintain muscle and a healthy weight.'),
+    estrenimiento:tr('Consulta cuánta fibra necesita antes de cambiar de pienso. Más fibra no siempre ayuda.','Ask how much fibre is appropriate. More fibre is not always helpful.'),
+    fiv_felv:tr('Evita alimentos crudos por el riesgo de infección.','Avoid raw food due to infection risk.'),
+    asma:tr('Si tiene sobrepeso, pregunta cómo ajustar la ración sin perder músculo. El pienso no sustituye al tratamiento respiratorio.','If overweight, ask how to adjust portions while preserving muscle. Food cannot replace respiratory treatment.'),
+    epilepsia:tr('Pregunta si su medicación debe darse con comida y qué hacer si vomita una toma.','Ask whether medication should be given with food and what to do if a dose is vomited.'),
+    ojos:tr('Elige un alimento completo para su etapa. Consulta antes de añadir vitaminas o suplementos para la visión.','Choose complete food for this life stage. Ask before adding vitamins or vision supplements.'),
+    dermatitis:tr('Confirma la causa del picor antes de comprar un pienso hipoalergénico.','Confirm the cause of itching before buying hypoallergenic food.')
+  };
+  return Object.hasOwn(options,id) ? options[id] : tr('Este dato por sí solo no permite elegir una dieta especial. Revisa la alimentación con tu veterinario.','This information alone cannot determine a special diet. Review feeding with your vet.');
+}
+function careAdvice(c,stage=stageOf(c)){
+  const [label,tip,food]=stageInfo(stage);
+  const breed=BREED_BY_ID[c.breed];
+  const conditions=c.conditions||[];
+  const card=(title,text,kind='')=>`<section class="advice-block ${kind}"><h3>${esc(title)}</h3><p>${esc(text)}</p></section>`;
+  let diet=food;
+  if(conditions.length && stage!=='baby'){
+    const goal={
+      kitten:tr('Necesita un alimento completo que cubra el crecimiento. Muchos piensos terapéuticos son solo para adultos.','Complete food must support growth. Many therapeutic diets are adult-only.'),
+      adult:tr('Comprueba con tu veterinario qué alimento completo de adulto cubre sus necesidades de energía y tratamiento.','Ask which complete adult food meets both energy and treatment needs.'),
+      mature:tr('Revisa el peso y la masa muscular antes de cambiar de fórmula. La edad por sí sola no indica una dieta renal.','Review weight and muscle before switching. Age alone does not call for a renal diet.'),
+      senior:tr('Comenta con tu veterinario su apetito, peso, musculatura y facilidad para masticar antes de elegir una fórmula sénior.','Discuss appetite, weight, muscle and chewing before choosing a senior formula.')
+    };
+    diet=(goal[stage] || food)+tr(' Mantén la pauta veterinaria vigente.',' Follow the prescribed feeding plan.');
+  } else if(c.neutered && stage==='adult'){
+    diet+=tr(' Una fórmula para esterilizados puede ayudar si su aporte calórico encaja con la actividad.',' A neutered formula may help if its calories match activity.');
+  }
+  return card(label,tip)+
+    card(tr('Qué pienso elegir','Choosing cat food'),diet,'diet-choice')+
+    (conditions.length>1 ? card(tr('Varias condiciones','Multiple conditions'),tr('Pide un único plan nutricional. No mezcles piensos terapéuticos para tratar cada problema por separado.','Ask for one nutrition plan. Do not mix therapeutic diets to treat each condition separately.'),'plan-notice'):'')+
+    conditions.map(id=>{
+      const k=Object.hasOwn(COND_BY_ID,id) ? COND_BY_ID[id] : null;
+      const note=stage==='baby' ? tr('Consulta de inmediato cómo adaptar la lactancia y el destete a este problema.','Ask a vet promptly how to adapt nursing and weaning to this condition.') :
+        (k ? k.tip[currentLang]+' ' : '')+dietQuestion(id);
+      return card(k ? k[currentLang] : id,note);
+    }).join('')+
+    card(breed ? breedName(breed) : tr('Raza','Breed'),breedAdvice(breed))+
+    card(tr('Cómo leer la etiqueta','Reading the label'),tr('Comprueba que sea un alimento completo para gatos y para su etapa. Un alimento complementario no cubre toda la dieta. Deja agua limpia disponible.','Look for complete cat food suitable for the life stage. Complementary food alone is not a balanced diet. Keep fresh water available.'));
+}
+function openAdvice(breedId){
+  const c=breedId===undefined ? catById(currentCat) : null;
+  const el=document.getElementById('advice-body');
+  if(c){
+    el.innerHTML=`<h2>${esc(c.name)}</h2>${careAdvice(c)}
+      <button class="btn btn-ghost btn-w" onclick="closeModalById('modal-advice');editCat(currentCat)">${tr('Editar ficha','Edit profile')}</button>
+      <button class="auth-link" onclick="openAdvice(catById(currentCat)?.breed || '')">${tr('Explorar otro perfil','Explore another profile')}</button>`;
+  } else {
+    const choices=(items,selected)=>items.map(([id,label])=>`<option value="${esc(id)}" ${id===selected?'selected':''}>${esc(label)}</option>`).join('');
+    el.innerHTML=`<div class="form-group">
+      <label for="guide-breed">${tr('Raza','Breed')}</label><select id="guide-breed">${choices([['',tr('Sin especificar','Unspecified')],...BREEDS.map(b=>[b.id,breedName(b)])],breedId)}</select>
+      <label for="guide-age">${tr('Edad','Age')}</label><select id="guide-age">${choices(['unknown','baby','kitten','adult','mature','senior'].map(id=>[id,stageInfo(id)[0]]),'unknown')}</select>
+      <label for="guide-health">${tr('Problema de salud','Health condition')}</label>
+      <select id="guide-health">${choices([['',tr('Ninguno indicado','None indicated')],...CONDITIONS.map(k=>[k.id,k[currentLang]])],'')}</select>
+      <p class="form-hint">${tr('Explora consejos sin modificar fichas.','Explore tips without changing any profile.')}</p>
+      </div><div id="advice-results" aria-live="polite"></div>`;
+    const update=()=>{
+      const condition=document.getElementById('guide-health').value;
+      document.getElementById('advice-results').innerHTML=careAdvice({breed:document.getElementById('guide-breed').value,conditions:condition?[condition]:[]},document.getElementById('guide-age').value);
+    };
+    el.querySelectorAll('select').forEach(select=>select.onchange=update);
+    update();
+  }
+  openModal('modal-advice');
+  el.closest('.modal-sheet').scrollTop=0;
+}
+
+/* Rutina del día. Una marca por gato, recordatorio, fecha local y hora programada.
+   Los avisos globales solo se consideran hechos cuando se han marcado para todos. */
+function todayChecks(){
+  const data = load(LS.checks,null);
+  return data?.day === isoToday() ? data : {day:isoToday(),done:{}};
+}
+function careKey(catId,r,h){ return JSON.stringify([catId,r.id,h]); }
+function alarmComplete(r,h,checks){
+  const cats = r.catId ? [r.catId] : gatos.map(c=>c.id);
+  return cats.length>0 && cats.every(id=>checks.done[careKey(id,r,h)]);
+}
+function setCareDone(catId,r,h,done){
+  const checks = todayChecks();
+  const key = careKey(catId,r,h);
+  if(done) checks.done[key] = Date.now();
+  else delete checks.done[key];
+  try { localStorage.setItem(LS.checks,JSON.stringify(checks)); }
+  catch { toast(tr('No se pudo guardar. Revisa el espacio disponible.','Could not save. Check device storage.')); }
+  renderToday();
+}
+function renderChecklist(cat,slots,checks){
+  const el = document.getElementById('daily-care');
+  if(!cat){ el.replaceChildren(); return; }
+  const count = slots.filter(s=>s.done).length;
+  const heading = tr('Cuidados de hoy','Today’s care');
+  const label = slots.length ? count+' / '+slots.length : '';
+  el.innerHTML = `<div class="section-head"><div class="section-title">${heading}</div>
+    <strong class="care-count" aria-live="polite">${label}</strong></div>
+    <div class="card day-list">
+      ${slots.length ? `<progress value="${count}" max="${slots.length}" aria-label="${heading}"></progress>` : ''}
+      ${slots.map(({r,h,done},index)=>{
+        const when = done && new Date(done);
+        const stamp = done ? tr('Hecho','Done')+' · '+pad2(when.getHours())+':'+pad2(when.getMinutes()) : h;
+        return `<label class="day-task">
+          <input type="checkbox" data-index="${index}" ${done?'checked':''}>
+          <span>${esc(remTitle(r))}${done?' · '+esc(h):''}</span><small>${esc(stamp)}</small>
+        </label>`;
+      }).join('')}
+      ${!slots.length ? `<p>${tr('Sin tareas para hoy. Puedes añadir una rutina diaria con agua, comida, arenero y juego.','Nothing scheduled today. Add a daily routine for water, meals, litter and play.')}</p>
+        <button class="btn btn-primary btn-w" onclick="addRoutine()">${tr('Añadir rutina sin alarmas','Add routine without alarms')}</button>` :
+        `<p>${tr('Las marcas de hoy se guardan en este dispositivo. Los avisos push siguen programados.','Today’s checks are saved on this device. Push notifications stay scheduled.')}</p>`}
+    </div>`;
+  el.onchange = event=>{
+    const input=event.target;
+    const slot=slots[Number(input.dataset.index)];
+    if(!slot || cat.id!==currentCat || checks.day!==isoToday()) return renderToday();
+    setCareDone(cat.id,slot.r,slot.h,input.checked);
+    el.querySelectorAll('input')[Number(input.dataset.index)]?.focus({preventScroll:true});
+  };
+}
+function addRoutine(){
+  if(!catById(currentCat)) return;
+  const base = Date.now();
+  const tasks = [
+    ['💧','water','08:00'],['🍽️','appetite','09:00'],
+    ['🧹','litter','18:00'],['🧶','play','19:00']
+  ];
+  tasks.forEach(([ico,key,time],i)=>{
+    const k='rem.'+key;
+    if(recordatorios.some(r=>r.k===k && (!r.catId || r.catId===currentCat))) return;
+    recordatorios.push(touch({id:'r'+base+'_'+i,catId:currentCat,k,ico,title:t(k),time,
+      freq:'daily',times:[],days:[],date:isoToday(),on:true,alarm:0}));
+  });
+  save(LS.rem,recordatorios);
+  scheduleSync();
+  renderReminders();
+  if(!recordatorios.some(r=>r.on && (!r.catId || r.catId===currentCat) && remOccursOn(r,new Date()))){
+    document.getElementById('manage-rem').open=true;
+    toast(tr('Activa tus tareas en Recordatorios.','Enable your tasks under Reminders.'));
+  }
+}
+
+function openUrgent(){
+  const phone = settings.emergencyPhone || '';
+  const area = document.getElementById('urgent-body');
+  area.innerHTML = `
+    <div class="urgent-note"><b>${tr('Acude a urgencias veterinarias de inmediato','Seek emergency veterinary care now')}</b>
+    <ul>
+      <li>${tr('Respira con dificultad o con la boca abierta.','Laboured or open-mouth breathing.')}</li>
+      <li>${tr('Intenta orinar y apenas salen gotas o no sale nada.','Straining to urinate with little or no urine.')}</li>
+      <li>${tr('Se desploma, convulsiona o sangra abundantemente.','Collapse, seizures or heavy bleeding.')}</li>
+      <li>${tr('Posible intoxicación, incluso sin síntomas.','Possible poisoning, even without symptoms.')}</li>
+    </ul></div>
+    ${phone && /^\+?\d{5,15}$/.test(phone) ? `<a class="btn btn-primary btn-w" href="tel:${phone}">${tr('Llamar','Call')} · ${phone}</a>` : ''}
+    <p>${tr('Llama a la clínica de camino. Si sospechas una intoxicación, lleva el envase o una foto. No provoques el vómito ni le des medicamentos por tu cuenta.','Call the clinic on the way. For suspected poisoning bring the packaging or a photo. Do not induce vomiting or give medication without veterinary advice.')}</p>
+    <p>${tr('La lista no cubre todas las urgencias. Ante la duda, llama a un veterinario.','This list is not exhaustive. If in doubt, call a vet.')}</p>
+    <form class="form-group">
+      <label for="urgent-number">${tr('Teléfono de urgencias de tu clínica','Your emergency vet number')}</label>
+      <input id="urgent-number" type="tel" autocomplete="off" maxlength="28" value="${esc(phone)}">
+      <button class="btn btn-ghost btn-w">${t('btn.save')}</button>
+    </form>`;
+  area.querySelector('form').onsubmit = e=>{
+    e.preventDefault();
+    const number = document.getElementById('urgent-number').value.replace(/[() .-]/g,'');
+    if(number && !/^\+?\d{5,15}$/.test(number)) return toast(tr('Revisa el teléfono','Check the phone number'));
+    settings.emergencyPhone = number;
+    save(LS.set,settings);
+    openUrgent();
+    toast(tr('Teléfono actualizado','Phone number updated'));
+  };
+  openModal('modal-urgent');
+  area.closest('.modal-sheet').scrollTop=0;
+}
+function urgentSymptoms(syms){
+  return syms?.some(s=>['Respira raro','Breathing oddly','Esfuerzo al orinar','Straining to urinate','Maúlla al hacer pis','Crying when peeing'].includes(s));
+}
+function updateSymptomWarning(){
+  const warning=document.getElementById('sym-warning');
+  warning.hidden = !urgentSymptoms(selectedSymptoms);
+  warning.textContent=tr('Si respira con dificultad o intenta orinar sin conseguirlo, acude ya a urgencias. Ver señales urgentes ›','If breathing is difficult or your cat cannot pass urine, seek emergency care now. See warning signs ›');
+}
+
 function renderToday(){
-  const c = catById(currentCat), now = new Date();
-  const time = pad2(now.getHours())+':'+pad2(now.getMinutes());
-  const next = recordatorios.filter(r => r.alarm && (!r.catId || r.catId === currentCat) && remOccursOn(r,now))
-    .flatMap(r => remTimes(r).filter(h => h >= time).map(h => ({h,r})))
-    .sort((a,b) => a.h.localeCompare(b.h))[0];
+  const c=catById(currentCat), now=new Date();
+  const time=pad2(now.getHours())+':'+pad2(now.getMinutes());
+  const checks=todayChecks();
+  const slots=recordatorios.filter(r=>(!r.catId || r.catId===currentCat) && remOccursOn(r,now))
+    .flatMap(r=>[...new Set(remTimes(r))].map(h=>({h,r,done:checks.done[careKey(currentCat,r,h)]})))
+    .sort((a,b)=>a.h.localeCompare(b.h));
+  renderChecklist(c,slots,checks);
+  const next=slots.find(s=>!s.done && s.r.alarm && s.h>=time);
+  const breed=BREED_BY_ID[c?.breed];
+  document.getElementById('guide-summary').textContent=c ?
+    [stageInfo(stageOf(c))[0],breed && breedName(breed),c.conditions?.length ? tr('Salud','Health')+' · '+c.conditions.length:''].filter(Boolean).join(' · ') :
+    tr('Explora por edad, raza y salud','Explore by age, breed and health');
   document.getElementById('hero-month').textContent = now.toLocaleDateString(tr('es-ES','en-GB'),{weekday:'short',day:'numeric',month:'long'});
   document.getElementById('hero-name').textContent = c ? c.name : t('home.hello');
-  document.getElementById('hero-sub').textContent = next ? tr('Próximo aviso','Up next')+' · '+next.h+'\n'+remTitle(next.r) : tr('Sin más avisos para hoy','No more reminders today');
+  document.getElementById('hero-sub').textContent = !c ? tr('Añade a tu gato para personalizar su cuidado','Add your cat for tailored care') :
+    slots.length && slots.every(s=>s.done) ? tr('Cuidados de hoy completados','Today’s care is complete') : next ? tr('Próximo aviso','Up next')+' · '+next.h+'\n'+remTitle(next.r) : tr('Sin más avisos para hoy','No more reminders today');
   const img = document.querySelector('#portrait img');
   img.hidden = !c?.photo;
   document.querySelector('#portrait svg').style.display = c?.photo ? 'none' : '';
@@ -2892,7 +3180,7 @@ function renderShortcuts(){
     ['scale',tr('Peso','Weight'),'gatos.length ? openQuickWeight() : newCat()'],
     ['calendar',tr('Agenda','Calendar'),'openAgenda()'],
     ['bell',tr('Aviso','Reminder'),'newReminder()'],
-    ['star','Premium','openPlan()']
+    ['emergency',tr('Urgencias','Urgent'),'openUrgent()']
   ].map(([id,label,action]) => '<button onclick="'+action+'">'+icon(id)+label+'</button>').join('');
   const settingsButton = document.getElementById('settings-button');
   settingsButton.textContent = '⚙️';
@@ -2901,9 +3189,8 @@ function renderShortcuts(){
   renderPlan();
 }
 function openReminderList(){
-  if(premium) return openAgenda();
   document.querySelector('#nav .nb').click();
-  document.getElementById('home-reminders').scrollIntoView();
+  document.getElementById(currentCat?'daily-care':'manage-rem').scrollIntoView();
 }
 function openAgenda(){
   if(!premium) return openPlan();
@@ -3197,6 +3484,7 @@ function newReminder(){
   renderWeekdayPicker();
   onRemFreqChange();
   openModal('modal-reminder');
+  document.getElementById('rm-cat').value=currentCat || '';
 }
 function editReminder(id){
   const r = recordatorios.find(x => x.id === id);
@@ -3214,7 +3502,7 @@ function editReminder(id){
   renderWeekdayPicker();
   onRemFreqChange();
   openModal('modal-reminder');
-  setTimeout(() => { const s = document.getElementById('rm-cat'); if(s) s.value = r.catId || ''; }, 30);
+  document.getElementById('rm-cat').value=r.catId || '';
 }
 let remDays = [];
 function renderWeekdayPicker(){
@@ -3240,9 +3528,10 @@ function saveReminder(){
   const title = (document.getElementById('rm-title').value || '').trim();
   if(!title) return alert(t('alert.need_title'));
   const freq = document.getElementById('rm-freq').value;
-  const times = (document.getElementById('rm-times').value || '')
-    .split(',').map(x => x.trim()).filter(x => /^\d{1,2}:\d{2}$/.test(x))
-    .map(x => x.length === 4 ? '0'+x : x);
+  const times = [...new Set(document.getElementById('rm-times').value.split(',').map(x=>x.trim().padStart(5,'0')))];
+  if(freq==='times' && times.some(h=>!/^([01]\d|2[0-3]):[0-5]\d$/.test(h))){
+    return alert(tr('Usa horas válidas, por ejemplo 08:00, 19:30.','Enter valid times, e.g. 08:00, 19:30.'));
+  }
   const id = document.getElementById('rm-id').value;
   const data = {
     ico: (document.getElementById('rm-ico').value || '🔔').trim() || '🔔',
@@ -3351,13 +3640,14 @@ function checkAlarms(){
   const now = new Date();
   const iso = isoOf(now);
   const nowMin = now.getHours()*60 + now.getMinutes();
+  const checks=todayChecks();
 
   /* 1. Posposiciones vencidas */
   const stillSnoozed = [];
   snoozes.forEach(s => {
     if(s.at <= Date.now()){
       const r = recordatorios.find(x => x.id === s.remId);
-      if(r && r.on) alarmQueue.push({rem:r, time:s.time, key:s.key});
+      if(r && r.on && !alarmComplete(r,s.time,checks)) alarmQueue.push({rem:r, time:s.time, key:s.key});
     } else stillSnoozed.push(s);
   });
   if(stillSnoozed.length !== snoozes.length){ snoozes = stillSnoozed; save('cht_snoozes', snoozes); }
@@ -3372,7 +3662,7 @@ function checkAlarms(){
       const delta = nowMin - due;
       if(delta < 0 || delta > 45) return;           // ventana de 45 minutos
       const key = r.id + '|' + iso + '|' + tm;
-      if(firedLog[key]) return;
+      if(firedLog[key] || alarmComplete(r,tm,checks)) return;
       firedLog[key] = Date.now();
       alarmQueue.push({rem:r, time:tm, key:key});
     });
@@ -3392,6 +3682,17 @@ function showNextAlarm(){
   if('Notification' in window && Notification.permission === 'granted'){
     try { new Notification((a.rem.ico || '🔔') + ' ' + remTitle(a.rem), {body: t('notif.body',{title:remTitle(a.rem)}), tag:a.key}); } catch(e){}
   }
+}
+function completeAlarm(){
+  const a=activeAlarm;
+  if(!a) return;
+  const catId=a.rem.catId || (gatos.length===1 ? gatos[0].id : null);
+  if(catId && a.key.startsWith(a.rem.id+'|'+isoToday()+'|')) setCareDone(catId,a.rem,a.time,true);
+  else if(!catId && gatos.length>1){
+    openReminderList();
+    toast(tr('Marca la tarea en la ficha de cada gato.','Check off the task for each cat.'));
+  }
+  dismissAlarm();
 }
 function dismissAlarm(){
   document.getElementById('modal-alarm').classList.remove('open');
@@ -3540,6 +3841,7 @@ function showBreedDetail(id){
         </div>
       </div>
     </div>
+    <button class="guide-link" onclick="openAdvice('${b.id}')"><span>${t('guide.title')}</span></button>
     <div class="sp-stats">
       <div class="sp-stat"><div class="sp-stat-val">${wMin}–${wMax} kg</div><div class="sp-stat-key">${t('sp.weight')}</div></div>
       <div class="sp-stat"><div class="sp-stat-val">${b.len[0]}–${b.len[1]} cm</div><div class="sp-stat-key">${t('sp.length')}</div></div>
@@ -3595,7 +3897,12 @@ function renderBreedSelect(){
 /* ═══════════════════════════════════════
    PANEL: ALIMENTACIÓN
    ═══════════════════════════════════════ */
+function isClinicalDiet(f){
+  return f.clinical === true;
+}
+function foodGroup(f){ return isClinicalDiet(f) ? 'clinical' : f.apto; }
 function foodStatus(f){
+  if(isClinicalDiet(f)) return {chip:'chip-yellow',label:tr('Con pauta veterinaria','Vet guidance required')};
   if(f.apto === 'Sí')        return {chip:'chip-green',  label:'✅ ' + t('chip.apt')};
   if(f.apto === 'Ocasional') return {chip:'chip-yellow', label:'⚠️ ' + t('chip.occ')};
   if(f.apto === 'Tóxico')    return {chip:'chip-toxic',  label:'☠️ ' + t('chip.toxic')};
@@ -3632,7 +3939,8 @@ function updateFoodCounts(){
   const set = (id, v) => { const e = document.getElementById(id); if(e) e.textContent = v; };
   set('cnt-pienso', by('Pienso')); set('cnt-humedo', by('Húmedo')); set('cnt-carne', by('Carne y pescado'));
   set('cnt-vegetal', by('Vegetal')); set('cnt-lacteo', by('Lácteos y huevo')); set('cnt-snack', by('Snacks y suplementos'));
-  set('cnt-si', FOODS.filter(f => f.apto === 'Sí').length);
+  set('cnt-si', FOODS.filter(f => foodGroup(f) === 'Sí').length);
+  set('cnt-clinical', FOODS.filter(isClinicalDiet).length);
   set('cnt-occ', FOODS.filter(f => f.apto === 'Ocasional').length);
   set('cnt-no', FOODS.filter(f => f.apto === 'No').length);
   set('cnt-tox', FOODS.filter(f => f.apto === 'Tóxico').length);
@@ -3640,7 +3948,7 @@ function updateFoodCounts(){
 function renderFoods(){
   const q = (document.getElementById('food-search')?.value || '').toLowerCase().trim();
   let list = FOODS;
-  if(foodFilter !== 'all') list = list.filter(f => f.apto === foodFilter);
+  if(foodFilter !== 'all') list = list.filter(f => foodGroup(f) === foodFilter);
   if(foodCat !== 'all') list = list.filter(f => f.cat === foodCat);
   if(q) list = list.filter(f => (f.name + ' ' + (f.en||'') + ' ' + f.notes + ' ' + f.cat).toLowerCase().indexOf(q) >= 0);
   const cnt = document.getElementById('food-count');
@@ -3653,7 +3961,7 @@ function renderFoods(){
   el.innerHTML = list.map(f => {
     const st = foodStatus(f);
     const bad = (f.apto === 'No' || f.apto === 'Tóxico');
-    const hasAz = f.az && !bad;
+    const hasAz = f.az && !bad && !isClinicalDiet(f);
     return `<div class="fi2${f.apto === 'No' ? ' fi2-no' : ''}${f.apto === 'Tóxico' ? ' fi2-tox' : ''}" onclick="showFoodDetail('${esc(f.name).replace(/'/g,'&#39;')}')">
       <div class="fi2-emoji fi2-emoji-${f.apto === 'Tóxico' ? 'toxico' : foodCatClass(f.cat)}">
         ${f.e}${bad ? '<div class="fi2-no-badge">✕</div>' : ''}
@@ -3685,13 +3993,15 @@ function showFoodDetail(name){
      </div>
      <div class="food-detail-grid">
        <div class="fd-stat"><div class="fd-stat-val">${esc(protLabel(f.prot))}</div><div class="fd-stat-key">🥩 ${t('fd.protein')}</div></div>
-       <div class="fd-stat"><div class="fd-stat-val">${esc(aptoLabel(f.apto))}</div><div class="fd-stat-key">${t('fd.status')}</div></div>
+       <div class="fd-stat"><div class="fd-stat-val">${esc(isClinicalDiet(f) ? st.label : aptoLabel(f.apto))}</div><div class="fd-stat-key">${t('fd.status')}</div></div>
      </div>
      <div style="background:var(--tint);border-radius:10px;padding:12px;margin-bottom:12px;font-size:13px;color:var(--muted);line-height:1.6">${esc(f.notes)}</div>` +
     (f.apto === 'Tóxico'
       ? `<div style="background:#1f1f1f;border-radius:12px;padding:14px;font-size:13px;color:#fff;font-weight:600;text-align:center;line-height:1.5">${t('fd.toxic_warn')}</div>`
       : f.apto === 'No'
         ? `<div style="background:#fee2e2;border-radius:12px;padding:13px;font-size:13px;color:#991b1b;font-weight:600;text-align:center;line-height:1.5">⛔ ${t('fd.not_rec')}</div>`
+        : isClinicalDiet(f)
+          ? `<div class="note-box">${t('guide.info')}</div>`
         : f.az
           ? `<a href="${amazonUrl(f.az)}" target="_blank" rel="noopener" class="btn btn-amazon btn-w" style="text-decoration:none;display:block;text-align:center">🛒 ${t('btn.buy_amazon')}</a>`
           : `<div style="background:var(--tint);border-radius:12px;padding:12px;font-size:12px;color:var(--g1);text-align:center">✅ ${t('fd.local')}</div>`);
@@ -3699,10 +4009,15 @@ function showFoodDetail(name){
 }
 
 /* ── Calculadora de ración ── */
+function needsFeedingPlan(c){ return stageOf(c)==='baby' || !!c?.conditions?.length; }
 function openRationCalc(){
   const c = catById(currentCat);
-  if(c && c.weight) document.getElementById('rc-weight').value = c.weight;
-  if(c) document.getElementById('rc-state').value = c.neutered ? '1.2' : '1.4';
+  const months=ageMonths(c);
+  document.getElementById('rc-result').replaceChildren();
+  document.getElementById('rc-fields').hidden = needsFeedingPlan(c);
+  if(needsFeedingPlan(c)) calcRation();
+  document.getElementById('rc-weight').value = c?.weight || '';
+  document.getElementById('rc-state').value = months!==null && months<12 ? (months<4 ? '2.5':'2.0') : c?.neutered ? '1.2' : '1.4';
   if(!document.getElementById('rc-dry').value) document.getElementById('rc-dry').value = 380;
   if(!document.getElementById('rc-wet').value) document.getElementById('rc-wet').value = 80;
   openModal('modal-ration');
@@ -3716,6 +4031,11 @@ function calcRation(){
   if(isNaN(pct)) pct = 30;
   pct = Math.min(100, Math.max(0, pct));
   const out = document.getElementById('rc-result');
+  const profile=catById(currentCat);
+  if(needsFeedingPlan(profile)){
+    out.innerHTML='<div class="note-box">'+tr('La calculadora general no contempla la lactancia ni condiciones clínicas. Consulta la ración con tu veterinario.','This general calculator does not account for nursing kittens or medical conditions. Ask your vet for a feeding plan.')+`</div><button class="btn btn-ghost btn-w" onclick="closeModalById('modal-ration');openAdvice()">${t('guide.title')}</button>`;
+    return;
+  }
   if(!w || w <= 0){
     out.innerHTML = '<div class="result-box">' + (currentLang === 'es' ? 'Introduce el peso del gato.' : 'Enter the weight of the cat.') + '</div>';
     return;
@@ -3727,7 +4047,7 @@ function calcRation(){
   const gWet = kcalWetPart / kcalWet * 100;
   const water = Math.round(w * 50);
   out.innerHTML = `<div class="result-box">
-    <div class="result-lbl">${currentLang==='es'?'Necesidad energética diaria':'Daily energy requirement'}</div>
+    <div class="result-lbl">${currentLang==='es'?'Estimación energética diaria':'Estimated daily energy needs'}</div>
     <div class="result-big">${Math.round(der)} kcal<span style="font-size:13px;color:var(--muted)">/${currentLang==='es'?'día':'day'}</span></div>
     <div style="margin-top:10px">
       <div class="result-row"><span>🥫 ${currentLang==='es'?'Pienso seco':'Dry food'} (${Math.round(100-pct)}%)</span><strong>${Math.round(gDry)} g</strong></div>
@@ -3744,9 +4064,8 @@ function calcRation(){
    ═══════════════════════════════════════ */
 function catAgeYears(c){
   if(!c || !c.birth) return null;
-  const b = parseISO(c.birth);
-  if(!b) return null;
-  return (Date.now() - b.getTime()) / (365.25*24*3600*1000);
+  const m=ageMonths(c);
+  return m===null ? null : m/12;
 }
 function humanAge(y){
   if(y === null) return '—';
@@ -3755,6 +4074,7 @@ function humanAge(y){
   return Math.round(24 + (y-2)*4);
 }
 function idealRange(c){
+  if((ageMonths(c) ?? 0)<12) return null;
   const b = BREED_BY_ID[c && c.breed] || BREED_BY_ID.europeo;
   if(!b) return null;
   if(c && c.sex === 'M') return {min:b.wM[0], max:b.wM[1], breed:b};
@@ -3877,7 +4197,11 @@ function renderBodyCondition(){
   const last = logs.length ? logs[logs.length-1] : null;
   const w = last ? last.peso : c.weight;
   const range = idealRange(c);
-  if(!w || !range){
+  if(!range){
+    el.innerHTML='<div class="note-box">'+esc(stageInfo(stageOf(c))[1])+'</div>';
+    return;
+  }
+  if(!w){
     el.innerHTML = `<div class="bc-card bc-empty" style="margin:0 14px 12px">
       <div class="bc-icon">📏</div>
       <div><div class="bc-title">${t('bc.empty_title')}</div><div class="bc-hint">${t('bc.empty_hint')}</div></div>
@@ -3927,7 +4251,7 @@ function renderConditionTips(){
     </div>
     <div class="care-cat-body">
       ${list.map(id => {
-        const k = COND_BY_ID[id];
+        const k = Object.hasOwn(COND_BY_ID,id) ? COND_BY_ID[id] : null;
         return `<div class="care-item">
           <div class="care-item-ico">${condIcon(id)}</div>
           <div><div class="care-item-label">${esc(condLabel(id))}</div>
@@ -3943,13 +4267,13 @@ function renderConditionTips(){
 function buildVetFindings(c){
   const F = [];   // {lvl:'alert'|'warn'|'ok', txt}
   const logs = weightLogs(c.id);
-  if(!logs.length && !c.weight) return null;
+  if(!logs.length && !c.weight && !catRecords(c.id).length && !c.conditions?.length) return null;
   const w = logs.length ? logs[logs.length-1].peso : c.weight;
   const range = idealRange(c);
   const age = catAgeYears(c);
   const ES = currentLang === 'es';
 
-  if(range){
+  if(range && w>0){
     if(w > range.max * 1.2) F.push({lvl:'alert', txt: ES ? `Peso ${num(w,2)} kg: más de un 20 % por encima del rango de su raza (${range.min}-${range.max} kg). La obesidad felina requiere un plan de pérdida supervisado.` : `Weight ${num(w,2)} kg: over 20 % above the breed range (${range.min}-${range.max} kg). Feline obesity needs a supervised weight-loss plan.`});
     else if(w > range.max) F.push({lvl:'warn', txt: ES ? `Peso ${num(w,2)} kg: por encima del rango de la raza (${range.min}-${range.max} kg). Ajusta la ración y aumenta el juego diario.` : `Weight ${num(w,2)} kg: above the breed range (${range.min}-${range.max} kg). Adjust the portion and add daily play.`});
     else if(w < range.min * 0.92) F.push({lvl:'alert', txt: ES ? `Peso ${num(w,2)} kg: claramente por debajo del rango (${range.min}-${range.max} kg). Conviene descartar parásitos, problemas dentales o hipertiroidismo.` : `Weight ${num(w,2)} kg: clearly below range (${range.min}-${range.max} kg). Rule out parasites, dental disease or hyperthyroidism.`});
@@ -3958,10 +4282,10 @@ function buildVetFindings(c){
   /* Tendencia de peso */
   const now = new Date();
   const ref35 = logs.filter(l => (now - parseISO(l.date))/86400000 >= 20 && (now - parseISO(l.date))/86400000 <= 60).slice(-1)[0];
-  if(ref35 && ref35.peso){
+  if(w>0 && ref35 && ref35.peso){
     const ch = (w - ref35.peso) / ref35.peso * 100;
     if(ch <= -5) F.push({lvl:'alert', txt: ES ? `Ha perdido un ${num(Math.abs(ch),1)} % del peso en el último mes. Una pérdida superior al 5 % sin dieta es motivo de consulta veterinaria.` : `Lost ${num(Math.abs(ch),1)} % of body weight in the last month. Any loss over 5 % without dieting warrants a vet visit.`});
-    else if(ch >= 8) F.push({lvl:'warn', txt: ES ? `Ha ganado un ${num(ch,1)} % de peso en el último mes. Revisa la ración y el tipo de alimento.` : `Gained ${num(ch,1)} % in the last month. Review portion size and food type.`});
+    else if(range && ch >= 8) F.push({lvl:'warn', txt: ES ? `Ha ganado un ${num(ch,1)} % de peso en el último mes. Revisa la ración y el tipo de alimento.` : `Gained ${num(ch,1)} % in the last month. Review portion size and food type.`});
   }
   /* BCS */
   const bcsLog = catRecords(c.id).filter(h => h.bcs).sort((a,b) => parseISO(b.date) - parseISO(a.date))[0];
@@ -3991,8 +4315,10 @@ function buildVetFindings(c){
   else if(dDew === null) F.push({lvl:'warn', txt: ES ? 'Sin antiparasitarios registrados.' : 'No deworming recorded.'});
   /* Síntomas */
   const syms = catRecords(c.id).filter(h => h.type === 'sintoma');
-  const recentSyms = syms.filter(h => daysSince(h.date) <= 30);
-  const severe = syms.filter(h => h.sev === 'grave' && daysSince(h.date) <= 21);
+  const recentSyms = syms.filter(h => daysSince(h.date)>=0 && daysSince(h.date)<=30);
+  if(recentSyms.some(h=>daysSince(h.date)<=1 && urgentSymptoms(h.syms)))
+    F.push({lvl:'alert',txt:tr('Si le cuesta respirar o intenta orinar sin conseguirlo, acude ya a urgencias.','Seek emergency care now for difficulty breathing or inability to pass urine.')});
+  const severe = recentSyms.filter(h => h.sev === 'grave' && daysSince(h.date) <= 21);
   if(severe.length) F.push({lvl:'alert', txt: ES ? `Hay ${severe.length} registro(s) de malestar GRAVE en las últimas 3 semanas. Si no has ido aún, acude al veterinario.` : `${severe.length} SEVERE symptom log(s) in the last 3 weeks. If you haven't already, see a vet.`});
   else if(recentSyms.length >= 3) F.push({lvl:'warn', txt: ES ? `${recentSyms.length} registros de malestar en el último mes. Un patrón repetido merece consulta.` : `${recentSyms.length} symptom logs in the last month. A repeating pattern is worth a consultation.`});
   /* Problemas crónicos declarados */
@@ -4103,6 +4429,7 @@ const SYMPTOMS = [
 ];
 let selectedSymptoms = [];
 function renderSymptomChips(){
+  updateSymptomWarning();
   const el = document.getElementById('h-sym-chips');
   if(!el) return;
   el.innerHTML = SYMPTOMS.map((s,i) => {
@@ -4115,6 +4442,7 @@ function toggleSymptom(i, btn){
   const k = selectedSymptoms.indexOf(label);
   if(k >= 0) selectedSymptoms.splice(k,1); else selectedSymptoms.push(label);
   btn.classList.toggle('active');
+  updateSymptomWarning();
 }
 function renderBcsScale(){
   const el = document.getElementById('h-bcs-scale');
@@ -4274,8 +4602,8 @@ const CONDITIONS = [
   tip:{es:'Prioriza la comida húmeda y la dieta renal pautada, ten agua fresca en varios puntos y repite analítica y tensión cada 3-6 meses.',
        en:'Prioritise wet food and the prescribed renal diet, keep fresh water in several spots, and repeat blood work and blood pressure every 3-6 months.'}},
  {id:'urinario',ico:'💎', es:'Piedras o cristales urinarios', en:'Urinary stones or crystals',
-  tip:{es:'La hidratación es el tratamiento: sube el porcentaje de húmedo y pon una fuente de agua. Vigila si hace esfuerzos al orinar; en un macho, no poder orinar es una urgencia vital.',
-       en:'Hydration is the treatment: increase wet food and add a water fountain. Watch for straining; in a male, being unable to urinate is a life-threatening emergency.'}},
+  tip:{es:'Favorece la hidratación según la pauta veterinaria. En cualquier gato, no poder orinar es una urgencia vital.',
+       en:'Encourage hydration as advised by your vet. In any cat, being unable to urinate is a life-threatening emergency.'}},
  {id:'cistitis',ico:'😿', es:'Cistitis idiopática (FLUTD)', en:'Idiopathic cystitis (FLUTD)',
   tip:{es:'Es una enfermedad muy ligada al estrés. Añade areneros, alturas y escondites, mantén las rutinas y valora un difusor de feromonas.',
        en:'Strongly stress-linked. Add litter boxes, height and hiding spots, keep routines stable and consider a pheromone diffuser.'}},
@@ -4283,8 +4611,8 @@ const CONDITIONS = [
   tip:{es:'Elimina del hogar humo, ambientadores, velas, aerosoles y arena con mucho polvo. Usa arena sin perfume y de bajo polvo, y ten el inhalador siempre localizado.',
        en:'Remove smoke, air fresheners, candles, sprays and dusty litter. Use unscented low-dust litter and always know where the inhaler is.'}},
  {id:'diabetes',ico:'🩸', es:'Diabetes', en:'Diabetes',
-  tip:{es:'Horarios de comida y de insulina fijos, dieta alta en proteína y baja en hidratos, y control estricto del peso. Aprende a reconocer una hipoglucemia.',
-       en:'Fixed meal and insulin times, high-protein low-carb diet and strict weight control. Learn to recognise hypoglycaemia.'}},
+  tip:{es:'Respeta el plan veterinario de comidas y de insulina. Aprende a reconocer una hipoglucemia.',
+       en:'Follow the prescribed meal and insulin plan. Learn to recognise hypoglycaemia.'}},
  {id:'tiroides',ico:'🦋', es:'Hipertiroidismo', en:'Hyperthyroidism',
   tip:{es:'Pésalo cada mes: adelgazar comiendo mucho es la señal típica de descontrol. Requiere analíticas periódicas de T4.',
        en:'Weigh monthly: losing weight while eating a lot is the classic sign of poor control. Needs periodic T4 blood tests.'}},
@@ -4298,8 +4626,8 @@ const CONDITIONS = [
   tip:{es:'Mantén la dieta de eliminación a rajatabla: ni un premio, ni restos, ni pasta de malta sin comprobar el ingrediente.',
        en:'Keep the elimination diet strictly: no treats, no leftovers, no malt paste without checking the ingredient.'}},
  {id:'dermatitis', ico:'🩹', es:'Alergia de piel o dermatitis', en:'Skin allergy or dermatitis',
-  tip:{es:'Antiparasitario al día (la alergia a la pulga es la causa más común) y omega-3 en la dieta. Anota los brotes para detectar el patrón.',
-       en:'Keep flea control up to date (flea allergy is the commonest cause) and add omega-3. Log flare-ups to spot the pattern.'}},
+  tip:{es:'Mantén al día la prevención de pulgas y consulta antes de añadir suplementos. Anota los brotes para detectar el patrón.',
+       en:'Keep flea control up to date and ask before adding supplements. Log flare-ups to spot the pattern.'}},
  {id:'digestivo', ico:'🌀', es:'Problema digestivo crónico (EII)', en:'Chronic digestive disease (IBD)',
   tip:{es:'Cambios de alimento muy lentos, dieta constante y registro de cada vómito o diarrea para que el veterinario vea la evolución real.',
        en:'Change food very gradually, keep the diet constant and log every vomit or diarrhoea so your vet sees the real trend.'}},
@@ -4307,8 +4635,8 @@ const CONDITIONS = [
   tip:{es:'Revisión de boca cada 6 meses. Si come ladeando la cabeza, babea o deja caer la comida, tiene dolor aunque siga comiendo.',
        en:'Mouth check every 6 months. Eating with the head tilted, drooling or dropping food means pain, even if they keep eating.'}},
  {id:'obesidad',ico:'⚖️', es:'Obesidad', en:'Obesity',
-  tip:{es:'Nunca lo pongas a dieta por tu cuenta: una pérdida brusca puede causar lipidosis hepática. Objetivo seguro: 0,5-1 % del peso por semana.',
-       en:'Never crash-diet a cat: rapid loss can cause hepatic lipidosis. Safe target: 0.5-1 % of body weight per week.'}},
+  tip:{es:'Una pérdida brusca puede causar lipidosis hepática. Acuerda con el veterinario un objetivo y un ritmo seguro.',
+       en:'Rapid loss can cause hepatic lipidosis. Agree a safe target and pace with your vet.'}},
  {id:'fiv_felv',ico:'🛡️', es:'FIV o leucemia felina (FeLV)', en:'FIV or feline leukaemia (FeLV)',
   tip:{es:'Vida estrictamente de interior, revisiones cada 6 meses y consulta rápida ante cualquier infección: su sistema inmunitario responde peor.',
        en:'Strictly indoor life, check-ups every 6 months and a quick visit at any infection: their immune system copes worse.'}},
@@ -4316,8 +4644,8 @@ const CONDITIONS = [
   tip:{es:'Anota fecha, duración y aspecto de cada crisis. Medicación siempre a la misma hora. Una crisis de más de 5 minutos es una urgencia.',
        en:'Log the date, length and look of every seizure. Give medication at the same time daily. A seizure over 5 minutes is an emergency.'}},
  {id:'ojos',    ico:'👁️', es:'Problema ocular crónico', en:'Chronic eye problem',
-  tip:{es:'Limpieza diaria con suero fisiológico y gasa distinta para cada ojo. En brotes de herpesvirus, la L-lisina puede ayudar si te la pauta el veterinario.',
-       en:'Clean daily with saline and a separate gauze for each eye. In herpesvirus flare-ups, L-lysine may help if your vet prescribes it.'}},
+  tip:{es:'Limpieza diaria con suero fisiológico y gasa distinta para cada ojo. Si mantiene el ojo cerrado o parece dolerle, consulta de inmediato.',
+       en:'Clean daily with saline and a separate gauze for each eye. Seek prompt care if the eye is held shut or appears painful.'}},
  {id:'estrenimiento',ico:'🚽', es:'Estreñimiento crónico', en:'Chronic constipation',
   tip:{es:'Más agua y más comida húmeda, fibra según pauta y arenero siempre limpio. Si pasa 48 h sin defecar, consulta.',
        en:'More water and wet food, fibre as prescribed and a spotless litter box. If 48 h pass with no stool, see your vet.'}},
@@ -4328,7 +4656,7 @@ const CONDITIONS = [
 const COND_BY_ID = {};
 CONDITIONS.forEach(c => COND_BY_ID[c.id] = c);
 function condLabel(id){
-  const c = COND_BY_ID[id];
+  const c = Object.hasOwn(COND_BY_ID,id) ? COND_BY_ID[id] : null;
   return c ? (currentLang === 'en' ? c.en : c.es) : id;   /* si no está en la lista, es un texto libre del usuario */
 }
 function condIcon(id){ const c = COND_BY_ID[id]; return c ? c.ico : '📌'; }
@@ -4392,39 +4720,36 @@ function wzBreedInfo(){
   if(!b || !el) return;
   const ES = currentLang === 'es';
   el.innerHTML = `${b.emoji} <strong>${esc(breedName(b))}</strong> · ${esc(breedOrigin(b))}<br/>
-    ⚖️ ${ES ? 'Peso sano' : 'Healthy weight'}: ♂ ${b.wM[0]}–${b.wM[1]} kg · ♀ ${b.wF[0]}–${b.wF[1]} kg<br/>
+    ⚖️ ${ES ? 'Peso adulto orientativo' : 'Typical adult weight'}: ♂ ${b.wM[0]}–${b.wM[1]} kg · ♀ ${b.wF[0]}–${b.wF[1]} kg<br/>
     🩺 ${esc(b.health.split('.')[0])}.`;
 }
 function wzAgeFromDate(){
-  const v = document.getElementById('ac-birth').value;
-  if(!v) return;
-  const months = Math.max(0, Math.round((Date.now() - parseISO(v).getTime()) / (30.44*86400000)));
-  document.getElementById('ac-age-y').value = Math.floor(months/12);
-  document.getElementById('ac-age-m').value = months % 12;
+  const months=ageMonths({birth:document.getElementById('ac-birth').value});
+  document.getElementById('ac-age-y').value = months===null ? '' : Math.floor(months/12);
+  document.getElementById('ac-age-m').value = months===null ? '' : months % 12;
   wzAgeInfo();
 }
+function approximateBirth(months,now=new Date()){
+  const start = new Date(now.getFullYear(), now.getMonth()-months, 1);
+  const lastDay = new Date(start.getFullYear(),start.getMonth()+1,0).getDate();
+  start.setDate(Math.min(now.getDate(),lastDay));
+  return isoOf(start);
+}
 function wzDateFromAge(){
-  const y = parseInt(document.getElementById('ac-age-y').value) || 0;
-  const m = parseInt(document.getElementById('ac-age-m').value) || 0;
-  if(!y && !m){ wzAgeInfo(); return; }
-  const d = new Date();
-  d.setMonth(d.getMonth() - (y*12 + m));
-  document.getElementById('ac-birth').value = isoOf(d);
+  const y=document.getElementById('ac-age-y'), m=document.getElementById('ac-age-m');
+  const valid=(y.value || m.value) && y.validity.valid && m.validity.valid;
+  document.getElementById('ac-birth').value = valid ? approximateBirth(Number(y.value)*12+Number(m.value)) : '';
   wzAgeInfo();
 }
 function wzAgeInfo(){
-  const el = document.getElementById('wz-age-info');
-  const v = document.getElementById('ac-birth').value;
-  const ES = currentLang === 'es';
-  if(!v){ el.innerHTML = ES ? 'Puedes dejarlo en blanco y añadirlo más tarde.' : 'You can leave this blank and add it later.'; return; }
-  const years = (Date.now() - parseISO(v).getTime()) / (365.25*24*3600*1000);
-  const hum = humanAge(years);
-  let etapa;
-  if(years < 1) etapa = ES ? 'Gatito: comida de gatito a demanda y desparasitación cada 15 días' : 'Kitten: kitten food on demand and deworming every 2 weeks';
-  else if(years < 7) etapa = ES ? 'Adulto: revisión veterinaria una vez al año' : 'Adult: one vet check-up a year';
-  else if(years < 11) etapa = ES ? 'Maduro: revisión cada 6 meses con analítica' : 'Mature: check-up every 6 months with blood work';
-  else etapa = ES ? 'Senior: revisión cada 6 meses, vigila peso, sed y movilidad' : 'Senior: check-up every 6 months; watch weight, thirst and mobility';
-  el.innerHTML = `🎂 ${num(years,1)} ${ES ? 'años' : 'years'} · 🧑 ${ES ? 'equivalen a unos' : 'about'} ${hum} ${ES ? 'años humanos' : 'human years'}<br/>${etapa}.`;
+  const el=document.getElementById('wz-age-info');
+  const birth=document.getElementById('ac-birth').value;
+  if(!birth){
+    el.textContent=tr('Puedes dejarlo en blanco y añadirlo más tarde.','You can leave this blank and add it later.');
+    return;
+  }
+  const [label,tip]=stageInfo(stageOf({birth}));
+  el.textContent=label+' · '+tip;
 }
 function wzWeightInfo(){
   const el = document.getElementById('wz-weight-info');
@@ -4433,15 +4758,20 @@ function wzWeightInfo(){
   const sex = document.getElementById('ac-sex').value;
   const ES = currentLang === 'es';
   if(!b){ el.innerHTML = ''; return; }
+  const stage=stageOf({birth:document.getElementById('ac-birth').value});
+  if(['baby','kitten','unknown'].includes(stage)){
+    el.textContent=tr('El peso adulto de la raza no sirve para valorar el crecimiento.','Adult breed weight cannot assess kitten growth.');
+    return;
+  }
   const r = sex === 'M' ? b.wM : sex === 'H' ? b.wF : [Math.min(b.wF[0],b.wM[0]), Math.max(b.wF[1],b.wM[1])];
-  if(!w){ el.innerHTML = `${ES ? 'Rango sano para su raza y sexo' : 'Healthy range for the breed and sex'}: <strong>${r[0]}–${r[1]} kg</strong>.`; return; }
+  if(!w){ el.innerHTML = `${ES ? 'Rango orientativo para su raza y sexo' : 'Typical range for the breed and sex'}: <strong>${r[0]}–${r[1]} kg</strong>.`; return; }
   let veredicto, ico;
   if(w < r[0]*0.92){ ico='🟠'; veredicto = ES ? 'Está por debajo del rango. Coméntalo con tu veterinario.' : 'Below the range. Mention it to your vet.'; }
   else if(w < r[0]){ ico='🟡'; veredicto = ES ? 'Algo por debajo del rango.' : 'Slightly below the range.'; }
-  else if(w <= r[1]){ ico='🟢'; veredicto = ES ? 'Está en su peso ideal. ¡Muy bien!' : 'Right at the ideal weight. Well done!'; }
-  else if(w <= r[1]*1.2){ ico='🟠'; veredicto = ES ? 'Por encima del rango: conviene ajustar la ración.' : 'Above the range: worth adjusting the portion.'; }
+  else if(w <= r[1]){ ico='🟢'; veredicto = ES ? 'Dentro del rango. Valora también la condición corporal.' : 'Within range. Check body condition too.'; }
+  else if(w <= r[1]*1.2){ ico='🟠'; veredicto = ES ? 'Por encima del rango. Consulta antes de ajustar la ración.' : 'Above range. Ask your vet before adjusting portions.'; }
   else { ico='🔴'; veredicto = ES ? 'Bastante por encima. Pide un plan de pérdida de peso al veterinario.' : 'Well above. Ask your vet for a weight-loss plan.'; }
-  el.innerHTML = `${ico} ${veredicto}<br/>${ES ? 'Rango sano para su raza y sexo' : 'Healthy range for the breed and sex'}: <strong>${r[0]}–${r[1]} kg</strong>.`;
+  el.innerHTML = `${ico} ${veredicto}<br/>${ES ? 'Rango orientativo para su raza y sexo' : 'Typical range for the breed and sex'}: <strong>${r[0]}–${r[1]} kg</strong>.`;
 }
 
 /* ── Navegación ── */
@@ -4461,7 +4791,7 @@ function wzShow(n){
   back.style.display = (wzStep === 1 || wzStep === WZ_TOTAL) ? 'none' : '';
   saveNow.style.display = (wzEdit && wzStep < WZ_TOTAL) ? '' : 'none';
   next.querySelector('span').textContent =
-    wzStep === WZ_TOTAL ? t('wz.see_profile') :
+    wzStep === WZ_TOTAL ? (premium ? t('wz.see_profile') : t('nav.home')) :
     wzStep === 7 ? (wzEdit ? t('btn.save_cat') : t('wz.finish')) : t('wz.next');
   if(wzStep === 3) wzBreedInfo();
   if(wzStep === 5) wzAgeInfo();
@@ -4501,6 +4831,11 @@ function wzSaveAndClose(){
 
 /* ── Guardado ── */
 function wzCommit(){
+  if(document.getElementById('ac-birth').value>isoToday() || !document.getElementById('ac-age-y').validity.valid || !document.getElementById('ac-age-m').validity.valid){
+    wzShow(5);
+    alert(tr('Revisa la fecha de nacimiento.','Check the date of birth.'));
+    return false;
+  }
   const name = (document.getElementById('ac-name').value || '').trim();
   if(!name){ wzShow(1); alert(t('alert.need_name')); return false; }
   const id = document.getElementById('ac-id').value;
@@ -4542,7 +4877,7 @@ function wzCommit(){
 }
 function wzRenderDone(){
   const name = (document.getElementById('ac-name').value || '').trim();
-  const c = catById(document.getElementById('ac-id').value) || gatos.find(x => x.name === name) || {};
+  const c = catById(document.getElementById('ac-id').value || currentCat) || {};
   const ES = currentLang === 'es';
   document.getElementById('wz-done-title').textContent = wzEdit ? t('wz.updated') : t('wz.congrats');
   document.getElementById('wz-done-name').textContent = t(wzEdit ? 'wz.updated_name' : 'wz.done_name', {name});
@@ -4619,7 +4954,7 @@ function editCat(id){
   document.getElementById('wz-health-yes').classList.toggle('active', wzHasCond === 1);
   document.getElementById('wz-cond-wrap').style.display = wzHasCond === 1 ? '' : 'none';
   wzRenderEmojis(); wzRenderConditions();
-  if(c.birth) wzAgeFromDate();
+  wzAgeFromDate();
   wzShow(1);
   document.getElementById('modal-add-cat').classList.add('open');
 }
@@ -5008,7 +5343,7 @@ function saveSettings(){
   toast('✅ ' + t('btn.save'));
 }
 function exportData(){
-  const data = {app:'Cat Health Tracker', exported:new Date().toISOString(), cats:gatos, records:historial, reminders:recordatorios, settings:settings};
+  const data = {dailyChecks:todayChecks(),app:'Cat Health Tracker', exported:new Date().toISOString(), cats:gatos, records:historial, reminders:recordatorios, settings:settings};
   const json = JSON.stringify(data, null, 2);
   try {
     const blob = new Blob([json], {type:'application/json'});
@@ -5025,7 +5360,7 @@ function exportData(){
 }
 function clearAllData(){
   if(!confirm(t('confirm.delete_all'))) return;
-  [LS.cats, LS.hist, LS.rem, LS.set, LS.fired, LS.onb, 'cht_snoozes', 'cht_tomb', 'cht_sync'].forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
+  [LS.cats, LS.hist, LS.rem, LS.set, LS.fired, LS.onb, LS.checks, 'cht_snoozes', 'cht_tomb', 'cht_sync'].forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
   location.reload();
 }
 function finishOnboarding(){
@@ -5506,7 +5841,7 @@ async function syncNow(silent){
     up += (await upsert('reminders', remRows)).length;
 
     /* 4. Guardar y refrescar */
-    if(currentCat && !catById(currentCat)) currentCat = gatos[0]?.id || null;
+    if(!catById(currentCat)) currentCat = gatos[0]?.id || null;
     save(LS.cats, gatos); save(LS.hist, historial); save(LS.rem, recordatorios);
     settings.currentCat = currentCat; save(LS.set, settings);
     syncState.last = Date.now(); syncState.error = null; save('cht_sync', syncState);
@@ -5683,6 +6018,8 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(()=>{ if(signedIn() && !document.hidden && navigator.onLine) refreshPlan(); }, 30*60*1000);
   finishGoogle();
   setInterval(() => { if(!document.hidden) renderToday(); },60000);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) renderReminders(); });
+  window.addEventListener('storage',e=>{ if(e.key===LS.checks) renderToday(); });
   navigator.serviceWorker?.addEventListener('message',e => {
     if(e.data === 'agenda') openReminderList();
   });

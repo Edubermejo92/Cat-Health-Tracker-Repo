@@ -28,7 +28,7 @@ del propio release.
 
 ### Cuenta y Google
 
-El registro por correo sigue usando Supabase Auth y requiere confirmación cuando está activada. La cuenta sincroniza los registros locales del dispositivo, incluidos los datos de ejemplo si se conservan. Evita mezclar usuarios en el mismo perfil del navegador.
+El registro por correo sigue usando Supabase Auth y requiere confirmación cuando está activada. La cuenta sincroniza los registros locales del dispositivo. Evita mezclar usuarios en el mismo perfil del navegador.
 
 1. Crea un cliente OAuth de tipo aplicación web en Google Cloud. Autoriza la redirección exacta `https://drlqsrqgvdurrvllyvim.supabase.co/auth/v1/callback`.
 2. Introduce el ID y el secreto en [Supabase Auth, proveedor Google](https://supabase.com/dashboard/project/drlqsrqgvdurrvllyvim/auth/providers) y habilítalo. Mantén el secreto fuera del repositorio.
@@ -63,10 +63,18 @@ El banner inferior enlaza a Amazon.es sin seguimiento propio. Para atribuir vent
 |---|---|
 | **Inicio** | Recordatorios del día con interruptor y alarma — **con cuenta, llegan como notificación push aunque la app esté cerrada** · selector de mes con consejos estacionales (primavera, verano, otoño e invierno, 8 consejos por estación) |
 | **Razas** | 54 razas agrupadas por región de origen, con peso ideal por sexo, longitud, esperanza de vida, escalas de cepillado/actividad/sociabilidad/vocalidad y fichas de pelaje, alimentación, salud, convivencia y curiosidades |
-| **Comida** | 151 alimentos en 6 categorías (pienso, húmedo, carne y pescado, vegetal, lácteos y huevo, snacks y suplementos) con 4 niveles de idoneidad: apto / ocasional / no dar / **tóxico** · buscador, filtros y calculadora de ración diaria |
+| **Comida** | 151 alimentos en 6 categorías (pienso, húmedo, carne y pescado, vegetal, lácteos y huevo, snacks y suplementos) con filtros de aptos, ocasionales, no recomendados, **tóxicos** y dietas veterinarias · buscador, filtros y calculadora de ración diaria |
 | **Salud** | Perfil del gato con foto · peso, longitud, edad y edad humana · condición corporal frente al rango de su raza · **evaluación automática de si necesita veterinario** · consejos según sus problemas crónicos · gráfico de peso · últimos registros |
 | **Cuidados** | 9 bloques con más de 70 fichas: alimentación y agua, pelaje y cepillado, arenero, salud preventiva, señales de alarma, conducta, seguridad en casa, viajes, gatitos y senior |
 | **Historial** | Dashboards (peso, longitud y BCS con banda de rango ideal, conteo de vacunas y visitas al veterinario) · **calendario mensual** con próximos avisos · línea de tiempo filtrable |
+
+### Cuidados y elección de pienso
+
+Desde Inicio y Cuidados se puede explorar la guía sin crear una cuenta. Con un perfil seleccionado se usan su edad, raza, esterilización y problemas de salud. La opción **Explorar otro perfil** permite probar otras combinaciones sin editar registros.
+
+La guía distingue menos de 2 meses, 2–11 meses, 1–6 años, 7–10 años y 11 años en adelante. Ofrece cuidados para las 54 razas y orientación sobre tipos de alimento para 18 problemas de salud. Las dietas veterinarias tienen su propio filtro y carecen de enlaces de compra. Para menores de dos meses y gatos con problemas registrados, la calculadora remite al veterinario. Las recomendaciones son orientativas y requieren revisión veterinaria antes de su uso clínico.
+
+En **Cuidados de hoy** se puede añadir una rutina de agua, apetito, arenero y juego sin alarmas. Las marcas de cada día se guardan por gato en el dispositivo y se incluyen en la exportación JSON. Marcar una tarea evita la alarma local de esa toma, pero los avisos push programados en el servidor siguen activos. **Urgencias** permite guardar el teléfono de la clínica en el dispositivo.
 
 ## Alta guiada del gato
 
@@ -78,8 +86,8 @@ y una pantalla final de celebración:
 3. **Raza** — al elegirla se muestra su peso sano por sexo y sus predisposiciones.
 4. **Sexo** y esterilización — determinan el rango de peso y las necesidades calóricas.
 5. **Edad** — fecha exacta o edad aproximada en años y meses; indica la etapa vital
-   y la frecuencia de revisiones que le corresponde.
-6. **Peso** — veredicto inmediato frente al rango de su raza y sexo.
+   y ofrece cuidados para esa edad.
+6. **Peso** — comparación orientativa con el rango de su raza y sexo a partir del año de edad.
 7. **Problemas de salud crónicos** — «Está sano» o selección entre 18 de los más frecuentes
    en el gato (renal, piedras urinarias, cistitis idiopática, asma, diabetes, hipertiroidismo,
    artrosis, cardiopatía, alergias, EII, dental, obesidad, FIV/FeLV, epilepsia, ojos,
