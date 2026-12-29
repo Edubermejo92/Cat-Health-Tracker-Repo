@@ -4,10 +4,10 @@ set -euo pipefail
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 image="system-images;android-35;google_apis;x86_64"
 sdkmanager --install emulator "$image" >/dev/null
-avdmanager create avd --name cat-test --package "$image" --device pixel_6 <<<no
-df -h "$HOME"
-avd="${ANDROID_AVD_HOME:-${ANDROID_USER_HOME:-$HOME/.android}/avd}/cat-test.avd"
-echo "disk.dataPartition.size=2048M" >> "$avd/config.ini"
+export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+avdmanager create avd --name cat-test --package "$image" --device pixel_6 --path "$ANDROID_AVD_HOME/cat-test.avd" <<<no
+emulator -list-avds
 adb start-server
 emulator -avd cat-test -no-snapshot -no-audio -no-window -no-boot-anim -no-metrics -gpu swiftshader -memory 2048 -camera-back none >"$RUNNER_TEMP/emulator.log" 2>&1 &
 emulator_pid=$!
