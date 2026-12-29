@@ -30,9 +30,9 @@ adb install android/app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -W -n com.ebldigital.cathealthtracker/.MainActivity
 mkdir -p captures
 sleep 6
-adb exec-out screencap -p > captures/welcome.png
 pid=$(adb shell pidof com.ebldigital.cathealthtracker | tr -d '\r')
 adb forward tcp:9222 localabstract:webview_devtools_remote_"$pid"
 node smoke.mjs
 adb exec-out screencap -p > captures/home.png
+adb logcat -d -t 1500 Ads:W '*:S' | tail -15
 adb forward --remove tcp:9222
