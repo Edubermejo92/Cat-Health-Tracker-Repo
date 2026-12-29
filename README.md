@@ -4,11 +4,11 @@ App de gestión, cuidados y salud para gatos. Misma arquitectura y sistema de di
 **TestudoTracker**: un único `index.html` autocontenido (HTML + CSS + JS + datos) que se
 sirve dentro de un WebView (Median.co, Capacitor…) o se usa directamente como PWA.
 
-Funciona **sin conexión y sin cuenta**: todo se guarda en el `localStorage` del dispositivo.
+Inicio, Razas y Cuidados funcionan sin cuenta. Los datos se guardan en el dispositivo.
 Opcionalmente, el usuario puede crear una cuenta y sincronizar sus gatos con **Supabase**
 para no perderlos al cambiar de móvil.
 
-**Versión actual: v1.2.0 "Siberiano"** — visible en Ajustes dentro de la propia app.
+**Versión actual: v1.3.0 "Bengalí"** — visible en Ajustes dentro de la propia app.
 
 ## Versiones
 
@@ -19,9 +19,47 @@ del propio release.
 
 | Versión | Nombre | Qué trae |
 |---|---|---|
-| **1.2.0** | Siberiano — *«sigue a su humano por la casa»* | Notificaciones push en segundo plano: los avisos llegan aunque la app esté cerrada |
+| **1.3.0** | Bengalí | Inicio móvil, acceso con Google, control de avisos y Premium con informes |
+| 1.2.0 | Siberiano — *«sigue a su humano por la casa»* | Notificaciones push en segundo plano: los avisos llegan aunque la app esté cerrada |
 | 1.1.0 | — | Cuenta y sincronización con Supabase, alta guiada del gato en 7 pasos, fotos reales de las razas |
 | 1.0.0 | — | Lanzamiento inicial: razas, alimentación, cuidados, salud, calendario y recordatorios locales |
+
+## Configuración de la versión 1.3.0
+
+### Cuenta y Google
+
+El registro por correo sigue usando Supabase Auth y requiere confirmación cuando está activada. La cuenta sincroniza los registros locales del dispositivo. Evita mezclar usuarios en el mismo perfil del navegador.
+
+1. Crea un cliente OAuth de tipo aplicación web en Google Cloud. Autoriza la redirección exacta `https://drlqsrqgvdurrvllyvim.supabase.co/auth/v1/callback`.
+2. Introduce el ID y el secreto en [Supabase Auth, proveedor Google](https://supabase.com/dashboard/project/drlqsrqgvdurrvllyvim/auth/providers) y habilítalo. Mantén el secreto fuera del repositorio.
+3. En URL Configuration establece `https://cathealthtrackerapp.netlify.app/` como Site URL y redirección permitida. Añade el origen exacto del entorno de prueba con barra final si lo usas. El intercambio PKCE necesita volver a la misma pestaña y origen.
+4. Comprueba el registro con correo, la confirmación, el acceso con Google, la sincronización y el cierre de sesión desde un perfil limpio. El botón de Google indica si el proveedor aún está deshabilitado.
+
+El enlace de recuperación estándar de Supabase devuelve el token en el fragmento de la URL. La app retira el fragmento, valida el token mediante Auth y muestra el correo de la cuenta antes de pedir la nueva contraseña. Este proceso conserva la sesión local y evita sincronizar las fichas del dispositivo con la cuenta del enlace. Si la plantilla de recuperación se personaliza, conserva el enlace de confirmación de Supabase para el flujo implícito.
+
+### Premium y suscripciones
+
+Inicio, Razas y Cuidados son gratuitos. Al configurar las suscripciones, Alimentos, Salud e Historial requieren Premium en la interfaz. La exportación JSON y los recordatorios siguen disponibles.
+
+Al arrancar, la app consulta `GET /.netlify/functions/plan?action=availability`. El indicador solo comprueba la presencia de la clave, el identificador de precio y una URL HTTPS válida. La validación del precio se realiza en Checkout. Si la app arranca en modo estático, sin conexión o sin configuración de cobro, conserva las seis secciones locales con anuncios. Esto no habilita los informes, que requieren verificación en el servidor. El bloqueo de pestañas es local y no protege los datos del navegador.
+
+La función `netlify/functions/plan.mjs` comprueba la sesión de Supabase y consulta Stripe en el servidor. Para los informes usa el token del usuario y las políticas RLS. El intervalo abarca el día UTC en curso y los 89 días anteriores. Solo incluye registros sincronizados. Un despliegue estático de `dist/` por sí solo no incluye las funciones.
+
+1. Prepara un entorno de prueba de Stripe dedicado a la app. Crea un precio mensual fijo de 1,99 EUR, por unidad, sin tarifa por uso. Activa la cancelación en el portal de clientes y restringe los cambios de plan.
+2. En Netlify configura las variables de servidor `STRIPE_SECRET_KEY` (clave restringida), `STRIPE_PRICE_ID` y `CAT_APP_URL` (origen HTTPS de la app del mismo entorno). Limita la clave a las funciones de confianza. Necesita consultar y crear clientes, consultar precios y suscripciones, consultar y crear sesiones de Checkout y crear sesiones de portal. Mantén las claves reales fuera de las vistas previas y del repositorio.
+3. Comprueba con un usuario de correo confirmado la primera alta, el regreso a `/#premium`, la cancelación y una nueva suscripción. La primera alta de ese cliente para el precio configurado tiene un mes natural de prueba. Checkout muestra la fecha del cobro. Al cambiar de precio revisa primero las suscripciones existentes.
+4. La comprobación se hace al iniciar, al reconectar, cada 30 minutos con la app visible, en cada informe y al pulsar **Ya me he suscrito, comprobar**. Stripe Search puede tardar en reflejar un cliente nuevo. Se aceptan los estados `trialing` y `active`. Una cancelación al fin del periodo conserva el acceso hasta entonces.
+
+Sin las tres variables se desactiva la contratación. Se mantiene la opción de otorgar acceso manual mediante `app_metadata.premium_until` en la API Admin de Supabase. Usa una fecha futura ISO 8601 UTC y conserva los demás campos. Revocar este permiso manual no cancela una suscripción de Stripe.
+
+El banner inferior enlaza a Amazon.es sin seguimiento propio. Para atribuir ventas hace falta una cuenta de afiliado válida y configurar `AMAZON_TAG` en el HTML y los avisos legales correspondientes. La versión por defecto no genera comisiones.
+
+### Comprobaciones antes de publicar
+
+- Usa Node 24 para ejecutar `node build.mjs` y `node --test tests/*.test.mjs`. Las pruebas de permisos y entrega de notificaciones usan respuestas simuladas.
+- Comprueba en una vista previa de Netlify el estado de Premium, la impresión y el CSV con una cuenta de prueba. Verifica también una cuenta gratuita.
+- Para Web Push, verifica que la clave pública VAPID de la app coincide con Vault y que la función y el cron descritos más abajo están activos. Activa los avisos en Ajustes. La prueba local confirma solo la visualización del dispositivo. Programa un aviso real, sincroniza y cierra la app para verificar la entrega. Al pulsarlo debe abrirse la agenda. Desactiva los avisos y comprueba que al recargar siguen desactivados.
+- En iOS 16.4 o posterior instala la PWA en Inicio desde Safari y ábrela desde su icono antes de pedir permisos.
 
 ## Contenido
 
@@ -29,10 +67,20 @@ del propio release.
 |---|---|
 | **Inicio** | Recordatorios del día con interruptor y alarma — **con cuenta, llegan como notificación push aunque la app esté cerrada** · selector de mes con consejos estacionales (primavera, verano, otoño e invierno, 8 consejos por estación) |
 | **Razas** | 54 razas agrupadas por región de origen, con peso ideal por sexo, longitud, esperanza de vida, escalas de cepillado/actividad/sociabilidad/vocalidad y fichas de pelaje, alimentación, salud, convivencia y curiosidades |
-| **Comida** | 151 alimentos en 6 categorías (pienso, húmedo, carne y pescado, vegetal, lácteos y huevo, snacks y suplementos) con 4 niveles de idoneidad: apto / ocasional / no dar / **tóxico** · buscador, filtros y calculadora de ración diaria |
+| **Comida** | 151 alimentos en 6 categorías (pienso, húmedo, carne y pescado, vegetal, lácteos y huevo, snacks y suplementos) con filtros de aptos, ocasionales, no recomendados, **tóxicos** y dietas veterinarias · buscador, filtros y calculadora de ración diaria |
 | **Salud** | Perfil del gato con foto · peso, longitud, edad y edad humana · condición corporal frente al rango de su raza · **evaluación automática de si necesita veterinario** · consejos según sus problemas crónicos · gráfico de peso · últimos registros |
 | **Cuidados** | 9 bloques con más de 70 fichas: alimentación y agua, pelaje y cepillado, arenero, salud preventiva, señales de alarma, conducta, seguridad en casa, viajes, gatitos y senior |
 | **Historial** | Dashboards (peso, longitud y BCS con banda de rango ideal, conteo de vacunas y visitas al veterinario) · **calendario mensual** con próximos avisos · línea de tiempo filtrable |
+
+### Cuidados y elección de pienso
+
+Desde Inicio y Cuidados se puede explorar la guía sin crear una cuenta. Con un perfil seleccionado se usan su edad, raza, esterilización y problemas de salud. La opción **Explorar otro perfil** permite probar otras combinaciones sin editar registros.
+
+La guía distingue menos de 2 meses, 2–11 meses, 1–6 años, 7–10 años y 11 años en adelante. Ofrece cuidados para las 54 razas y orientación sobre tipos de alimento para 18 problemas de salud. Las dietas veterinarias tienen su propio filtro y carecen de enlaces de compra. Para menores de dos meses y gatos con problemas registrados, la calculadora remite al veterinario. Las recomendaciones son orientativas y requieren revisión veterinaria antes de su uso clínico.
+
+En Alimentos, la calculadora de ración pide la densidad energética real del pienso en kcal/kg o kcal/100 g y del alimento húmedo en kcal/100 g. Se descuenta la energía de los premios antes de repartir las calorías restantes. La estimación queda desactivada para lactancia, gestación y planes de pérdida de peso.
+
+En **Cuidados de hoy** se puede añadir una rutina de agua, apetito, arenero y juego sin alarmas. Las marcas de cada día se guardan por gato en el dispositivo y se incluyen en la exportación JSON. Marcar una tarea evita la alarma local de esa toma, pero los avisos push programados en el servidor siguen activos. **Urgencias** permite guardar el teléfono de la clínica en el dispositivo.
 
 ## Alta guiada del gato
 
@@ -44,8 +92,8 @@ y una pantalla final de celebración:
 3. **Raza** — al elegirla se muestra su peso sano por sexo y sus predisposiciones.
 4. **Sexo** y esterilización — determinan el rango de peso y las necesidades calóricas.
 5. **Edad** — fecha exacta o edad aproximada en años y meses; indica la etapa vital
-   y la frecuencia de revisiones que le corresponde.
-6. **Peso** — veredicto inmediato frente al rango de su raza y sexo.
+   y ofrece cuidados para esa edad.
+6. **Peso** — comparación orientativa con el rango de su raza y sexo a partir del año de edad.
 7. **Problemas de salud crónicos** — «Está sano» o selección entre 18 de los más frecuentes
    en el gato (renal, piedras urinarias, cistitis idiopática, asma, diabetes, hipertiroidismo,
    artrosis, cardiopatía, alergias, EII, dental, obesidad, FIV/FeLV, epilepsia, ojos,
@@ -87,27 +135,7 @@ Las fichas muestran una foto real de cada raza cuando el archivo existe en
 `img/breeds/{id}.jpg`. Si falta, la app cae automáticamente al emoji de la raza,
 así que las fotos son opcionales y nunca rompen nada.
 
-**Por qué no vienen incluidas.** Casi todas las fotos de gatos que circulan por
-internet tienen derechos de autor, y publicar una app con ellas es motivo de
-retirada en Google Play. `tools/fetch-breed-photos.mjs` las descarga de Wikimedia
-Commons, que publica la licencia de cada archivo, **descartando todo lo que no
-permita uso comercial** y guardando el autor de cada foto para poder citarlo.
-
-```bash
-node tools/fetch-breed-photos.mjs   # descarga las fotos y genera credits.json
-node build.mjs                      # deja dist/ listo, con las fotos dentro
-```
-
-Estos dos comandos son idénticos en Windows (PowerShell o cmd), macOS y Linux:
-son scripts de Node, no de bash. **Hace falta tener el repositorio completo**
-descargado (no solo la carpeta `dist/` de un despliegue anterior), porque
-`tools/` y `build.mjs` no forman parte de lo que se publica en Netlify — ver
-[«Publicación web»](#publicación-web-netlify) más abajo para cómo bajarlo.
-
-No necesita instalar nada (usa el `fetch` de Node 18+ y pide a Wikimedia la
-miniatura ya redimensionada). Al terminar informa de qué razas se quedaron sin
-foto y por qué. Para cualquiera de ellas puedes poner una imagen propia en
-`img/breeds/<id>.jpg` y añadir su autor y licencia a `img/breeds/credits.json`.
+Se incluyen 54 miniaturas de Wikimedia Commons. El archivo `img/breeds/credits.json` conserva la fuente, autor y licencia de cada una. La compilación con `node build.mjs` copia los recursos locales. Para renovar las fotos, prueba `node tools/fetch-breed-photos.mjs` en una copia separada y revisa licencias, correspondencia de raza y créditos antes de reemplazar los archivos.
 
 **Atribución.** Las licencias Creative Commons obligan a citar al autor. La app
 lo hace en dos sitios: un crédito discreto sobre la foto en la ficha de cada raza,
@@ -117,7 +145,7 @@ y enlace al original. Si sustituyes una foto, actualiza también su entrada en
 
 ## Cuenta y sincronización (Supabase)
 
-La app es **local primero**. Sin cuenta funciona entera; con cuenta, los gatos, registros,
+La app conserva los datos en el dispositivo. Con cuenta, los gatos, registros,
 recordatorios y fotos se sincronizan y se recuperan en cualquier móvil.
 
 - **Registro y acceso** con correo y contraseña, y recuperación de contraseña.
@@ -199,14 +227,11 @@ avisar. Sin cuenta, la app sigue avisando igual mientras la pestaña permanece a
    recordatorios activos tocan ahora mismo — mismo cálculo de frecuencia (`remOccursOn` /
    `remTimes`) que usa el cliente, reimplementado en Deno con comentarios en paralelo para
    que sea fácil mantener las dos versiones sincronizadas si cambia la lógica.
-4. Para cada aviso que toca, inserta una fila en `push_log` (clave: recordatorio + fecha +
-   hora); si ya existía, no reenvía — así una ventana de tolerancia de 15 minutos (para
-   cubrir hasta 2 pasadas de cron perdidas) no duplica avisos.
-5. Envía el Web Push firmado con la clave VAPID privada. Si el navegador dio de baja el
-   endpoint (410/404 — desinstaló, borró datos del sitio), la suscripción se borra sola.
-6. El `service worker` (`sw.js`) recibe el push incluso con la app cerrada y muestra la
-   notificación del sistema; al tocarla, enfoca la app si ya está abierta en una pestaña o
-   abre una nueva.
+4. El servidor comprueba los 15 minutos anteriores y el minuto actual en la zona del dispositivo. Puede recuperar un aviso del día anterior al cruzar la medianoche. Registra una reserva en `push_log` por dispositivo, recordatorio, día y hora para evitar duplicados.
+5. Envía Web Push con la clave VAPID privada. Si el proveedor devuelve 429 o 5xx, libera la reserva para volver a intentar el envío en la siguiente ejecución dentro de la ventana. Si devuelve 410 o 404, elimina la suscripción caducada.
+6. Al tocar la notificación, el service worker enfoca o abre la app. Si el aviso se ha sincronizado y pertenece a hoy, selecciona el gato y enfoca la tarea sin marcarla como hecha. Un aviso anterior lleva a la gestión de recordatorios.
+
+Los cambios en la función requieren desplegar `send-reminder-pushes` en Supabase por separado. La prueba local de Ajustes solo comprueba que el dispositivo muestra notificaciones. Para validar el envío completo, programa un recordatorio de prueba, sincroniza y cierra la app antes de la hora elegida.
 
 **Secretos: nunca en un archivo.** Las claves VAPID y el secreto que autentica al cron
 viven cifrados en **Supabase Vault** (ya instalado en el proyecto), leídos en el momento de

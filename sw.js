@@ -2,7 +2,7 @@
    Cachea el shell de la app para que funcione sin conexión.
    Sube CACHE_VERSION (a la par de APP_VERSION en index.html) cada vez
    que publiques una versión nueva. */
-const CACHE_VERSION = 'cht-1.2.0';
+const CACHE_VERSION = 'cht-1.3.0-4';
 const ASSETS = ['index.html', 'manifest.json'];
 
 self.addEventListener('install', e => {
@@ -22,6 +22,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;   // fuentes y CDNs: red directa
+  if (url.searchParams.has('code') || url.searchParams.has('error') || url.pathname.startsWith('/.netlify/')) return;
 
   // Las fotos de las razas no cambian nunca: primero la copia local, y solo
   // se piden a la red la primera vez. Asi la pestana de Razas va instantanea
@@ -66,10 +67,14 @@ self.addEventListener('push', e => {
 
 self.addEventListener('notificationclick', e => {
   e.notification.close();
+  const tag = e.notification.data?.tag || '';
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-      for (const c of list) if ('focus' in c) return c.focus();
-      if (self.clients.openWindow) return self.clients.openWindow('./');
+      for (const c of list) if ('focus' in c && c.url.startsWith(self.registration.scope)) {
+        c.postMessage({type:'agenda',tag});
+        return c.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow('./#agenda'+(tag?'?tag='+encodeURIComponent(tag):''));
     })
   );
 });
