@@ -1,0 +1,6 @@
+project.manifest = manifest.xml
+
+# Se usan las carpetas por defecto del SDK:
+# - source/          codigo Monkey C
+# - resources/       recursos en ingles (idioma por defecto)
+# - resources-spa/   textos en espanol (el reloj los elige solo si esta en espanol)

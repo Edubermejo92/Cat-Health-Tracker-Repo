@@ -1,0 +1,35 @@
+<strings>
+    <string id="AppName">PadelPulse Live</string>
+
+    <!-- Marcador -->
+    <string id="TeamA">TEAM A</string>
+    <string id="TeamB">TEAM B</string>
+    <string id="Deuce">DEUCE</string>
+    <string id="AdvA">ADV. TEAM A</string>
+    <string id="AdvB">ADV. TEAM B</string>
+    <string id="TieBreak">TIE-BREAK</string>
+    <string id="SetPoint">SET POINT</string>
+    <string id="WinsA">TEAM A WINS</string>
+    <string id="WinsB">TEAM B WINS</string>
+    <string id="Start">UP: A  ·  DOWN: B</string>
+    <string id="StartTouch">TAP A OR B</string>
+
+    <!-- Menu -->
+    <string id="Menu">PadelPulse</string>
+    <string id="MenuUndo">Undo point</string>
+    <string id="MenuServe">Change server</string>
+    <string id="MenuReset">New match</string>
+    <string id="MenuHelp">Controls</string>
+    <string id="MenuExit">Exit</string>
+
+    <!-- Avisos -->
+    <string id="ConfirmReset">Start a new match?</string>
+    <string id="ConfirmExit">Exit? The match is saved.</string>
+    <string id="NothingToUndo">Nothing to undo</string>
+    <string id="Help1">UP / tap top</string>
+    <string id="Help2">Point team A</string>
+    <string id="Help3">DOWN / tap bottom</string>
+    <string id="Help4">Point team B</string>
+    <string id="Help5">BACK: undo</string>
+    <string id="Help6">START: menu</string>
+</strings>

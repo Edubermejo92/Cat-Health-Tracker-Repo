@@ -1,0 +1,35 @@
+<strings>
+    <string id="AppName">PadelPulse Live</string>
+
+    <!-- Marcador -->
+    <string id="TeamA">PAREJA A</string>
+    <string id="TeamB">PAREJA B</string>
+    <string id="Deuce">IGUALES</string>
+    <string id="AdvA">VENTAJA A</string>
+    <string id="AdvB">VENTAJA B</string>
+    <string id="TieBreak">TIE-BREAK</string>
+    <string id="SetPoint">BOLA DE SET</string>
+    <string id="WinsA">GANA PAREJA A</string>
+    <string id="WinsB">GANA PAREJA B</string>
+    <string id="Start">ARRIBA: A  ·  ABAJO: B</string>
+    <string id="StartTouch">TOCA A O B</string>
+
+    <!-- Menu -->
+    <string id="Menu">PadelPulse</string>
+    <string id="MenuUndo">Deshacer punto</string>
+    <string id="MenuServe">Cambiar saque</string>
+    <string id="MenuReset">Nuevo partido</string>
+    <string id="MenuHelp">Controles</string>
+    <string id="MenuExit">Salir</string>
+
+    <!-- Avisos -->
+    <string id="ConfirmReset">¿Empezar partido nuevo?</string>
+    <string id="ConfirmExit">¿Salir? El partido queda guardado.</string>
+    <string id="NothingToUndo">Nada que deshacer</string>
+    <string id="Help1">ARRIBA / tocar arriba</string>
+    <string id="Help2">Punto pareja A</string>
+    <string id="Help3">ABAJO / tocar abajo</string>
+    <string id="Help4">Punto pareja B</string>
+    <string id="Help5">ATRÁS: deshacer</string>
+    <string id="Help6">START: menú</string>
+</strings>

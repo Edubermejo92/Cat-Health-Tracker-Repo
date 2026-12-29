@@ -1,0 +1,5 @@
+<drawables>
+    <!-- Icono del menu de apps del reloj (la pala del logo, recortada en circulo).
+         Es de 70x70: el compilador lo escala al tamano de cada reloj (puede avisar con un warning). -->
+    <bitmap id="LauncherIcon" filename="launcher_icon.png" />
+</drawables>

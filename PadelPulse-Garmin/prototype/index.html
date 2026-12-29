@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PadelPulse Live · Garmin · prototipo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  Prototipo en el navegador de la app Garmin. NO es el simulador de Garmin:
+  dibuja la pantalla con las mismas posiciones, colores y textos que
+  source/ScoreView.mc y usa la copia JS del motor (engine.js), para probar
+  los controles y sacar capturas mientras no hay SDK. Las fuentes de Garmin
+  son distintas: el tamano exacto de los numeros se ve en el simulador.
+
+  Teclas: Flecha arriba = ARRIBA, Flecha abajo = ABAJO, Enter = START,
+  Retroceso o Esc = ATRAS, M = mantener ARRIBA (menu). Clic en la pantalla = tocar.
+-->
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0b0b0b; color: #ddd; font: 14px Inter, system-ui, sans-serif;
+         display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .bar button, .bar select { background: #181818; color: #eee; border: 1px solid #333; border-radius: 8px;
+         padding: 6px 10px; font: inherit; cursor: pointer; }
+  .watch { position: relative; padding: 26px; border-radius: 50%; background: #1b1b1b;
+         box-shadow: 0 0 0 6px #262626, 0 20px 40px #000; }
+  canvas { display: block; border-radius: 50%; background: #000; cursor: pointer; }
+  .btn { position: absolute; width: 14px; height: 34px; background: #3a3a3a; border-radius: 4px; cursor: pointer; border: 0; }
+  .btn:hover { background: #00fd87; }
+  .btn span { position: absolute; font-size: 10px; color: #888; white-space: nowrap; top: 10px; }
+  .l span { right: 20px; } .r span { left: 20px; }
+  .hint { color: #777; font-size: 12px; max-width: 520px; text-align: center; line-height: 1.5; }
+  #log { color: #00fd87; font-size: 12px; min-height: 16px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <select id="dev"></select>
+  <button id="lang">Idioma: ES</button>
+  <button id="reset">Reiniciar prototipo</button>
+</div>
+<div class="watch" id="watch">
+  <canvas id="c"></canvas>
+  <button class="btn l" id="b-light" style="left:-6px;top:22%"><span>LIGHT</span></button>
+  <button class="btn l" id="b-up" style="left:-6px;top:44%"><span>UP</span></button>
+  <button class="btn l" id="b-down" style="left:-6px;top:66%"><span>DOWN</span></button>
+  <button class="btn r" id="b-start" style="right:-6px;top:22%"><span>START</span></button>
+  <button class="btn r" id="b-back" style="right:-6px;top:66%"><span>BACK</span></button>
+</div>
+<div id="log"></div>
+<div class="hint">Flechas = ARRIBA/ABAJO · Enter = START (menú) · Esc o Retroceso = ATRÁS (deshacer) · M = mantener ARRIBA · clic arriba/abajo en la pantalla = tocar.</div>
+<script src="engine.js"></script>
+<script>
+// ---------- relojes de la matriz (resolucion y botones) ----------
+const DEVICES = {
+  fenix7:      { name: 'fēnix 7 (260×260, MIP, 5 botones + táctil)', s: 260, touch: true, buttons: 5 },
+  fr265:       { name: 'Forerunner 265 (416×416, AMOLED, 5 botones + táctil)', s: 416, touch: true, buttons: 5 },
+  fr255:       { name: 'Forerunner 255 (260×260, MIP, 5 botones)', s: 260, touch: false, buttons: 5 },
+  venu3:       { name: 'Venu 3 (454×454, AMOLED, 2 botones + táctil)', s: 454, touch: true, buttons: 2 },
+  vivoactive5: { name: 'vívoactive 5 (390×390, AMOLED, 2 botones + táctil)', s: 390, touch: true, buttons: 2 },
+};
+// ---------- textos: copia de resources/strings y resources-spa/strings ----------
+const STR = {
+  en: { TeamA:'TEAM A', TeamB:'TEAM B', Deuce:'DEUCE', AdvA:'ADV. TEAM A', AdvB:'ADV. TEAM B', TieBreak:'TIE-BREAK',
+        SetPoint:'SET POINT', WinsA:'TEAM A WINS', WinsB:'TEAM B WINS', Start:'UP: A  ·  DOWN: B', StartTouch:'TAP A OR B',
+        Menu:'PadelPulse', MenuUndo:'Undo point', MenuServe:'Change server', MenuReset:'New match', MenuHelp:'Controls', MenuExit:'Exit',
+        ConfirmReset:'Start a new match?', ConfirmExit:'Exit? The match is saved.', NothingToUndo:'Nothing to undo',
+        Help:['UP / tap top','Point team A','DOWN / tap bottom','Point team B','BACK: undo','START: menu'], Yes:'Yes', No:'No' },
+  es: { TeamA:'PAREJA A', TeamB:'PAREJA B', Deuce:'IGUALES', AdvA:'VENTAJA A', AdvB:'VENTAJA B', TieBreak:'TIE-BREAK',
+        SetPoint:'BOLA DE SET', WinsA:'GANA PAREJA A', WinsB:'GANA PAREJA B', Start:'ARRIBA: A  ·  ABAJO: B', StartTouch:'TOCA A O B',
+        Menu:'PadelPulse', MenuUndo:'Deshacer punto', MenuServe:'Cambiar saque', MenuReset:'Nuevo partido', MenuHelp:'Controles', MenuExit:'Salir',
+        ConfirmReset:'¿Empezar partido nuevo?', ConfirmExit:'¿Salir? El partido queda guardado.', NothingToUndo:'Nada que deshacer',
+        Help:['ARRIBA / tocar arriba','Punto pareja A','ABAJO / tocar abajo','Punto pareja B','ATRÁS: deshacer','START: menú'], Yes:'Sí', No:'No' },
+};
+const C = { BG:'#000000', ACCENT:'#00FD87', TEXT:'#F0F0F0', DIM:'#8A8A8A', LINE:'#2A2A2A', BALL:'#E8FF3A', HOT:'#FFC24B' };
+
+let lang = 'es', dev = DEVICES.fenix7, engine = new ScoreEngine(), stack = []; // stack de vistas encima del marcador
+let toastText = null, toastUntil = 0, now = 1000, clockStart = Date.now();
+const nowSec = () => now + Math.floor((Date.now() - clockStart) / 1000);
+const R = (k) => STR[lang][k];
+const cv = document.getElementById('c'), dc = cv.getContext('2d');
+
+// Fuentes aproximadas (en el reloj son las del sistema Garmin)
+const F = (h) => ({ XTINY: Math.round(h*0.072), LARGE: Math.round(h*0.12), BIG: Math.round(h*0.27), MID: Math.round(h*0.12) });
+function text(x, y, size, str, color, vcenter, weight) {
+  dc.fillStyle = color; dc.font = `${weight||700} ${size}px "Inter Display", Inter, sans-serif`;
+  dc.textAlign = 'center'; dc.textBaseline = vcenter ? 'middle' : 'top'; dc.fillText(str, x, y);
+}
+
+// ---------- copia de ScoreView.onUpdate ----------
+function drawScore() {
+  const w = dev.s, h = dev.s, f = F(h);
+  dc.fillStyle = C.BG; dc.fillRect(0, 0, w, h);
+  const over = engine.isOver(), deuce = engine.deuceState(), cx = w/2;
+  const yA = Math.floor(h*0.335), yB = Math.floor(h*0.665);
+  text(cx, Math.floor(h*0.055), f.XTINY, fmt(engine.elapsed(nowSec())), C.DIM, false, 600);
+  drawTeam(0, w, h, yA, Math.floor(h*0.135), over, deuce, f);
+  drawTeam(1, w, h, yB, Math.floor(h*0.80), over, deuce, f);
+  drawMiddle(w, h, over, deuce, f);
+}
+function drawTeam(t, w, h, y, labelY, over, deuce, f) {
+  const cx = w/2, isWinner = over && engine.winner == t, serving = !over && engine.server == t;
+  text(cx, labelY, f.XTINY, R(t == 0 ? 'TeamA' : 'TeamB'), (serving || isWinner) ? C.ACCENT : C.DIM, false, 700);
+  if (serving) { dc.fillStyle = C.BALL; dc.beginPath(); dc.arc(Math.floor(w*0.17), y, Math.floor(h*0.032), 0, 7); dc.fill(); }
+  let txt, color = C.TEXT;
+  if (over) { txt = String(engine.games[t]); color = isWinner ? C.ACCENT : C.DIM; }
+  else { txt = engine.pointText(t); if (deuce == t) color = C.HOT; }
+  text(cx, y, txt == 'AD' ? f.LARGE : f.BIG, txt, color, true, 800);
+  if (!over) {
+    const gx = Math.floor(w*0.80), bw = Math.floor(w*0.15), bh = Math.floor(h*0.16);
+    dc.strokeStyle = C.ACCENT; dc.lineWidth = 2; dc.beginPath(); dc.roundRect(gx-bw/2, y-bh/2, bw, bh, 6); dc.stroke();
+    text(gx, y, f.MID, String(engine.games[t]), C.ACCENT, true, 800);
+  }
+}
+function drawMiddle(w, h, over, deuce, f) {
+  const cx = w/2, y = h/2; let t = null, color = C.DIM;
+  if (toastText && Date.now() < toastUntil) { t = toastText; color = C.TEXT; }
+  else if (over) { t = R(engine.winner == 0 ? 'WinsA' : 'WinsB'); color = C.ACCENT; }
+  else if (engine.isSetPoint(0) || engine.isSetPoint(1)) { t = R('SetPoint'); color = C.HOT; }
+  else if (engine.inTb) { t = R('TieBreak'); color = C.ACCENT; }
+  else if (deuce == 2) { t = R('Deuce'); color = C.TEXT; }
+  else if (deuce == 0 || deuce == 1) { t = R(deuce == 0 ? 'AdvA' : 'AdvB'); color = C.HOT; }
+  else if (engine.startSec == 0) { t = R(dev.touch ? 'StartTouch' : 'Start'); }
+  dc.strokeStyle = C.LINE; dc.lineWidth = 1;
+  const line = (a, b) => { dc.beginPath(); dc.moveTo(a, y); dc.lineTo(b, y); dc.stroke(); };
+  if (!t) { line(w*0.08, w*0.92); return; }
+  dc.font = `700 ${f.XTINY}px "Inter Display", Inter, sans-serif`;
+  const gap = dc.measureText(t).width/2 + 8;
+  line(w*0.08, cx-gap); line(cx+gap, w*0.92);
+  text(cx, y, f.XTINY, t, color, true, 700);
+}
+function fmt(s) { const hh = Math.floor(s/3600), mm = Math.floor((s%3600)/60), ss = s%60, p = (n) => String(n).padStart(2,'0');
+  return hh > 0 ? `${hh}:${p(mm)}:${p(ss)}` : `${mm}:${p(ss)}`; }
+
+// ---------- menu, confirmacion y ayuda (las vistas del sistema, aproximadas) ----------
+const MENU = [['undo','MenuUndo'],['serve','MenuServe'],['reset','MenuReset'],['help','MenuHelp'],['exit','MenuExit']];
+function drawMenu(v) {
+  const w = dev.s, h = dev.s, f = F(h);
+  dc.fillStyle = '#000'; dc.fillRect(0, 0, w, h);
+  text(w/2, h*0.10, f.XTINY, R('Menu'), C.DIM, false, 700);
+  for (let i = -1; i <= 1; i++) {
+    const k = v.sel + i; if (k < 0 || k >= MENU.length) continue;
+    const y = h/2 + i*h*0.22;
+    if (i == 0) { dc.fillStyle = '#1c1c1c'; dc.fillRect(0, y - h*0.09, w, h*0.18); }
+    text(w/2, y, i == 0 ? f.LARGE*0.85 : f.XTINY*1.1, R(MENU[k][1]), i == 0 ? C.TEXT : C.DIM, true, 700);
+  }
+}
+function drawConfirm(v) {
+  const w = dev.s, h = dev.s, f = F(h);
+  dc.fillStyle = '#000'; dc.fillRect(0, 0, w, h);
+  wrap(R(v.msg), w*0.7).forEach((l, i, a) => text(w/2, h*0.30 + (i - (a.length-1)/2)*f.XTINY*1.3, f.XTINY*1.1, l, C.TEXT, true, 700));
+  [['Yes', 0.55], ['No', 0.75]].forEach(([k, yy], i) => {
+    if (v.sel == i) { dc.fillStyle = '#1c1c1c'; dc.fillRect(0, h*yy - h*0.08, w, h*0.16); }
+    text(w/2, h*yy, f.LARGE*0.8, R(k), v.sel == i ? C.ACCENT : C.DIM, true, 700);
+  });
+}
+function drawHelp() {
+  const w = dev.s, h = dev.s, f = F(h), lines = R('Help'), lh = f.XTINY*1.35;
+  dc.fillStyle = C.BG; dc.fillRect(0, 0, w, h);
+  lines.forEach((l, i) => text(w/2, h/2 - lines.length*lh/2 + lh/2 + i*lh, f.XTINY, l, i % 2 == 0 ? C.ACCENT : C.TEXT, true, 700));
+}
+function wrap(s, maxW) { dc.font = `700 ${F(dev.s).XTINY*1.1}px Inter`; const out = []; let cur = '';
+  for (const word of s.split(' ')) { const t = cur ? cur + ' ' + word : word; if (dc.measureText(t).width > maxW && cur) { out.push(cur); cur = word; } else cur = t; }
+  if (cur) out.push(cur); return out; }
+
+function draw() {
+  const top = stack[stack.length - 1];
+  if (!top) drawScore(); else if (top.type == 'menu') drawMenu(top); else if (top.type == 'confirm') drawConfirm(top); else if (top.type == 'help') drawHelp();
+  if (top && top.type == 'exited') { dc.fillStyle = '#000'; dc.fillRect(0,0,dev.s,dev.s); text(dev.s/2, dev.s/2, F(dev.s).XTINY, '(app cerrada · partido guardado)', C.DIM, true, 600); }
+}
+
+// ---------- copia de ScoreDelegate ----------
+const vib = (name) => { log('vibra: ' + name); };
+function log(s) { document.getElementById('log').textContent = s; }
+const EVNAME = { 0:'corta (partido acabado)', 1:'punto', 2:'juego', 3:'tie-break', 4:'fin de partido' };
+function point(t) { const ev = engine.addPoint(t, nowSec()); vib(EVNAME[ev]); }
+function showToast(s) { toastText = s; toastUntil = Date.now() + 1500; }
+function onBack() {
+  const top = stack[stack.length-1];
+  if (top) { if (top.type != 'exited') stack.pop(); return; }
+  if (engine.undo()) vib('deshacer'); else stack.push({ type:'confirm', msg:'ConfirmExit', sel:1, yes: () => { stack.push({type:'exited'}); } });
+}
+function onUp() { const top = stack[stack.length-1]; if (!top) return point(0); if (top.sel !== undefined) top.sel = Math.max(0, top.sel-1); }
+function onDown() { const top = stack[stack.length-1]; if (!top) return point(1);
+  if (top.sel !== undefined) top.sel = Math.min(top.type == 'menu' ? MENU.length-1 : 1, top.sel+1); }
+function onStart() {
+  const top = stack[stack.length-1];
+  if (!top) { stack.push({ type:'menu', sel:0 }); return; }
+  if (top.type == 'help') { stack.pop(); return; }
+  if (top.type == 'confirm') { stack.pop(); if (top.sel == 0) top.yes(); return; }
+  if (top.type == 'menu') {
+    const id = MENU[top.sel][0]; stack.pop();
+    if (id == 'undo') { if (engine.undo()) vib('deshacer'); else showToast(R('NothingToUndo')); }
+    else if (id == 'serve') { engine.toggleServer(); vib('corta'); }
+    else if (id == 'reset') stack.push({ type:'confirm', msg:'ConfirmReset', sel:1, yes: () => { engine.newMatch(); vib('juego'); } });
+    else if (id == 'help') stack.push({ type:'help' });
+    else if (id == 'exit') stack.push({ type:'exited' });
+  }
+}
+function onTap(y) {
+  const top = stack[stack.length-1];
+  if (top && top.type == 'help') { stack.pop(); return; }
+  if (top) return; // en menus se usan los botones
+  point(y < dev.s/2 ? 0 : 1);
+}
+
+// ---------- montaje ----------
+const sel = document.getElementById('dev');
+for (const [k, d] of Object.entries(DEVICES)) sel.add(new Option(d.name, k));
+function setDevice(k) {
+  dev = DEVICES[k]; cv.width = cv.height = dev.s; cv.style.width = cv.style.height = Math.min(dev.s, 360) + 'px';
+  for (const id of ['b-up','b-down','b-light']) document.getElementById(id).style.display = dev.buttons == 5 ? '' : 'none';
+}
+sel.onchange = () => setDevice(sel.value);
+document.getElementById('lang').onclick = (e) => { lang = lang == 'es' ? 'en' : 'es'; e.target.textContent = 'Idioma: ' + lang.toUpperCase(); };
+document.getElementById('reset').onclick = () => { engine = new ScoreEngine(); stack = []; log(''); };
+document.getElementById('b-up').onclick = onUp; document.getElementById('b-down').onclick = onDown;
+document.getElementById('b-start').onclick = onStart; document.getElementById('b-back').onclick = onBack;
+cv.onclick = (e) => { const r = cv.getBoundingClientRect(); onTap((e.clientY - r.top) * dev.s / r.height); };
+document.onkeydown = (e) => {
+  if (e.key == 'ArrowUp') onUp(); else if (e.key == 'ArrowDown') onDown(); else if (e.key == 'Enter') onStart();
+  else if (e.key == 'Escape' || e.key == 'Backspace') onBack(); else if (e.key == 'm' || e.key == 'M') { if (!stack.length) stack.push({type:'menu', sel:0}); }
+  else return; e.preventDefault();
+};
+setDevice('fenix7');
+(function loop() { draw(); requestAnimationFrame(loop); })();
+// Para las pruebas automaticas y las capturas
+window.PP = { get engine() { return engine; }, set engine(e) { engine = e; }, get stack() { return stack; },
+  setDevice: (k) => { sel.value = k; setDevice(k); }, setLang: (l) => { lang = l; }, setNow: (n) => { now = n; clockStart = Date.now(); },
+  onUp, onDown, onStart, onBack, onTap, draw, showToast, clearToast: () => { toastText = null; } };
+</script>
+</body>
+</html>

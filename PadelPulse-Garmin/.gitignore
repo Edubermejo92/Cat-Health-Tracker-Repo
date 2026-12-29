@@ -1,0 +1,13 @@
+# Compilados del SDK
+bin/
+*.prg
+*.iq
+*.debug.xml
+gen/
+mir/
+# Clave de desarrollador de Garmin: NUNCA en el repo
+*.der
+*.pem
+developer_key*
+# Editor
+.vscode/
