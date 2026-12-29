@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="theme-color" content="#a2522b"/>
@@ -583,6 +583,94 @@ html,body{height:100%;background:var(--bg);font-family:'Inter',system-ui,-apple-
 .hdr-cloud{background:rgba(255,255,255,.2);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;transition:.2s;position:relative;}
 .hdr-cloud:active{transform:scale(.93);}
 .cat-limit{font-size:11px;color:var(--muted);text-align:center;padding:8px 14px 0;}
+/* Superficies y controles de la app móvil */
+:root{
+  --g1:#823c20;--g2:#a64d28;--g3:#c67b4c;--tint:#fff4ea;--tint2:#fae3cf;
+  --bg:#faf7f2;--text:#31251e;--muted:#735f55;--muted2:#78685f;
+  --border:#ece3d9;--r:18px;--r2:13px;--r3:22px;--hdr:62px;
+  --shadow:0 3px 9px #5a392308;--nav:calc(65px + env(safe-area-inset-bottom,0px));
+}
+#content,#hdr{background:var(--bg)}
+#hdr{box-shadow:none;padding-inline:14px;gap:6px}
+.hdr-title{color:var(--text);font-size:17px;white-space:normal;line-height:1.04}
+.hdr-lang,.hdr-btn,.hdr-cloud{height:40px;background:white;border:1px solid var(--border);color:var(--g1);border-radius:14px}
+.hdr-cloud,.hdr-btn{width:40px}
+.hdr-lang svg{stroke:currentColor}
+#hdr-lang-flag{display:none}
+#hdr-lang-code{display:inline}
+.hdr-logo{border-radius:12px;width:36px;height:36px}
+.line-icon{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#nav{box-shadow:0 -4px 20px #54280b08;grid-template-columns:repeat(6,minmax(0,1fr))}
+.nb{font-size:clamp(9px,2.7vw,11px);font-weight:600;gap:4px;padding-top:0}
+.nb svg{stroke-linecap:round;stroke-linejoin:round}
+.nb.active:before{width:44px;height:30px;top:7px;z-index:-1;background:var(--tint2);border-radius:18px}
+.nb.active{isolation:isolate}
+.panel>.section-head:first-child,.panel>div:first-child>.section-head:first-child{padding-top:10px}
+.section-title,.modal-title{font-size:21px;letter-spacing:-.03em}
+.section-head{padding-bottom:12px}
+.section-sub,.reminder-sub,.reminder-time,.sp-card-latin,.form-hint,.acct-state{font-size:12px;line-height:1.4}
+.sp-card-name,.reminder-title,.btn-sm{font-size:14px}
+.sp-card-img{height:124px}
+.sp-card-body{padding:12px}
+.btn,.hts-pill,.hvt-btn,.modal-close{min-height:40px}
+.btn{border-radius:14px}
+.modal-close{min-width:40px}
+.modal-sheet{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));max-height:92dvh}
+input,select,textarea,.form-group input,.form-group select,.form-group textarea,.search-box input{font-size:16px}
+button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2px}
+.hero{margin:4px 14px 12px;border-radius:24px;padding:20px 34% 20px 19px;background:linear-gradient(112deg,#803819,#b7572b 75%,#c96c38);min-height:148px}
+.hero:after{display:none}
+.hero h2{font-size:27px;line-height:1.1;overflow-wrap:anywhere;margin:9px 0 5px}
+.hero p{font-size:13px;line-height:1.45;opacity:1}
+.hero-badge{background:none;margin:0;padding:0;text-transform:uppercase;letter-spacing:.1em;color:#ffe1bf;font-size:10px}
+#portrait{position:absolute;bottom:0;right:0;width:40%;height:100%;display:flex;align-items:center;justify-content:center}
+#portrait svg{width:100%;align-self:end}
+#portrait img{width:80%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:4px solid #ffffff50}
+#shortcuts{display:grid;grid-template-columns:repeat(4,1fr);margin:0 14px 6px;gap:7px}
+#shortcuts button{background:white;border:1px solid var(--border);box-shadow:var(--shadow);border-radius:16px;display:grid;justify-items:center;gap:6px;padding:11px 0;color:var(--text);font:600 clamp(10px,2.9vw,12px) system-ui}
+#shortcuts svg{background:#ffead8;color:#994220;padding:7px;width:36px;height:36px;border-radius:13px}
+#shortcuts button:nth-child(2) svg{background:#dff1ed;color:#24655f}
+#shortcuts button:nth-child(3) svg{background:#e8e9fb;color:#51488c}
+#shortcuts button:last-child svg{background:#fff0c8;color:#865609}
+#shortcuts button:active,.ad-link:active{transform:scale(.96)}
+.reminder-card{gap:6px;padding:11px}
+.reminder-title,.reminder-sub{overflow-wrap:anywhere}
+.rem-del{width:32px;height:40px;color:var(--muted)}
+.rem-del svg{width:18px}
+.home-sticky{box-shadow:none}
+.ad-link,.plan-row{display:flex;align-items:center;gap:12px;color:#473521;padding:14px;background:#fff0d6;text-decoration:none;border:1px solid #eddabc;border-radius:16px;text-align:left;font:600 14px system-ui}
+.ad-link{margin:14px}
+.ad-link small,.plan-row small{display:block;font:600 10px system-ui;text-transform:uppercase;letter-spacing:.09em;margin-bottom:4px}
+.ad-link span,.plan-row span{flex:1}
+.plan-row{width:100%;margin:12px 0}
+#google{color:#303134;background:white;border:1px solid #aaa;margin:0 0 14px;min-height:46px}
+#plan-body p{margin:12px 0;font-size:14px;line-height:1.55}
+#plan-body button{margin-top:8px}
+#report{display:none}
+@media print{
+  body.print-report,html:has(body.print-report){overflow:visible;height:auto;background:white;display:block}
+  body.print-report>*:not(#report){display:none!important}
+  body.print-report #report{display:block;font:12pt/1.5 system-ui;overflow-wrap:anywhere}
+  #report p{border-bottom:1px solid #ddd;break-inside:avoid;padding:8px 0}
+}
+@media(min-width:640px){
+  .fab{width:52px}
+  .lang-menu{right:calc(50% - 210px)}
+}
+@media(max-width:359px){#hdr{padding-inline:9px;gap:4px}.hdr-title{font-size:14px}.reminder-ico{width:28px}.reminder-card{gap:3px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition:none!important}}
+
+#hero-month{line-height:1.45}
+.ration-btn,.quick-weight,.hs,.dash-stat,.fi2,.care-cat-ico{border-radius:var(--r)}
+.hs-key,.care-cat-sub,.fi2-sub,.qw-sub,.rb-sub{font-size:12px}
+.care-item-label,.care-item-val,.log-note{font-size:13px;line-height:1.55}
+.search-box input{border-radius:18px;min-height:46px}
+.hvt-btn{padding:9px 3px;border-radius:14px}
+#panel-salud,#panel-historial{padding-bottom:84px}
+@media(max-width:365px){.hs-grid{grid-template-columns:repeat(2,1fr)}}
+.premium :is(.fi2-amazon,.btn-amazon){display:none!important}
+#hero-sub{white-space:pre-line;overflow-wrap:anywhere}
+#hdr-cloud.online{color:#24655f;background:#dff1ed}
 </style>
 </head>
 <body>
@@ -600,8 +688,7 @@ html,body{height:100%;background:var(--bg);font-family:'Inter',system-ui,-apple-
   <div class="hdr-title">Cat Health Tracker</div>
   <button class="hdr-lang" id="hdr-lang-btn" onclick="toggleLangMenu(event)"><span id="hdr-lang-flag">🇪🇸</span><span id="hdr-lang-code">ES</span><svg viewBox="0 0 24 24" width="12" height="12"><polyline points="6 9 12 15 18 9"/></svg></button>
   <button class="hdr-cloud" id="hdr-cloud" onclick="openAccount()" aria-label="Cuenta y sincronización">☁️</button>
-  <button class="hdr-btn" onclick="newCat()" aria-label="Añadir gato">➕</button>
-  <button class="hdr-btn" onclick="openModal('modal-settings')" aria-label="Ajustes">⚙️</button>
+  <button class="hdr-btn" id="settings-button" onclick="openModal('modal-settings')" aria-label="Ajustes">⚙️</button>
 </header>
 <div id="lang-menu" class="lang-menu">
   <button class="lang-opt" onclick="setLang('es')"><span class="lang-flag">🇪🇸</span><span>Español</span></button>
@@ -614,10 +701,33 @@ html,body{height:100%;background:var(--bg);font-family:'Inter',system-ui,-apple-
 <!-- ═══ PANEL: INICIO ═══ -->
 <div id="panel-inicio" class="panel active">
   <div class="hero">
-    <h2 id="hero-name" data-i18n="home.hello">Hola</h2>
-    <p id="hero-sub" data-i18n="home.hero_sub">Cuidado personalizado para tu gato</p>
-    <div class="hero-badge" id="hero-month">📅 Mes actual</div>
+    <div class="hero-badge" id="hero-month"></div>
+    <h2 id="hero-name"></h2>
+    <p id="hero-sub"></p>
+    <div id="portrait" aria-hidden="true">
+      <svg viewBox="0 0 146 154" fill="none">
+        <circle cx="83" cy="93" r="61" fill="#ffcc91" opacity=".22"/>
+        <path fill="#ffe2a6" d="M22 18l2 8 7 2-7 2-2 8-2-8-7-2 7-2zm97-12 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+        <path d="M40 157Q36 93 86 91Q134 95 150 157" fill="#f3a156"/>
+        <path d="M51 157Q50 106 75 102Q106 110 107 157" fill="#ffeccd"/>
+        <path d="M31 70Q22 12 33 15L65 37Q79 34 92 37L125 18Q135 15 123 75C144 138 3 133 31 70" fill="#ffbd72"/>
+        <path d="M37 57L34 26 54 42M102 42L122 29 118 58" fill="#ed896d"/>
+        <path d="M63 37Q70 63 72 36M77 36Q82 68 87 36M28 75l15 5-15 2m99-7-17 5 17 2" fill="#d47938"/>
+        <ellipse cx="76" cy="97" rx="35" ry="20" fill="#ffeccd"/>
+        <g stroke="#45291e" stroke-width="3.5" stroke-linecap="round">
+          <path d="M43 69q7 10 16 0M91 69q8 10 16 0M76 90q-6 11-13 3m13-3q7 11 13 3"/>
+          <path d="M71 85h10l-5 5z" fill="#45291e"/>
+          <path d="M48 89l-34-4m34 10-31 6m88-12 32-5m-32 11 30 6" stroke-width="1.6"/>
+        </g>
+        <path d="M46 111q28 21 66 0" stroke="#255e54" stroke-width="8"/>
+        <circle cx="77" cy="126" r="8" fill="#ffd972"/>
+      </svg>
+      <img hidden alt=""/>
+    </div>
   </div>
+  <div class="home-cat-sel" id="home-cat-sel"></div>
+  <div id="shortcuts"></div>
+
   <div class="section-head">
     <div>
       <div class="section-title" data-i18n="home.reminders">Recordatorios de hoy</div>
@@ -625,6 +735,7 @@ html,body{height:100%;background:var(--bg);font-family:'Inter',system-ui,-apple-
     </div>
   </div>
   <div id="home-reminders"></div>
+  <div id="ad-slot"></div>
   <div class="home-sticky">
     <div class="section-head" style="padding-bottom:4px">
       <div>
@@ -632,7 +743,7 @@ html,body{height:100%;background:var(--bg);font-family:'Inter',system-ui,-apple-
         <div class="section-sub" id="month-label"></div>
       </div>
     </div>
-    <div class="home-cat-sel" id="home-cat-sel"></div>
+
     <div class="month-picker" id="month-picker">
       <button class="mp-btn" onclick="selectMonth(0,this)" data-i18n="mon.jan">Ene</button>
       <button class="mp-btn" onclick="selectMonth(1,this)" data-i18n="mon.feb">Feb</button>
@@ -1086,6 +1197,7 @@ html,body{height:100%;background:var(--bg);font-family:'Inter',system-ui,-apple-
       <div class="onboard-feat"><div class="of-ico">❤️</div><div><div class="of-title" data-i18n="ob.f3t">Peso y condición corporal</div><div class="of-sub" data-i18n="ob.f3d">Sabe si está bien o necesita veterinario</div></div></div>
       <div class="onboard-feat"><div class="of-ico">🔔</div><div><div class="of-title" data-i18n="ob.f4t">Recordatorios</div><div class="of-sub" data-i18n="ob.f4d">Comida, agua limpia, arenero y cepillado</div></div></div>
     </div>
+    <button class="btn btn-ghost btn-w" style="margin-bottom:10px" onclick="finishOnboarding();openAccount()" data-i18n="auth.create_now"></button>
     <button class="btn btn-primary btn-w" onclick="finishOnboarding()"><span data-i18n="btn.start">Empezar a cuidar</span> 🐾</button>
   </div>
 </div>
@@ -1165,25 +1277,36 @@ html,body{height:100%;background:var(--bg);font-family:'Inter',system-ui,-apple-
       <div class="auth-title" data-i18n="auth.title">Guarda tus gatos en la nube</div>
       <div class="auth-sub" data-i18n="auth.sub">Crea una cuenta para conservar tus fichas y registros aunque cambies de móvil. La app sigue funcionando sin conexión.</div>
     </div>
+    <button class="btn btn-w" id="google" onclick="googleLogin(this)">
+      <svg width="18" height="18" aria-hidden="true" viewBox="0 0 18 18">
+        <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.71v2.26h2.91c1.7-1.57 2.69-3.88 2.69-6.61"/>
+        <path fill="#34A853" d="M9 18c2.43 0 4.47-.81 5.96-2.18l-2.91-2.26C11.24 14.1 10.21 14.42 9 14.42c-2.34 0-4.33-1.58-5.04-3.71H.95v2.33A9 9 0 0 0 9 18"/>
+        <path fill="#FBBC05" d="M3.96 10.71a5.4 5.4 0 0 1 0-3.42V4.96H.95a9 9 0 0 0 0 8.08z"/>
+        <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.34l2.58-2.58A8.65 8.65 0 0 0 9 0 9 9 0 0 0 .95 4.96l3.01 2.33A5.39 5.39 0 0 1 9 3.58"/>
+      </svg><span data-i18n="auth.google">Continuar con Google</span>
+    </button>
+    <p class="form-hint" style="margin-bottom:10px" data-i18n="auth.sync_notice"></p>
     <div class="auth-tabs">
       <button class="auth-tab active" id="auth-tab-in" onclick="setAuthMode('in')" data-i18n="auth.signin">Entrar</button>
       <button class="auth-tab" id="auth-tab-up" onclick="setAuthMode('up')" data-i18n="auth.signup">Crear cuenta</button>
     </div>
-    <div class="auth-msg" id="auth-msg"></div>
+    <form onsubmit="event.preventDefault();authSubmit()">
+    <div class="auth-msg" id="auth-msg" role="status"></div>
     <div class="form-group" id="auth-name-group" style="display:none">
       <label data-i18n="form.your_name">Tu nombre</label>
       <input type="text" id="auth-name" autocomplete="name" placeholder="Ej: Eduardo" data-i18n-ph="ph.ex_user"/>
     </div>
     <div class="form-group">
       <label data-i18n="form.email">Correo electrónico</label>
-      <input type="email" id="auth-email" autocomplete="email" inputmode="email" placeholder="tu@correo.com"/>
+      <input type="email" id="auth-email" required autocomplete="email" inputmode="email" placeholder="tu@correo.com"/>
     </div>
     <div class="form-group">
       <label data-i18n="form.password">Contraseña</label>
       <input type="password" id="auth-pass" autocomplete="current-password" placeholder="••••••••"/>
       <div class="form-hint" id="auth-pass-hint" data-i18n="hint.password">Mínimo 8 caracteres</div>
     </div>
-    <button class="btn btn-primary btn-w" id="auth-submit" onclick="authSubmit()"><span data-i18n="auth.signin">Entrar</span></button>
+    <button class="btn btn-primary btn-w" id="auth-submit" type="submit"><span data-i18n="auth.signin">Entrar</span></button>
+    </form>
     <button class="auth-link" onclick="authForgot()" data-i18n="auth.forgot">He olvidado mi contraseña</button>
     <button class="auth-link" onclick="closeModalById('modal-auth')" data-i18n="auth.skip">Seguir sin cuenta (solo en este móvil)</button>
   </div>
@@ -1199,12 +1322,23 @@ html,body{height:100%;background:var(--bg);font-family:'Inter',system-ui,-apple-
   </div>
 </div>
 
+<div id="report"></div>
+<div class="modal-overlay" id="modal-plan" onclick="closeModal(event,'modal-plan')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModalById('modal-plan')" aria-label="Cerrar / Close">✕</button>
+    <div class="modal-handle"></div>
+    <div class="modal-title">Cat Health Premium</div>
+    <div id="plan-body"></div>
+  </div>
+</div>
+
 <!-- Ajustes -->
 <div class="modal-overlay" id="modal-settings" onclick="closeModal(event,'modal-settings')">
   <div class="modal-sheet" onclick="event.stopPropagation()">
     <button class="modal-close" onclick="closeModalById('modal-settings')" aria-label="Cerrar">✕</button><div class="modal-handle"></div>
     <div class="modal-title">⚙️ <span data-i18n="settings.title">Ajustes</span></div>
     <div id="settings-account"></div>
+    <button class="plan-row" id="plan-row" onclick="openPlan()"></button>
     <div class="form-group"><label data-i18n="form.your_name">Tu nombre</label><input type="text" id="set-name" placeholder="Ej: Eduardo" data-i18n-ph="ph.ex_user"/></div>
     <button class="btn btn-primary btn-w" onclick="saveSettings()"><span data-i18n="btn.save">Guardar</span></button>
     <button class="btn btn-ghost btn-w" style="margin-top:8px" onclick="closeModalById('modal-settings');openCredits()">📷 <span data-i18n="credits.title">Créditos de las fotos</span></button>
@@ -1225,8 +1359,8 @@ html,body{height:100%;background:var(--bg);font-family:'Inter',system-ui,-apple-
 
 /* Versión de la app. Súbela junto a CACHE_VERSION en sw.js cada vez que
    publiques una versión nueva, y anota el cambio en el README. */
-const APP_VERSION = '1.2.0';
-const APP_VERSION_NAME = 'Siberiano';
+const APP_VERSION = '1.3.0';
+const APP_VERSION_NAME = 'Bengalí';
 
 /* Etiqueta de afiliado de Amazon. Déjala vacía para enlaces limpios. */
 const AMAZON_TAG = '';
@@ -1236,6 +1370,8 @@ const AMAZON_DOMAIN = 'https://www.amazon.es';
    Para añadir un idioma: añade su código a cada entrada
    y un botón en #lang-menu con setLang('xx'). */
 const I18N = {
+"auth.sync_notice":{es:"Al entrar, los datos de este dispositivo se combinarán con los de tu cuenta.",en:"Signing in merges this device’s data with your account."},
+"auth.google":{es:"Continuar con Google",en:"Continue with Google"},
 "nav.home":{es:"Inicio",en:"Home"},
 "nav.breeds":{es:"Razas",en:"Breeds"},
 "nav.foods":{es:"Comida",en:"Food"},
@@ -1245,7 +1381,7 @@ const I18N = {
 "splash.sub":{es:"Tu guía completa para el cuidado del gato 🐾",en:"Your complete cat care companion 🐾"},
 "home.hello":{es:"Hola",en:"Hello"},
 "home.hero_sub":{es:"Cuidado personalizado para tu gato",en:"Personalised care for your cat"},
-"home.reminders":{es:"Recordatorios de hoy",en:"Today's reminders"},
+"home.reminders":{es:"Recordatorios",en:"Reminders"},
 "home.reminders_sub":{es:"Comida, agua limpia, arenero y más",en:"Food, fresh water, litter box and more"},
 "home.seasontips":{es:"Consejos del mes",en:"Tips of the month"},
 "breeds.title":{es:"Razas de gato",en:"Cat breeds"},
@@ -2706,13 +2842,133 @@ function closeModalById(id){ document.getElementById(id)?.classList.remove('open
 /* ═══════════════════════════════════════
    PANEL: INICIO
    ═══════════════════════════════════════ */
+function tr(es,en){ return currentLang === 'es' ? es : en; }
+const paths = {
+  cat:'M4 10V3l5 4h6l5-4v7a9 9 0 1 1-16 0M9 13v1m6-1v1m-4 3h2',
+  scale:'M6 3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3V6q0-3 3-3M7 8q5-4 10 0M12 12l2-4',
+  calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2',
+  bell:'M5 11a7 7 0 0 1 14 0l2 6H3zM10 20q2 3 4 0M12 2v2',
+  star:'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',
+  user:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0',
+  settings:'M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
+  edit:'M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4',
+  trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7'
+};
+function icon(name){
+  return '<svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[name]+'"/></svg>';
+}
+function renderToday(){
+  const c = catById(currentCat), now = new Date();
+  const time = pad2(now.getHours())+':'+pad2(now.getMinutes());
+  const next = recordatorios.filter(r => r.alarm && (!r.catId || r.catId === currentCat) && remOccursOn(r,now))
+    .flatMap(r => remTimes(r).filter(h => h >= time).map(h => ({h,r})))
+    .sort((a,b) => a.h.localeCompare(b.h))[0];
+  document.getElementById('hero-month').textContent = now.toLocaleDateString(tr('es-ES','en-GB'),{weekday:'short',day:'numeric',month:'long'});
+  document.getElementById('hero-name').textContent = c ? c.name : t('home.hello');
+  document.getElementById('hero-sub').textContent = next ? tr('Próximo aviso','Up next')+' · '+next.h+'\n'+remTitle(next.r) : tr('Sin más avisos para hoy','No more reminders today');
+  const img = document.querySelector('#portrait img');
+  img.hidden = !c?.photo;
+  document.querySelector('#portrait svg').style.display = c?.photo ? 'none' : '';
+  if(c?.photo) img.src = c.photo;
+  else img.removeAttribute('src');
+}
+function renderShortcuts(){
+  document.getElementById('shortcuts').innerHTML = [
+    ['scale',tr('Peso','Weight'),'gatos.length ? openQuickWeight() : newCat()'],
+    ['calendar',tr('Agenda','Calendar'),'openAgenda()'],
+    ['bell',tr('Aviso','Reminder'),'newReminder()'],
+    ['star','Premium','openPlan()']
+  ].map(([id,label,action]) => '<button onclick="'+action+'">'+icon(id)+label+'</button>').join('');
+  const settingsButton = document.getElementById('settings-button');
+  settingsButton.innerHTML = icon('settings');
+  settingsButton.ariaLabel = t('settings.title');
+  renderPlan();
+}
+function openAgenda(){
+  calSelected = isoToday(); calCursor = new Date();
+  document.querySelector('#nav .nb:last-child').click();
+  document.querySelector('.hvt-btn:nth-child(2)').click();
+}
+
+let premium = false;
+function renderPlan(){
+  document.body.classList.toggle('premium',premium);
+  document.getElementById('ad-slot').innerHTML = premium ? '' :
+    `<a class="ad-link" target="_blank" rel="noopener noreferrer sponsored" href="${esc(amazonUrl('rascador para gatos'))}">
+      ${icon('cat')}<span><small>${tr('Publicidad','Ad')} · Amazon.es</small>${tr('Rascadores para gatos','Cat scratching posts')}</span>↗</a>`;
+  document.getElementById('plan-row').innerHTML = icon('star')+'<span><small>'+ (premium ? tr('Activo','Active') : tr('Plan gratuito','Free plan'))+'</small>Cat Health Premium</span> ›';
+  const c = catById(currentCat);
+  document.getElementById('plan-body').innerHTML =
+    '<p>'+tr('Sin anuncios. Prepara la visita al veterinario con un informe imprimible y una hoja CSV de los últimos 90 días sincronizados.','No ads. Prepare for your vet visit with a printable report and a CSV of the last 90 days of synced records.')+'</p>'+
+    (!signedIn() ? '<button class="btn btn-primary btn-w" onclick="closeModalById(\'modal-plan\');openAccount()">'+t('auth.create_now')+'</button>' :
+      !premium ? '<p>'+tr('Activación por invitación. Si ya tienes acceso, actualiza tu plan.','Access by invitation. Refresh your plan if you already have access.')+'</p>' :
+      !c ? '<p>'+tr('Añade un gato para empezar.','Add a cat to get started.')+'</p>' :
+      `<strong>${esc(c.name)}</strong>
+       <button class="btn btn-primary btn-w" onclick="exportReport(false)">${tr('Imprimir o guardar PDF','Print or save PDF')}</button>
+       <button class="btn btn-ghost btn-w" onclick="exportReport(true)">${tr('Descargar CSV','Download CSV')}</button>`)+
+    (signedIn() ? '<button class="auth-link" onclick="refreshPlan(true)">'+tr('Actualizar plan','Refresh plan')+'</button>' : '');
+}
+function openPlan(){
+  closeModalById('modal-settings');
+  renderPlan();
+  openModal('modal-plan');
+  refreshPlan();
+}
+async function planRequest(query=''){
+  const uid = session.user.id;
+  await ensureToken();
+  const res = await fetch('/.netlify/functions/plan'+query,{method:'POST',headers:{Authorization:'Bearer '+session.access_token},redirect:'error'});
+  if(!res.ok) throw new Error('plan');
+  const data = await res.json();
+  if(session?.user.id !== uid) throw new Error('session');
+  return data;
+}
+async function refreshPlan(feedback=false){
+  if(!signedIn()) return;
+  try {
+    premium = (await planRequest()).premium === true;
+    renderPlan();
+    if(feedback) toast(premium ? tr('Premium activo','Premium active') : tr('Plan gratuito','Free plan'));
+  } catch {
+    if(feedback) toast(tr('No se pudo verificar el plan','Could not verify plan'));
+  }
+}
+function csvCell(value){
+  const s = String(value ?? '');
+  return '"'+(/^[\s]*[=+@-]/.test(s) ? "'" : '')+s.replaceAll('"','""')+'"';
+}
+async function exportReport(csv){
+  const cat = catById(currentCat);
+  if(!premium || !cat || !signedIn()) return;
+  try {
+    const {records,start,end} = await planRequest('?cat='+encodeURIComponent(cat.id));
+    if(!records.length) return toast(t('hist.empty_yet'));
+    const rows = records.map(r => [r.date,typeLabel(r.type),r.weight,r.length_cm,r.bcs,r.severity,(r.symptoms||[]).join(', '),r.notes]);
+    const labels = [tr('Fecha','Date'),tr('Tipo','Type'),'kg','cm','BCS',tr('Gravedad','Severity'),tr('Síntomas','Symptoms'),tr('Notas','Notes')];
+    if(csv){
+      const content = [labels,...rows].map(row => row.map(csvCell).join(',')).join('\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff',content],{type:'text/csv;charset=utf-8'}));
+      a.download = 'cat-health-'+end+'.csv'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href),30000);
+    } else {
+      const report = document.getElementById('report');
+      report.innerHTML = '<h1>'+esc(cat.name)+' · Cat Health Tracker</h1>'+esc(start+' – '+end)+' UTC'+
+        rows.map(row => '<p><b>'+esc(row[0])+' · '+esc(row[1])+'</b><br>'+
+          row.slice(2).map((v,i) => v ? labels[i+2]+ ' · '+esc(v) : '').filter(Boolean).join(' / ')+'</p>').join('');
+      document.body.classList.add('print-report');
+      window.print();
+    }
+  } catch { toast(tr('Comprueba tu conexión y tu plan','Check your connection and plan')); refreshPlan(); }
+}
+window.addEventListener('afterprint',()=>{
+  document.body.classList.remove('print-report');
+  document.getElementById('report').replaceChildren();
+});
+
 function renderInicio(){
-  const now = new Date();
   const m = selectedMonth;
-  const mName = t('monf.' + m);
-  document.getElementById('hero-name').textContent = settings.username ? t('home.hello') + ', ' + settings.username : t('home.hello');
-  document.getElementById('hero-sub').textContent = t('home.hero_sub');
-  document.getElementById('hero-month').textContent = '📅 ' + mName + ' ' + now.getFullYear();
+  renderShortcuts();
   document.querySelectorAll('.mp-btn').forEach((b,i) => b.classList.toggle('active', i === m));
   renderHomeCatSelector();
   renderSeasonTips(m);
@@ -2722,17 +2978,17 @@ function selectMonth(m, btn){
   selectedMonth = m;
   document.querySelectorAll('.mp-btn').forEach(b => b.classList.remove('active'));
   if(btn) btn.classList.add('active');
-  document.getElementById('hero-month').textContent = '📅 ' + t('monf.'+m) + ' ' + new Date().getFullYear();
   renderSeasonTips(m);
 }
 function renderHomeCatSelector(){
   const el = document.getElementById('home-cat-sel');
   if(!el) return;
+  renderToday();
   el.innerHTML = gatos.map(c => `
     <button class="hts-pill${c.id === currentCat ? ' active' : ''}" onclick="selectCat('${c.id}')">
       ${c.photo ? `<img src="${c.photo}" class="hts-photo" alt=""/>` : `<span class="hts-emoji">${esc(c.emoji || '🐈')}</span>`}
       <span>${esc(c.name)}</span>
-    </button>`).join('');
+    </button>`).join('') + `<button class="hts-pill" onclick="newCat()">＋ ${tr('Añadir gato','Add cat')}</button>`;
 }
 function renderSeasonTips(m){
   const el = document.getElementById('season-tips');
@@ -2804,34 +3060,41 @@ function remFreqLabel(r){
   }
 }
 function renderReminders(){
+  renderToday();
   const el = document.getElementById('home-reminders');
   if(!el) return;
-  const notifBtn = ('Notification' in window && Notification.permission !== 'granted')
+  const notifBtn = (pushSupported() && Notification.permission === 'default')
     ? `<div style="padding:0 14px">
          <button class="notif-enable" onclick="enableNotifications()">🔔 ${t('btn.notif')}</button>
          <div class="form-hint" style="text-align:center;margin:-4px 0 8px">${signedIn() ? t('push.hint_account') : t('push.hint_local')}</div>
        </div>` : '';
-  el.innerHTML = notifBtn + recordatorios.map(r => {
+  const today = new Date();
+  const time = pad2(today.getHours())+':'+pad2(today.getMinutes());
+  const nextTime = r => remOccursOn(r,today) && remTimes(r).find(h => h >= time);
+  const order = r => nextTime(r) || (remOccursOn(r,today) ? '25' : '26');
+  const ordered = recordatorios.slice().sort((a,b) => order(a).localeCompare(order(b)));
+  el.innerHTML = ordered.map(r => {
     const c = r.catId ? catById(r.catId) : null;
     return `<div class="card"><div class="reminder-card${r.on ? '' : ' rem-off'}">
       <div class="reminder-ico">${esc(r.ico || '🔔')}</div>
       <div class="reminder-info">
         <div class="reminder-title">${esc(remTitle(r))}</div>
         <div class="reminder-sub">${esc(remFreqLabel(r))}${c ? ' · ' + esc(c.name) : ''}</div>
-        <span class="reminder-time">${r.alarm > 0 ? (r.alarm === 2 ? '🔔' : '👁️') : '🔕'} ${esc(remTimes(r)[0])}</span>
+        <span class="reminder-time">${r.alarm > 0 ? (r.alarm === 2 ? '🔔' : '👁️') : '🔕'}
+          ${nextTime(r) ? tr('Hoy','Today')+' · '+esc(nextTime(r)) : remOccursOn(r,today) ? tr('Sin más horas hoy','No more times today') : r.on ? tr('Programado','Scheduled') : tr('En pausa','Paused')}</span>
       </div>
       <label class="rem-toggle">
-        <input type="checkbox" ${r.on ? 'checked' : ''} onchange="toggleReminder('${r.id}', this.checked)"/>
+        <input type="checkbox" aria-label="${esc(remTitle(r))}" ${r.on ? 'checked' : ''} onchange="toggleReminder('${r.id}', this.checked)"/>
         <span class="rem-slider"></span>
       </label>
-      <button class="rem-del" onclick="editReminder('${r.id}')" aria-label="Editar">✏️</button>
-      <button class="rem-del" onclick="deleteReminder('${r.id}')" aria-label="Eliminar">🗑️</button>
+      <button class="rem-del" onclick="editReminder('${r.id}')" aria-label="${tr('Editar','Edit')}">${icon('edit')}</button>
+      <button class="rem-del" onclick="deleteReminder('${r.id}')" aria-label="${tr('Eliminar','Delete')}">${icon('trash')}</button>
     </div></div>`;
-  }).join('') + `<button class="add-reminder-btn" onclick="newReminder()">➕ ${t('btn.add_reminder')}</button>`;
+  }).join('') + `<button class="add-reminder-btn" onclick="newReminder()">➕ ${t('btn.add_reminder')}</button>` + notifBtn;
 }
 function toggleReminder(id, on){
   const r = recordatorios.find(x => x.id === id);
-  if(r){ r.on = on; touch(r); save(LS.rem, recordatorios); scheduleSync(); renderCalendar(); }
+  if(r){ r.on = on; touch(r); save(LS.rem, recordatorios); scheduleSync(); renderCalendar(); renderReminders(); }
 }
 function deleteReminder(id){
   if(!confirm(t('confirm.delete_rem'))) return;
@@ -2927,16 +3190,50 @@ function saveReminder(){
   renderReminders(); renderCalendar();
   toast('✅ ' + title);
 }
-function enableNotifications(){
-  if(!('Notification' in window)){ alert(t('alert.no_notif')); return; }
-  Notification.requestPermission().then(async p => {
-    if(p === 'granted'){
-      await subscribeToPush();
-      try { new Notification('Cat Health Tracker 🐈', {body: signedIn() ? t('alert.notif_ok') : t('alert.notif_ok_local')}); } catch(e){}
-      renderReminders();
-      renderSettingsAccount();
-    }
-  });
+let pushState = 'off';
+function pushStatusRow(){
+  const unsupported = !pushSupported();
+  const blocked = !unsupported && Notification.permission === 'denied';
+  const active = !unsupported && Notification.permission === 'granted' && pushState === 'on';
+  const hint = unsupported ? tr('En iPhone o iPad, añade la app a Inicio desde Safari y ábrela allí (iOS 16.4+). Usa un navegador compatible.','On iOS 16.4+, add the app to your Home Screen from Safari and open it there. Use a supported browser.') :
+    blocked ? tr('Permite los avisos en los ajustes de tu dispositivo.','Allow notifications in device settings.') :
+    pushState === 'busy' ? tr('Comprobando dispositivo…','Checking device…') :
+    pushState === 'error' ? tr('No se pudo confirmar la suscripción. Inténtalo otra vez.','Could not confirm subscription. Please retry.') :
+    active ? tr('Suscripción guardada en este dispositivo.','Subscription saved on this device.') : t('push.off_hint');
+  return `<div style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px" aria-live="polite">
+    <strong>${active ? t('push.on') : t('push.off')}</strong>
+    <p class="form-hint">${hint}</p>
+    ${unsupported || pushState === 'busy' ? '' : active ?
+      `<button class="btn btn-ghost btn-sm" onclick="testPush()">${tr('Prueba local','Local test')}</button>
+       <button class="btn btn-sm" onclick="disablePush()">${tr('Desactivar','Disable')}</button>` :
+      blocked ? '' : `<button class="btn btn-primary btn-sm" onclick="enableNotifications()">${t('btn.notif')}</button>`}
+    </div>`;
+}
+async function testPush(){
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    await reg.showNotification('Cat Health Tracker',{body:tr('Prueba local de avisos','Local notification test'),tag:'cht-test'});
+  } catch { toast(t('alert.no_notif')); }
+}
+async function enableNotifications(){
+  if(!pushSupported()) return toast(t('alert.no_notif'));
+  try {
+    if(await Notification.requestPermission() !== 'granted') return toast(t('alert.no_notif'));
+    if(!signedIn()) return toast(t('alert.notif_ok_local'));
+    localStorage.removeItem('cht_push_disabled');
+    await subscribeToPush();
+  } catch { toast(t('alert.no_notif')); }
+  finally { renderReminders(); renderSettingsAccount(); }
+}
+async function disablePush(){
+  localStorage.setItem('cht_push_disabled','1');
+  pushState = 'busy';
+  renderSettingsAccount();
+  pushState = await unsubscribeFromPush() ? 'off' : 'error';
+  renderSettingsAccount();
+}
+function restorePush(){
+  if(signedIn() && !localStorage.getItem('cht_push_disabled')) subscribeToPush();
 }
 
 /* ── Motor de alarmas en la app ── */
@@ -4711,11 +5008,17 @@ async function apiFetch(path, opts){
 async function ensureToken(){
   if(!signedIn()) throw new Error('no-session');
   if(session.expires_at && (session.expires_at * 1000 - Date.now()) > 120000) return;
-  const data = await apiFetch('/auth/v1/token?grant_type=refresh_token', {
+  if(refreshing) return refreshing;
+  const before = session;
+  refreshing = apiFetch('/auth/v1/token?grant_type=refresh_token', {
     method:'POST', auth:false, json:{refresh_token: session.refresh_token}
-  });
-  storeSession(data);
+  }).then(data => {
+    if(session !== before) throw new Error('session-changed');
+    storeSession(data);
+  }).finally(() => { refreshing = null; });
+  return refreshing;
 }
+let refreshing = null;
 function storeSession(data){
   if(!data || !data.access_token) return;
   session = {
@@ -4728,6 +5031,72 @@ function storeSession(data){
 }
 
 /* ── Autenticación ── */
+/* OAuth de Supabase con PKCE. El verificador solo vive en esta pestaña. */
+function base64Url(bytes){
+  return btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+}
+async function googleLogin(btn){
+  btn.disabled = true;
+  authMsg('');
+  try {
+    const config = await apiFetch('/auth/v1/settings',{auth:false});
+    if(!config.external?.google) return authMsg(tr('Google aún no está habilitado. Usa tu correo.','Google is not enabled yet. Use your email.'));
+    const verifier = base64Url(crypto.getRandomValues(new Uint8Array(48)));
+    const hash = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
+    const query = new URLSearchParams({
+      provider:'google',redirect_to:location.origin+'/',
+      code_challenge:base64Url(new Uint8Array(hash)),code_challenge_method:'s256'
+    });
+    sessionStorage.setItem('cht_google',JSON.stringify({verifier,at:Date.now()}));
+    location.assign(CLOUD.url+'/auth/v1/authorize?'+query);
+  } catch { authMsg(tr('No se pudo conectar con Google.','Unable to connect to Google.')); }
+  finally { btn.disabled = false; }
+}
+async function finishGoogle(){
+  const url = new URL(location.href);
+  const code = url.searchParams.get('code');
+  const error = url.searchParams.has('error') || new URLSearchParams(url.hash.slice(1)).has('error');
+  if(!code && !error){
+    // No persistir en la URL los tokens del enlace de confirmación por correo.
+    const hash = new URLSearchParams(url.hash.slice(1));
+    if(hash.get('type') === 'signup' && hash.has('access_token')){
+      history.replaceState(null,'',url.pathname);
+      if(!signedIn()){
+        finishOnboarding();
+        openAccount();
+        authMsg(tr('Correo confirmado. Entra con tu contraseña.','Email confirmed. Sign in with your password.'),'info');
+      }
+    }
+    return;
+  }
+  history.replaceState(null,'',url.pathname);
+  if(signedIn()) return;
+  try {
+    const saved = sessionStorage.getItem('cht_google');
+    sessionStorage.removeItem('cht_google');
+    const flow = JSON.parse(saved);
+    if(error || !code || !flow?.verifier || Date.now()-flow.at > 600000) throw new Error('expired');
+    const data = await apiFetch('/auth/v1/token?grant_type=pkce',{
+      method:'POST',auth:false,json:{auth_code:code,code_verifier:flow.verifier}
+    });
+    if(!data?.user?.id || !data.access_token) throw new Error('session');
+    storeSession(data);
+    await afterLogin();
+  } catch {
+    openAccount();
+    authMsg(tr('No se completó el acceso. Vuelve a intentarlo en este dispositivo.','Sign-in incomplete. Try again on this device.'));
+  }
+}
+async function afterLogin(){
+  document.getElementById('auth-pass').value = '';
+  closeModalById('modal-auth');
+  updateCloudUi();
+  await syncNow(false);
+  renderSettingsAccount();
+  refreshPlan();
+  restorePush();
+}
+
 async function signUp(email, password, name){
   const data = await apiFetch('/auth/v1/signup', {
     method:'POST', auth:false,
@@ -4749,6 +5118,7 @@ async function signOut(){
   await unsubscribeFromPush();                          // borra la suscripcion en el servidor mientras el token aun vale
   try { await ensureToken(); await apiFetch('/auth/v1/logout', {method:'POST', json:{}}); } catch(e){}
   session = null;
+  premium = false; pushState = "off"; renderPlan();
   try { localStorage.removeItem('cht_session'); } catch(e){}
   syncState = {last:null}; save('cht_sync', syncState);
   updateCloudUi();
@@ -4774,9 +5144,12 @@ function urlBase64ToUint8Array(base64String){
   return arr;
 }
 async function subscribeToPush(){
-  if(!pushSupported() || Notification.permission !== 'granted') return null;
+  if(!signedIn() || pushState === 'busy' || !pushSupported() || Notification.permission !== 'granted') return null;
+  pushState = 'busy';
+  renderSettingsAccount();
   try {
-    const reg = await navigator.serviceWorker.ready;
+    const reg = await Promise.race([navigator.serviceWorker.ready,
+      new Promise((_,reject) => setTimeout(()=>reject(new Error('worker timeout')),10000))]);
     let sub = await reg.pushManager.getSubscription();
     if(!sub){
       sub = await reg.pushManager.subscribe({
@@ -4784,42 +5157,45 @@ async function subscribeToPush(){
         applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
       });
     }
-    if(signedIn()) await savePushSubscription(sub);
+    await savePushSubscription(sub);
+    pushState = 'on';
     return sub;
-  } catch(e){ console.warn('subscribeToPush', e); return null; }
+  } catch {
+    pushState = 'error';
+    return null;
+  } finally { renderSettingsAccount(); }
 }
 async function savePushSubscription(sub){
-  if(!signedIn()) return;
+  if(!signedIn()) throw new Error('no-session');
   const json = sub.toJSON();
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-  try {
-    await db('push_subscriptions', {
-      method: 'POST',
-      query: '?on_conflict=endpoint',
-      prefer: 'resolution=merge-duplicates,return=representation',
-      json: [{
-        user_id: session.user.id,
-        endpoint: json.endpoint,
-        p256dh: json.keys.p256dh,
-        auth: json.keys.auth,
-        tz,
-        user_agent: (navigator.userAgent || '').slice(0, 300)
-      }]
-    });
-  } catch(e){ console.warn('savePushSubscription', e); }
+  const saved = await db('push_subscriptions', {
+    method: 'POST',
+    query: '?on_conflict=endpoint',
+    prefer: 'resolution=merge-duplicates,return=representation',
+    json: [{
+      user_id: session.user.id,
+      endpoint: json.endpoint,
+      p256dh: json.keys.p256dh,
+      auth: json.keys.auth,
+      tz,
+      user_agent: (navigator.userAgent || '').slice(0, 300)
+    }]
+  });
+  if(!saved?.[0]?.endpoint || saved[0].endpoint !== json.endpoint) throw new Error('push');
 }
 async function unsubscribeFromPush(){
   if(!pushSupported()) return;
   try {
     const reg = await navigator.serviceWorker.getRegistration();
     const sub = reg && await reg.pushManager.getSubscription();
-    if(!sub) return;
+    if(!sub) return true;
     if(signedIn()){
       try { await db('push_subscriptions', {method:'DELETE', query:'?endpoint=eq.' + encodeURIComponent(sub.endpoint)}); }
       catch(e){}
     }
-    await sub.unsubscribe();
-  } catch(e){ console.warn('unsubscribeFromPush', e); }
+    return await sub.unsubscribe();
+  } catch { return false; }
 }
 
 /* ── Acceso a los datos ── */
@@ -5064,8 +5440,9 @@ function scheduleSync(){
 function updateCloudUi(){
   const b = document.getElementById('hdr-cloud');
   if(!b) return;
-  b.textContent = syncing ? '🔄' : signedIn() ? '☁️' : '☁︎';
-  b.style.opacity = signedIn() ? '1' : '.6';
+  b.innerHTML = icon('user');
+  b.classList.toggle('online',signedIn());
+  b.ariaLabel = signedIn() ? t('settings.title') : t('auth.create_now');
 }
 function openAccount(){
   if(signedIn()){ openModal('modal-settings'); }
@@ -5110,13 +5487,7 @@ async function authSubmit(){
     } else {
       await signIn(email, pass);
     }
-    authMsg(t('auth.ok_signin'), 'ok');
-    updateCloudUi();
-    await syncNow(false);
-    await subscribeToPush();        // si ya habia permiso concedido, deja lista la suscripcion en esta cuenta
-    renderSettingsAccount();
-    closeModalById('modal-auth');
-    toast(t('auth.merge'));
+    await afterLogin();
   } catch(e){
     authMsg(mapAuthError(e));
   } finally {
@@ -5128,18 +5499,6 @@ async function authForgot(){
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return authMsg(t('auth.err_email'));
   try { await resetPassword(email); authMsg(t('auth.ok_reset'), 'ok'); }
   catch(e){ authMsg(mapAuthError(e)); }
-}
-function pushStatusRow(){
-  if(!('Notification' in window)) return '';
-  const granted = Notification.permission === 'granted';
-  return `<div class="acct-row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
-    <div class="acct-avatar" style="background:${granted ? 'var(--g1)' : '#94a3b8'}">${granted ? '🔔' : '🔕'}</div>
-    <div class="acct-info">
-      <div class="acct-mail" style="white-space:normal">${granted ? t('push.on') : t('push.off')}</div>
-      <div class="acct-state">${granted ? t('push.on_hint') : t('push.off_hint')}</div>
-    </div>
-    ${!granted ? `<button class="btn btn-primary btn-sm" style="flex-shrink:0" onclick="enableNotifications()">${t('btn.notif')}</button>` : ''}
-  </div>`;
 }
 function renderSettingsAccount(){
   const el = document.getElementById('settings-account');
@@ -5229,11 +5588,17 @@ document.addEventListener('DOMContentLoaded', () => {
   // Si el permiso ya estaba concedido de una sesión anterior, deja la
   // suscripción push al día (el navegador puede haberla revocado, o la
   // zona horaria puede haber cambiado desde la última vez).
-  if(signedIn()) setTimeout(() => { subscribeToPush(); }, 1800);
-  window.addEventListener('online', () => { if(signedIn()) syncNow(true); });
+  if(signedIn()){ refreshPlan(); setTimeout(restorePush,1800); }
+  finishGoogle();
+  setInterval(() => { if(!document.hidden) renderToday(); },60000);
+  navigator.serviceWorker?.addEventListener('message',e => {
+    if(e.data === 'agenda') openAgenda();
+  });
+  if(location.hash === '#agenda') openAgenda();
+  window.addEventListener('online', () => { if(signedIn()){ syncNow(true); refreshPlan(); restorePush(); } });
   document.addEventListener('visibilitychange', () => { if(!document.hidden && signedIn()) scheduleSync(); });
 
-  if(!localStorage.getItem(LS.onb)) setTimeout(() => openModal('modal-onboard'), 2000);
+  if(!localStorage.getItem(LS.onb)) setTimeout(() => { if(!signedIn()) openModal('modal-onboard'); }, 2000);
 
   /* Service worker opcional (uso como PWA) */
   if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){

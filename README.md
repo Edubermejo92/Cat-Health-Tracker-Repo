@@ -8,7 +8,7 @@ Funciona **sin conexión y sin cuenta**: todo se guarda en el `localStorage` del
 Opcionalmente, el usuario puede crear una cuenta y sincronizar sus gatos con **Supabase**
 para no perderlos al cambiar de móvil.
 
-**Versión actual: v1.2.0 "Siberiano"** — visible en Ajustes dentro de la propia app.
+**Versión actual: v1.3.0 "Bengalí"** — visible en Ajustes dentro de la propia app.
 
 ## Versiones
 
@@ -19,9 +19,36 @@ del propio release.
 
 | Versión | Nombre | Qué trae |
 |---|---|---|
-| **1.2.0** | Siberiano — *«sigue a su humano por la casa»* | Notificaciones push en segundo plano: los avisos llegan aunque la app esté cerrada |
+| **1.3.0** | Bengalí | Inicio móvil, acceso con Google, control de avisos y Premium con informes |
+| 1.2.0 | Siberiano — *«sigue a su humano por la casa»* | Notificaciones push en segundo plano: los avisos llegan aunque la app esté cerrada |
 | 1.1.0 | — | Cuenta y sincronización con Supabase, alta guiada del gato en 7 pasos, fotos reales de las razas |
 | 1.0.0 | — | Lanzamiento inicial: razas, alimentación, cuidados, salud, calendario y recordatorios locales |
+
+## Configuración de la versión 1.3.0
+
+### Cuenta y Google
+
+El registro por correo sigue usando Supabase Auth y requiere confirmación cuando está activada. La cuenta sincroniza los registros locales del dispositivo, incluidos los datos de ejemplo si se conservan. Evita mezclar usuarios en el mismo perfil del navegador.
+
+1. Crea un cliente OAuth de tipo aplicación web en Google Cloud. Autoriza la redirección exacta `https://drlqsrqgvdurrvllyvim.supabase.co/auth/v1/callback`.
+2. Introduce el ID y el secreto en [Supabase Auth, proveedor Google](https://supabase.com/dashboard/project/drlqsrqgvdurrvllyvim/auth/providers) y habilítalo. Mantén el secreto fuera del repositorio.
+3. En URL Configuration establece `https://cathealthtrackerapp.netlify.app/` como Site URL y redirección permitida. Añade el origen exacto del entorno de prueba con barra final si lo usas. El intercambio PKCE necesita volver a la misma pestaña y origen.
+4. Comprueba el registro con correo, la confirmación, el acceso con Google, la sincronización y el cierre de sesión desde un perfil limpio. El botón de Google indica si el proveedor aún está deshabilitado.
+
+### Premium por invitación
+
+La función `netlify/functions/plan.mjs` consulta al usuario en Supabase Auth con su propio token. Comprueba la fecha de caducidad en `app_metadata.premium_until` y obtiene los datos con RLS. El informe abarca el día UTC en curso y los 89 días anteriores. Solo incluye registros sincronizados. Requiere conexión y un despliegue de Netlify con Functions. Una copia estática de `dist/` por sí sola no incluye la función.
+
+Desde un entorno de administración de confianza, usa la API Admin de Supabase para actualizar `app_metadata` del usuario elegido, conservando el resto de sus campos. Asigna a `premium_until` una fecha ISO 8601 UTC futura, por ejemplo `2030-01-01T00:00:00Z`. Para revocar el acceso, usa una fecha pasada. En la app pulsa **Premium → Actualizar plan**. No hay cargos ni renovación automática. No uses `user_metadata` ni expongas credenciales de administración.
+
+El anuncio de Inicio enlaza a Amazon.es sin seguimiento propio. Para atribuir ventas hace falta una cuenta de afiliado válida y configurar `AMAZON_TAG` en el HTML y los avisos legales correspondientes. La versión por defecto no genera comisiones.
+
+### Comprobaciones antes de publicar
+
+- Ejecuta `node build.mjs` y `node tests/plan.test.mjs`. Las pruebas de permisos usan respuestas simuladas.
+- Comprueba en una vista previa de Netlify el estado de Premium, la impresión y el CSV con una cuenta de prueba. Verifica también una cuenta gratuita.
+- Para Web Push, verifica que la clave pública VAPID de la app coincide con Vault y que la función y el cron descritos más abajo están activos. Activa los avisos en Ajustes. La prueba local confirma solo la visualización del dispositivo. Programa un aviso real, sincroniza y cierra la app para verificar la entrega. Al pulsarlo debe abrirse la agenda. Desactiva los avisos y comprueba que al recargar siguen desactivados.
+- En iOS 16.4 o posterior instala la PWA en Inicio desde Safari y ábrela desde su icono antes de pedir permisos.
 
 ## Contenido
 

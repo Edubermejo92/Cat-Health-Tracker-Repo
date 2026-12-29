@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import plan from '../netlify/functions/plan.mjs';
+
+const request = (search='',headers={authorization:'Bearer test'}) =>
+  new Request('https://app.test/.netlify/functions/plan'+search,{method:'POST',headers});
+
+test('El informe requiere sesión y permisos vigentes de servidor',async t=>{
+  assert.equal((await plan(request('?cat=c1',{}))).status,401);
+  const future = new Date(Date.now()+3600000).toISOString();
+  const user = {id:'account',user_metadata:{premium_until:future},app_metadata:{}};
+  const fetch = t.mock.method(globalThis,'fetch',async()=>Response.json(user));
+  assert.deepEqual(await (await plan(request())).json(),{premium:false});
+  assert.equal((await plan(request('?cat=c1'))).status,403);
+  user.app_metadata.premium_until = '2000-01-01T00:00:00Z';
+  assert.equal((await plan(request('?cat=c1'))).status,403);
+  assert.equal(fetch.mock.callCount(),3);
+});
+
+test('Se aplica la sesión del usuario, el gato y el intervalo de 90 días sin cachear',async t=>{
+  const data = [{weight:4.2},{weight:4.3}];
+  t.mock.method(globalThis,'fetch',async(url,{headers})=>{
+    assert.equal(headers.authorization,'Bearer test');
+    if(url.endsWith('/auth/v1/user')) return Response.json({
+      id:'account',app_metadata:{premium_until:new Date(Date.now()+3600000).toISOString()}
+    });
+    const q = new URL(url).searchParams;
+    assert.equal(q.get('user_id'),'eq.account');
+    assert.equal(q.get('cats.local_id'),'eq.cat&other');
+    assert.equal(q.get('deleted_at'),'is.null');
+    assert.equal(q.get('cats.deleted_at'),'is.null');
+    const [start,end] = q.getAll('date').map(s=>Date.parse(s.slice(4)));
+    assert.equal(end-start,89*86400000);
+    const i = Number(q.get('offset'));
+    return Response.json(data.slice(i,i+1),{headers:{'Content-Range':i+'-'+i+'/2'}});
+  });
+  const result = await plan(request('?cat=cat%26other'));
+  assert.equal(result.status,200);
+  assert.match(result.headers.get('Cache-Control'),/no-store/);
+  assert.deepEqual((await result.json()).records,data);
+});
