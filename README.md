@@ -8,7 +8,7 @@ Inicio, Razas y Cuidados funcionan sin cuenta. Los datos se guardan en el dispos
 Opcionalmente, el usuario puede crear una cuenta y sincronizar sus gatos con **Supabase**
 para no perderlos al cambiar de móvil.
 
-**Versión actual: v1.3.0 "Bengalí"** — visible en Ajustes dentro de la propia app.
+**Versión actual: v1.4.0 "Siamés"** — visible en Ajustes dentro de la propia app.
 
 ## Versiones
 
@@ -19,12 +19,13 @@ del propio release.
 
 | Versión | Nombre | Qué trae |
 |---|---|---|
-| **1.3.0** | Bengalí | Inicio móvil, acceso con Google, control de avisos y Premium con informes |
+| **1.4.0** | Siamés | Inicio y bienvenida renovados, enlaces de Amazon.es y versión Android con AdMob |
+| 1.3.0 | Bengalí | Inicio móvil, acceso con Google, control de avisos y Premium con informes |
 | 1.2.0 | Siberiano — *«sigue a su humano por la casa»* | Notificaciones push en segundo plano: los avisos llegan aunque la app esté cerrada |
 | 1.1.0 | — | Cuenta y sincronización con Supabase, alta guiada del gato en 7 pasos, fotos reales de las razas |
 | 1.0.0 | — | Lanzamiento inicial: razas, alimentación, cuidados, salud, calendario y recordatorios locales |
 
-## Configuración de la versión 1.3.0
+## Configuración de la versión 1.4.0
 
 ### Cuenta y Google
 
@@ -52,7 +53,31 @@ La función `netlify/functions/plan.mjs` comprueba la sesión de Supabase y cons
 
 Sin las tres variables se desactiva la contratación. Se mantiene la opción de otorgar acceso manual mediante `app_metadata.premium_until` en la API Admin de Supabase. Usa una fecha futura ISO 8601 UTC y conserva los demás campos. Revocar este permiso manual no cancela una suscripción de Stripe.
 
-El banner inferior enlaza a Amazon.es sin seguimiento propio. Para atribuir ventas hace falta una cuenta de afiliado válida y configurar `AMAZON_TAG` en el HTML y los avisos legales correspondientes. La versión por defecto no genera comisiones.
+### Amazon Afiliados
+
+El escaparate, la guía y las fichas de alimentos aptos enlazan a Amazon.es con la etiqueta `ebldigital05-21` de TestudoTracker. Los enlaces llevan un aviso de afiliación. Las búsquedas usan textos fijos del catálogo. No se envían nombres, diagnósticos ni perfiles de los gatos. Las dietas veterinarias y los alimentos no aptos, ocasionales o tóxicos quedan fuera de la promoción.
+
+Comprueba que el dominio publicado y la app móvil están admitidos en tu cuenta de Amazon Afiliados antes de monetizar cada canal. La presencia del parámetro `tag` no permite verificar comisiones. En Android los enlaces externos se abren fuera del WebView.
+
+### AdMob para Android
+
+Netlify sirve la PWA. La carpeta `mobile/` empaqueta esa misma interfaz con Capacitor 8 para Android, añade el SDK nativo de Google Mobile Ads y utiliza UMP para el consentimiento. La página web no solicita anuncios de AdMob.
+
+Con Node 24, JDK 21 y Android SDK 36 instalados, ejecuta desde la raíz del repositorio los siguientes comandos.
+
+```bash
+cd mobile
+npm ci
+npm run android
+```
+
+Abre `mobile/android` en Android Studio o ejecuta `npm run apk` desde `mobile/` para generar la APK de depuración. El proyecto Android, los recursos y el puente se regeneran desde el código fuente. Mantén los cambios de configuración en `prepare.mjs` y `capacitor.config.json`. El paquete propuesto es `com.ebldigital.cathealthtracker`.
+
+- Sin variables se usan exclusivamente los ID de demostración de Google. Prueba en un dispositivo real con esos ID. Comprueba el consentimiento, el botón de privacidad en Ajustes cuando corresponda, el giro de pantalla y el espacio bajo la navegación. No pulses anuncios reales durante pruebas.
+- Para una distribución propia, define `ADMOB_ANDROID_APP_ID` y `ADMOB_ANDROID_BANNER_ID` del mismo editor para Cat Health Tracker al generar el proyecto. El primero contiene `~` y el segundo `/`. Configura los mensajes de privacidad de AdMob, la política de privacidad y los requisitos de Google Play para esta app. Los identificadores de TestudoTracker pertenecen a otra aplicación.
+- El banner adaptativo solicita anuncios no personalizados cuando UMP lo permite. Se oculta durante los diálogos. Premium elimina los anuncios y las promociones de Amazon. Si hay una sesión sin plan verificado se espera al resultado antes de mostrar publicidad.
+- En Android se admite la cuenta por correo y se consulta el plan existente en Netlify. Las compras de Stripe, Google OAuth y Web Push se mantienen en la PWA. El paquete Android usa avisos locales con la app abierta. Requiere una integración nativa adicional para notificaciones en segundo plano. Los datos locales de la PWA y de Android se almacenan por separado.
+
 
 ### Comprobaciones antes de publicar
 
@@ -366,8 +391,7 @@ npx http-server -p 8080 .
 # http://localhost:8080/index.html
 ```
 
-Para empaquetar como app Android/iOS, apunta el WebView (Median.co u otro) a `index.html`,
-igual que en TestudoTracker.
+Para generar el proyecto Android, sigue el apartado **AdMob para Android**.
 
 ## Logo e iconos
 
@@ -396,8 +420,7 @@ de la app: sin archivos de imagen sueltos para esto.
 - **Color:** los cuatro tonos de la marca están en `:root` (`--g1` … `--g4`) al principio
   del `<style>`. El comentario de esa línea incluye los valores verdes originales de
   TestudoTracker por si quieres volver a ellos.
-- **Afiliados:** la constante `AMAZON_TAG` al principio del `<script>` está vacía. Si pones
-  tu etiqueta, se añade automáticamente a todos los enlaces de compra.
+- **Afiliados:** la constante `AMAZON_TAG` determina la etiqueta de los enlaces de Amazon.es.
 - **Nube:** el objeto `CLOUD` (justo antes de la sección de sincronización) tiene la URL y la
   clave publicable del proyecto de Supabase. Si lo dejas vacío, la app funciona solo en local.
 - **Idiomas:** añade el código nuevo a cada entrada de `I18N`, a `LANG_FLAGS` / `LANG_CODES`

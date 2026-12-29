@@ -1,0 +1,36 @@
+name: Android demo
+on:
+  pull_request:
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/android-demo.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  demo:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: node --test tests/*.test.mjs
+      - run: npm ci --no-audit --no-fund
+        working-directory: mobile
+      - run: npm run apk
+        working-directory: mobile
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CatHealthTracker-Android-demo
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
