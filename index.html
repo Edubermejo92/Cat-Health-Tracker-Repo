@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="theme-color" content="#a2522b"/>
+<meta name="theme-color" content="#1b5e4a"/>
 <meta name="description" content="Cat Health Tracker — guía completa de razas, alimentación, cuidados y salud para tu gato."/>
 <title>Cat Health Tracker</title>
 <link rel="manifest" href="manifest.json"/>
@@ -16,24 +16,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet"/>
 <style>
 :root{
-  /* ── PALETA PRINCIPAL ──
-     Para volver al verde de TestudoTracker sustituye estos 4 valores por:
-     --g1:#1b5e4a; --g2:#2a7d63; --g3:#4a9b80; --g4:#7fb8a4;  */
-  --g1:#8f4522;--g2:#b35f2e;--g3:#d08652;--g4:#e8b48c;
-  --tint:#fdf5ef;--tint2:#fbe9dc;
-  --bg:#f7f6f4;--card:#fff;--text:#241a14;--muted:#6b5b52;--muted2:#a2938a;
-  --border:#eae6e2;--border2:#e7d7c9;
+
+  --g1:#1b5e4a;--g2:#2a7d63;--g3:#4a9b80;--g4:#7fb8a4;--tint:#edf7f3;--tint2:#d9ede5;
+  --bg:#f6f7f5;--text:#202b28;--muted:#5e6965;--muted2:#717f7a;--border:#e4e8e5;--border2:#cddfd8;
+  --r:12px;--r2:9px;--r3:16px;--hdr:56px;--shadow:0 2px 6px #19382c0c,0 1px 2px #19382c08;
+  --banner:58px;--nav:calc(56px + var(--banner) + env(safe-area-inset-bottom,0px));
   --danger:#d14545;--warn:#d99845;--info:#3b6db5;--ok:#2a7d63;
-  --r:12px;--r2:9px;--r3:16px;
-  --shadow:0 1px 3px rgba(36,26,20,.06),0 4px 16px rgba(36,26,20,.04);
-  --nav:60px;--hdr:56px;
   --g-main:linear-gradient(135deg,var(--g1),var(--g2));
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 html,body{height:100%;background:var(--bg);font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--text);overflow:hidden;}
 
 /* ── SPLASH ── */
-#splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(165deg,#8f4522,#b35f2e);
+#splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(165deg,#1b5e4a,#2a7d63);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
   transition:opacity .5s ease,visibility .5s;}
 #splash.out{opacity:0;visibility:hidden;}
@@ -218,6 +213,8 @@ html,body{height:100%;background:var(--bg);font-family:'Inter',system-ui,-apple-
 .sp-card{background:#fff;border-radius:var(--r);border:1px solid var(--border);overflow:hidden;cursor:pointer;transition:.18s;box-shadow:var(--shadow);}
 .sp-card:active{transform:scale(.97);}
 .sp-card-img{height:95px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;font-size:46px;}
+.sp-card-img img,.sp-detail-hero img{object-position:center 25%}
+:is(.sp-card-img,.sp-detail-hero) img:is([src$="/europeo.jpg"],[src$="/british_sh.jpg"],[src$="/british_lh.jpg"]){object-position:top}
 .sp-card-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
 .sp-detail-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
 .photo-credit{position:absolute;bottom:4px;right:6px;z-index:3;font-size:8.5px;color:rgba(255,255,255,.75);background:rgba(0,0,0,.35);padding:1px 5px;border-radius:4px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -580,45 +577,52 @@ html,body{height:100%;background:var(--bg);font-family:'Inter',system-ui,-apple-
 .sync-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#10b981;margin-right:5px;vertical-align:middle;}
 .sync-dot.off{background:#94a3b8;}
 .sync-dot.busy{background:#f59e0b;animation:pulseRec 1s infinite;}
-.hdr-cloud{background:rgba(255,255,255,.2);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;transition:.2s;position:relative;}
-.hdr-cloud:active{transform:scale(.93);}
 .cat-limit{font-size:11px;color:var(--muted);text-align:center;padding:8px 14px 0;}
-/* Superficies y controles de la app móvil */
-:root{
-  --g1:#823c20;--g2:#a64d28;--g3:#c67b4c;--tint:#fff4ea;--tint2:#fae3cf;
-  --bg:#faf7f2;--text:#31251e;--muted:#735f55;--muted2:#78685f;
-  --border:#ece3d9;--r:18px;--r2:13px;--r3:22px;--hdr:62px;
-  --shadow:0 3px 9px #5a392308;--nav:calc(65px + env(safe-area-inset-bottom,0px));
-}
-#content,#hdr{background:var(--bg)}
-#hdr{box-shadow:none;padding-inline:14px;gap:6px}
-.hdr-title{color:var(--text);font-size:17px;white-space:normal;line-height:1.04}
-.hdr-lang,.hdr-btn,.hdr-cloud{height:40px;background:white;border:1px solid var(--border);color:var(--g1);border-radius:14px}
-.hdr-cloud,.hdr-btn{width:40px}
-.hdr-lang svg{stroke:currentColor}
-#hdr-lang-flag{display:none}
-#hdr-lang-code{display:inline}
-.hdr-logo{border-radius:12px;width:36px;height:36px}
-.line-icon{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#nav{box-shadow:0 -4px 20px #54280b08;grid-template-columns:repeat(6,minmax(0,1fr))}
-.nb{font-size:clamp(9px,2.7vw,11px);font-weight:600;gap:4px;padding-top:0}
+/* Controles móviles */
+body.premium{--banner:0px}
+#content{background:var(--bg)}
+#hdr{box-shadow:0 4px 14px #205e4826;padding-inline:14px;gap:9px}
+.hdr-title{font-size:clamp(14px,4.15vw,17px);white-space:normal;line-height:1.04}
+.hdr-btn{width:34px;height:34px}
+.hdr-lang{padding-inline:9px}
+.hdr-logo{width:34px;height:34px;background:white}
+#nav{height:56px;bottom:calc(var(--banner) + env(safe-area-inset-bottom,0px));padding-bottom:0;box-shadow:0 -4px 20px #143b2e0d;grid-template-columns:repeat(6,minmax(0,1fr))}
+.nb{font-size:clamp(9px,2.7vw,11px);gap:4px;padding-top:0}
 .nb svg{stroke-linecap:round;stroke-linejoin:round}
-.nb.active:before{width:44px;height:30px;top:7px;z-index:-1;background:var(--tint2);border-radius:18px}
-.nb.active{isolation:isolate}
+.nb.locked{color:#7b8681}
+.nb.locked svg{stroke:#abb6b1}
+.nb.locked:after{content:'🔒';font-size:9px;position:absolute;top:5px;right:4px}
+#ad-slot{position:fixed;inset:auto 0 0;margin:auto;z-index:210;background:#fff;height:calc(var(--banner) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px)}
+#ad-slot:empty{pointer-events:none}
+@media(min-width:640px){#ad-slot{max-width:440px}}
+.modal-overlay{bottom:calc(var(--banner) + env(safe-area-inset-bottom,0px))}
+.modal-overlay .modal-sheet{max-height:96%;padding-bottom:20px}
+#modal-plan .modal-sheet{max-width:440px;padding:18px 18px 22px}
+#modal-plan .modal-title{font-size:clamp(16px,4.8vw,19px);margin:0 28px 14px 0}
+#modal-plan .modal-close{top:18px;right:16px}
+#plan-body{font-size:14px;line-height:1.48}
+#plan-body p{margin:0 0 17px}
+#plan-body .plan-notice{margin:0 0 2px;padding:9px 12px;border:1px solid #e6d5aa;border-radius:12px;background:#fff8e5;color:#69490c;font-size:12px}
+#plan-body button{margin-top:8px;min-height:43px;border-radius:9px;font-size:14px}
+#plan-body .account-caption{margin-top:9px;text-align:center;font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+#plan-body button:disabled{opacity:.6}
+#plan-feedback{color:var(--g1);font-size:13px;margin-top:8px}
+
+.line-icon{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .panel>.section-head:first-child,.panel>div:first-child>.section-head:first-child{padding-top:10px}
 .section-title,.modal-title{font-size:21px;letter-spacing:-.03em}
 .section-head{padding-bottom:12px}
 .section-sub,.reminder-sub,.reminder-time,.sp-card-latin,.form-hint,.acct-state{font-size:12px;line-height:1.4}
 .sp-card-name,.reminder-title,.btn-sm{font-size:14px}
-.sp-card-img{height:124px}
-.sp-card-body{padding:12px}
+.sp-card-img{height:auto;aspect-ratio:5/3}
+.sp-card-body{padding:8px 10px}.sp-card-name{font-size:13px}
 .btn,.hts-pill,.hvt-btn,.modal-close{min-height:40px}
 .btn{border-radius:14px}
 .modal-close{min-width:40px}
 .modal-sheet{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));max-height:92dvh}
 input,select,textarea,.form-group input,.form-group select,.form-group textarea,.search-box input{font-size:16px}
 button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2px}
-.hero{margin:4px 14px 12px;border-radius:24px;padding:20px 34% 20px 19px;background:linear-gradient(112deg,#803819,#b7572b 75%,#c96c38);min-height:148px}
+.hero{margin:4px 14px 12px;border-radius:24px;padding:20px 34% 20px 19px;background:linear-gradient(112deg,#174f40,#277960 75%,#429078);min-height:148px}
 .hero:after{display:none}
 .hero h2{font-size:27px;line-height:1.1;overflow-wrap:anywhere;margin:9px 0 5px}
 .hero p{font-size:13px;line-height:1.45;opacity:1}
@@ -639,13 +643,14 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
 .rem-del svg{width:18px}
 .home-sticky{box-shadow:none}
 .ad-link,.plan-row{display:flex;align-items:center;gap:12px;color:#473521;padding:14px;background:#fff0d6;text-decoration:none;border:1px solid #eddabc;border-radius:16px;text-align:left;font:600 14px system-ui}
-.ad-link{margin:14px}
+.ad-link{height:100%;margin:0;background:#fff;border:0;border-top:1px solid var(--border);border-radius:0;padding:7px 14px;font-size:13px}
+.ad-link b{background:var(--g1);color:white;padding:8px 16px;border-radius:20px}
+.ad-link svg{width:36px;height:36px;padding:6px;border-radius:10px;background:var(--tint);color:var(--g1)}
 .ad-link small,.plan-row small{display:block;font:600 10px system-ui;text-transform:uppercase;letter-spacing:.09em;margin-bottom:4px}
 .ad-link span,.plan-row span{flex:1}
 .plan-row{width:100%;margin:12px 0}
 #google{color:#303134;background:white;border:1px solid #aaa;margin:0 0 14px;min-height:46px}
-#plan-body p{margin:12px 0;font-size:14px;line-height:1.55}
-#plan-body button{margin-top:8px}
+
 #report{display:none}
 @media print{
   body.print-report,html:has(body.print-report){overflow:visible;height:auto;background:white;display:block}
@@ -664,13 +669,19 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
 .ration-btn,.quick-weight,.hs,.dash-stat,.fi2,.care-cat-ico{border-radius:var(--r)}
 .hs-key,.care-cat-sub,.fi2-sub,.qw-sub,.rb-sub{font-size:12px}
 .care-item-label,.care-item-val,.log-note{font-size:13px;line-height:1.55}
-.search-box input{border-radius:18px;min-height:46px}
+.search-box input{border-radius:12px;min-height:40px;font-size:14px}
 .hvt-btn{padding:9px 3px;border-radius:14px}
 #panel-salud,#panel-historial{padding-bottom:84px}
 @media(max-width:365px){.hs-grid{grid-template-columns:repeat(2,1fr)}}
 .premium :is(.fi2-amazon,.btn-amazon){display:none!important}
 #hero-sub{white-space:pre-line;overflow-wrap:anywhere}
-#hdr-cloud.online{color:#24655f;background:#dff1ed}
+#settings-button.online:after{content:'';position:absolute;right:1px;bottom:1px;width:7px;height:7px;background:#a5ffd5;border-radius:50%}
+#settings-button{position:relative}
+@media(max-width:359px){#hdr{gap:6px}.nb.locked:after{right:1px}.hdr-lang{padding-inline:6px}}
+@media(min-width:640px){.modal-sheet{max-width:440px}}
+.coat-filter{margin:0 14px;color:var(--g1);font:600 12px system-ui}
+.coat-filter summary{cursor:pointer;padding:5px 0}
+#breed-coat-tabs{padding-inline:0}
 </style>
 </head>
 <body>
@@ -687,7 +698,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
   <div class="hdr-logo"><img src="data:image/jpeg;base64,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" alt="Cat Health Tracker"/></div>
   <div class="hdr-title">Cat Health Tracker</div>
   <button class="hdr-lang" id="hdr-lang-btn" onclick="toggleLangMenu(event)"><span id="hdr-lang-flag">🇪🇸</span><span id="hdr-lang-code">ES</span><svg viewBox="0 0 24 24" width="12" height="12"><polyline points="6 9 12 15 18 9"/></svg></button>
-  <button class="hdr-cloud" id="hdr-cloud" onclick="openAccount()" aria-label="Cuenta y sincronización">☁️</button>
+  <button class="hdr-btn" id="add-cat-button" onclick="newCat()" aria-label="Añadir gato">＋</button>
   <button class="hdr-btn" id="settings-button" onclick="openModal('modal-settings')" aria-label="Ajustes">⚙️</button>
 </header>
 <div id="lang-menu" class="lang-menu">
@@ -735,7 +746,6 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
     </div>
   </div>
   <div id="home-reminders"></div>
-  <div id="ad-slot"></div>
   <div class="home-sticky">
     <div class="section-head" style="padding-bottom:4px">
       <div>
@@ -775,6 +785,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
       <svg class="si" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
       <input type="text" id="br-search" placeholder="Buscar raza..." data-i18n-ph="ph.search_breed" oninput="filterBreeds()"/>
     </div>
+    <details class="coat-filter"><summary data-i18n="coat.filter">Filtrar por pelaje</summary>
     <div class="pill-tabs" id="breed-coat-tabs">
       <button class="pt-btn active" onclick="setBreedCoat('all',this)" data-i18n="filter.all_f">Todas</button>
       <button class="pt-btn" onclick="setBreedCoat('Corto',this)">🐈 <span data-i18n="coat.short">Pelo corto</span></button>
@@ -783,6 +794,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
       <button class="pt-btn" onclick="setBreedCoat('Rizado',this)">➰ <span data-i18n="coat.curly">Rizado</span></button>
       <button class="pt-btn" onclick="setBreedCoat('Sin pelo',this)">✨ <span data-i18n="coat.hairless">Sin pelo</span></button>
     </div>
+    </details>
     <div id="breed-cont-list"></div>
   </div>
   <div id="breed-detail">
@@ -901,7 +913,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
       </div>
       <div class="cal-grid" id="cal-grid"></div>
       <div class="cal-legend">
-        <span><i style="background:#b35f2e"></i><span data-i18n="cal.reminder">Recordatorio</span></span>
+        <span><i style="background:#2a7d63"></i><span data-i18n="cal.reminder">Recordatorio</span></span>
         <span><i style="background:#3b82f6"></i><span data-i18n="cal.vaccine">Vacuna</span></span>
         <span><i style="background:#10b981"></i><span data-i18n="cal.vet">Veterinario</span></span>
         <span><i style="background:#f59e0b"></i><span data-i18n="cal.deworm">Antiparasitario</span></span>
@@ -935,31 +947,32 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
 
 <!-- BOTTOM NAV -->
 <nav id="nav">
-  <button class="nb active" onclick="switchTab('inicio',this)">
+  <button class="nb active" data-tab="inicio" onclick="switchTab(this.dataset.tab,this)">
     <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
     <span data-i18n="nav.home">Inicio</span>
   </button>
-  <button class="nb" onclick="switchTab('razas',this)">
+  <button class="nb" data-tab="razas" onclick="switchTab(this.dataset.tab,this)">
     <svg viewBox="0 0 24 24"><path d="M12 5c-3.9 0-7 3-7 7 0 2.5 1.3 4.6 3.2 5.8L7 21h10l-1.2-3.2C17.7 16.6 19 14.5 19 12c0-4-3.1-7-7-7z"/><path d="M7 7 5.5 3 9 5"/><path d="m17 7 1.5-4L15 5"/></svg>
     <span data-i18n="nav.breeds">Razas</span>
   </button>
-  <button class="nb" onclick="switchTab('alimentacion',this)">
+  <button class="nb" data-tab="alimentacion" onclick="switchTab(this.dataset.tab,this)">
     <svg viewBox="0 0 24 24"><path d="M4 11h16a1 1 0 0 1 1 1 8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8 1 1 0 0 1 1-1z"/><path d="M11 4a2 2 0 0 1 2 2v5"/><path d="M5 21h14"/></svg>
     <span data-i18n="nav.foods">Comida</span>
   </button>
-  <button class="nb" onclick="switchTab('salud',this)">
+  <button class="nb" data-tab="salud" onclick="switchTab(this.dataset.tab,this)">
     <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
     <span data-i18n="nav.health">Salud</span>
   </button>
-  <button class="nb" onclick="switchTab('cuidados',this)">
+  <button class="nb" data-tab="cuidados" onclick="switchTab(this.dataset.tab,this)">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="4"/><circle cx="5.5" cy="9.5" r="2"/><circle cx="18.5" cy="9.5" r="2"/><circle cx="9" cy="5.5" r="2"/><circle cx="15" cy="5.5" r="2"/></svg>
     <span data-i18n="nav.care">Cuidados</span>
   </button>
-  <button class="nb" onclick="switchTab('historial',this)">
+  <button class="nb" data-tab="historial" onclick="switchTab(this.dataset.tab,this)">
     <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
     <span data-i18n="nav.history">Historial</span>
   </button>
 </nav>
+<aside id="ad-slot"></aside>
 
 <!-- ════ MODALS ════ -->
 <!-- Detalle alimento -->
@@ -1327,7 +1340,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #296bb3;outline-offset:2p
   <div class="modal-sheet" onclick="event.stopPropagation()">
     <button class="modal-close" onclick="closeModalById('modal-plan')" aria-label="Cerrar / Close">✕</button>
     <div class="modal-handle"></div>
-    <div class="modal-title">Cat Health Premium</div>
+    <div class="modal-title">⭐ Cat Health Premium</div>
     <div id="plan-body"></div>
   </div>
 </div>
@@ -1370,11 +1383,12 @@ const AMAZON_DOMAIN = 'https://www.amazon.es';
    Para añadir un idioma: añade su código a cada entrada
    y un botón en #lang-menu con setLang('xx'). */
 const I18N = {
+"coat.filter":{es:"Filtrar por pelaje",en:"Filter by coat"},
 "auth.sync_notice":{es:"Al entrar, los datos de este dispositivo se combinarán con los de tu cuenta.",en:"Signing in merges this device’s data with your account."},
 "auth.google":{es:"Continuar con Google",en:"Continue with Google"},
 "nav.home":{es:"Inicio",en:"Home"},
 "nav.breeds":{es:"Razas",en:"Breeds"},
-"nav.foods":{es:"Comida",en:"Food"},
+"nav.foods":{es:"Alimentos",en:"Food"},
 "nav.health":{es:"Salud",en:"Health"},
 "nav.care":{es:"Cuidados",en:"Care"},
 "nav.history":{es:"Historial",en:"History"},
@@ -2812,6 +2826,7 @@ function initLang(){
    NAVEGACIÓN Y MODALES
    ═══════════════════════════════════════ */
 function switchTab(id, btn){
+  if(!premium && paidTabs.includes(id)) return openPlan();
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nb').forEach(b => b.classList.remove('active'));
   document.getElementById('panel-' + id)?.classList.add('active');
@@ -2880,39 +2895,102 @@ function renderShortcuts(){
     ['star','Premium','openPlan()']
   ].map(([id,label,action]) => '<button onclick="'+action+'">'+icon(id)+label+'</button>').join('');
   const settingsButton = document.getElementById('settings-button');
-  settingsButton.innerHTML = icon('settings');
+  settingsButton.textContent = '⚙️';
+  document.getElementById('add-cat-button').style.fontSize = '25px';
   settingsButton.ariaLabel = t('settings.title');
   renderPlan();
 }
+function openReminderList(){
+  if(premium) return openAgenda();
+  document.querySelector('#nav .nb').click();
+  document.getElementById('home-reminders').scrollIntoView();
+}
 function openAgenda(){
+  if(!premium) return openPlan();
   calSelected = isoToday(); calCursor = new Date();
   document.querySelector('#nav .nb:last-child').click();
   document.querySelector('.hvt-btn:nth-child(2)').click();
 }
 
+const paidTabs = ['alimentacion','salud','historial'];
 let premium = false;
+let billingState = {};
 function renderPlan(){
+  if(!premium && paidTabs.some(id=>document.getElementById('panel-'+id).classList.contains('active'))){
+    closeModalById('modal-health');
+    switchTab('inicio',document.querySelector('[data-tab=inicio]'));
+    return;
+  }
   document.body.classList.toggle('premium',premium);
+  document.querySelectorAll('#nav .nb').forEach(button=>{
+    const locked = !premium && paidTabs.includes(button.dataset.tab);
+    button.classList.toggle('locked',locked);
+    button.ariaLabel = button.textContent.trim()+(locked?' · Premium':'');
+  });
   document.getElementById('ad-slot').innerHTML = premium ? '' :
     `<a class="ad-link" target="_blank" rel="noopener noreferrer sponsored" href="${esc(amazonUrl('rascador para gatos'))}">
-      ${icon('cat')}<span><small>${tr('Publicidad','Ad')} · Amazon.es</small>${tr('Rascadores para gatos','Cat scratching posts')}</span>↗</a>`;
+      ${icon('cat')}<span><small>${tr('Publicidad','Ad')} · Amazon.es</small>${tr('Rascadores para gatos','Cat scratching posts')}</span>
+      <b>${tr('Ver','View')} ›</b></a>`;
   document.getElementById('plan-row').innerHTML = icon('star')+'<span><small>'+ (premium ? tr('Activo','Active') : tr('Plan gratuito','Free plan'))+'</small>Cat Health Premium</span> ›';
   const c = catById(currentCat);
+  const button = (label,action,primary=false) =>
+    `<button class="btn btn-w ${primary?'btn-primary':'btn-ghost'}" onclick="${action}">${label}</button>`;
+  const trial = billingState.trial !== false;
+  const price = tr('<b>1,99 €/mes</b>. Cancela cuando quieras.','<b>€1.99/month</b>. Cancel anytime.');
+  const start = !signedIn() ? tr('Crear cuenta y empezar mes gratis','Sign up and start free month') :
+    trial ? tr('Empezar mes gratis','Start free month') : tr('Suscribirme','Subscribe');
+  const offer = `
+    <p>${tr('Con el plan gratuito tienes <b>Inicio, Razas y Guía de cuidados</b>.<br>Premium desbloquea <b>Alimentos, Salud e Historial</b>.<br>🚫 Y <b>sin anuncios.</b>',
+      'The free plan includes <b>Home, Breeds and Care</b>.<br>Premium unlocks <b>Food, Health and History</b>.<br>🚫 <b>No ads.</b>')}</p>
+    <p>${trial ? tr('<b>1 mes gratis</b> y después ','<b>1 month free</b>, then ') : ''}${price}</p>
+    <div class="plan-notice">${!signedIn() ? tr('Para suscribirte necesitas una cuenta. Tus gatos y registros se conservan.','Sign in to subscribe. Your cats and records will be kept.') :
+      billingState.billing === false ? tr('Las suscripciones aún no están disponibles. No se realizará ningún cargo.','Subscriptions are not available yet. You will not be charged.') :
+      tr('Tus gatos y registros se conservan.','Your cats and records will be kept.')}</div>
+    ${signedIn() && billingState.billing===false ? '' : button(start,"planAction('checkout',this)",true)}`;
+  const reports = '<p>'+tr('Premium activo. Informe de los últimos 90 días sincronizados.','Premium active. Report for the last 90 synced days.')+'</p>'+
+    (!c ? tr('Añade un gato para empezar.','Add a cat to get started.') :
+      '<strong>'+esc(c.name)+'</strong>'+button(tr('Imprimir o guardar PDF','Print or save PDF'),'exportReport(false)',true)+
+      button(tr('Descargar CSV','Download CSV'),'exportReport(true)'));
   document.getElementById('plan-body').innerHTML =
-    '<p>'+tr('Sin anuncios. Prepara la visita al veterinario con un informe imprimible y una hoja CSV de los últimos 90 días sincronizados.','No ads. Prepare for your vet visit with a printable report and a CSV of the last 90 days of synced records.')+'</p>'+
-    (!signedIn() ? '<button class="btn btn-primary btn-w" onclick="closeModalById(\'modal-plan\');openAccount()">'+t('auth.create_now')+'</button>' :
-      !premium ? '<p>'+tr('Activación por invitación. Si ya tienes acceso, actualiza tu plan.','Access by invitation. Refresh your plan if you already have access.')+'</p>' :
-      !c ? '<p>'+tr('Añade un gato para empezar.','Add a cat to get started.')+'</p>' :
-      `<strong>${esc(c.name)}</strong>
-       <button class="btn btn-primary btn-w" onclick="exportReport(false)">${tr('Imprimir o guardar PDF','Print or save PDF')}</button>
-       <button class="btn btn-ghost btn-w" onclick="exportReport(true)">${tr('Descargar CSV','Download CSV')}</button>`)+
-    (signedIn() ? '<button class="auth-link" onclick="refreshPlan(true)">'+tr('Actualizar plan','Refresh plan')+'</button>' : '');
+    (premium ? reports : offer)+
+    button(tr('Ya me he suscrito, comprobar','Already subscribed? Check access'),"planAction('check',this)")+
+    button(tr('Gestionar / cancelar suscripción','Manage / cancel subscription'),"planAction('portal',this)")+
+    '<div class="account-caption">'+tr('Cuenta','Account')+' · '+esc(session?.user?.email || tr('Sin sesión','Signed out'))+'</div>'+
+    '<div id="plan-feedback" role="status"></div>';
 }
 function openPlan(){
   closeModalById('modal-settings');
   renderPlan();
   openModal('modal-plan');
-  refreshPlan();
+  document.querySelector('#modal-plan .modal-sheet').scrollTop=0;
+}
+async function planAction(action,btn){
+  if(!signedIn()){
+    sessionStorage.setItem('cht_plan_return','1');
+    closeModalById('modal-plan');
+    openAccount();
+    if(action==='checkout') setAuthMode('up');
+    return;
+  }
+  if(action==='check') return refreshPlan(true);
+  btn.disabled = true;
+  const message = document.getElementById('plan-feedback');
+  try {
+    const data = await planRequest('?action='+action);
+    if(data.url){
+      const target = new URL(data.url);
+      const allowed = action==='checkout' ? 'https://checkout.stripe.com' : 'https://billing.stripe.com';
+      if(target.origin!==allowed) throw new Error('Invalid URL');
+      location.assign(target.href);
+      return;
+    }
+    if(!data.billing) message.textContent=tr('Suscripciones aún no disponibles.','Subscriptions are not available yet.');
+    else if(action==='portal') message.textContent=tr('Esta cuenta no tiene suscripción.','No subscription found for this account.');
+    else if(data.premium) await refreshPlan(true);
+    else message.textContent=tr('Revisa tu suscripción en Gestionar.','Check your subscription in Manage.');
+  } catch {
+    message.textContent=tr('No se pudo acceder al servicio. Inténtalo más tarde.','Service unavailable. Try again later.');
+  } finally { btn.disabled=false; }
 }
 async function planRequest(query=''){
   const uid = session.user.id;
@@ -2926,7 +3004,8 @@ async function planRequest(query=''){
 async function refreshPlan(feedback=false){
   if(!signedIn()) return;
   try {
-    premium = (await planRequest()).premium === true;
+    billingState = await planRequest();
+    premium = billingState.premium === true;
     renderPlan();
     if(feedback) toast(premium ? tr('Premium activo','Premium active') : tr('Plan gratuito','Free plan'));
   } catch {
@@ -3410,6 +3489,11 @@ function openCredits(){
   openModal('modal-credits');
   loadPhotoCredits().then(renderCredits);
 }
+function creditLicense(license){
+  const cc = /^CC (BY(?:-SA)?) ([1-4]\.0)$/.exec(license);
+  const url = cc ? 'licenses/'+cc[1].toLowerCase()+'/'+cc[2] : license==='CC0' ? 'publicdomain/zero/1.0' : null;
+  return url ? `<a href="https://creativecommons.org/${url}/" rel="noopener" target="_blank">${esc(license)}</a>` : esc(license);
+}
 function renderCredits(){
   const el = document.getElementById('credits-content');
   const ids = Object.keys(photoCredits || {});
@@ -3417,14 +3501,14 @@ function renderCredits(){
     el.innerHTML = `<div class="dash-empty">${t('credits.none')}</div>`;
     return;
   }
-  el.innerHTML = ids.map(id => {
+  el.innerHTML = '<p class="form-hint">'+tr('Miniaturas redimensionadas. Cada imagen conserva su licencia original.','Resized thumbnails. Each image retains its original license.')+'</p>'+ids.map(id => {
     const c = photoCredits[id];
     const b = BREED_BY_ID[id];
     return `<div class="credit-row">
       <img class="credit-thumb" src="${BREED_PHOTO_DIR}${id}.jpg" alt="" loading="lazy" onerror="this.style.visibility='hidden'"/>
       <div>
         <div class="credit-name">${esc(b ? breedName(b) : id)}</div>
-        <div class="credit-meta">📷 ${esc(c.author || '—')} · ${esc(c.license || '')}
+        <div class="credit-meta">📷 ${esc(c.author || '—')} · ${creditLicense(c.license)}
           ${c.source ? ` · <a href="${esc(c.source)}" target="_blank" rel="noopener">${t('credits.source')}</a>` : ''}</div>
       </div>
     </div>`;
@@ -4069,6 +4153,7 @@ function resetHealthForm(type){
   renderBcsScale(); renderSymptomChips(); toggleHealthFields();
 }
 function openQuickAdd(type){
+  if(!premium) return openPlan();
   resetHealthForm(typeof type === 'string' ? type : 'peso');
   renderCatSelect('h-cat');
   const sel = document.getElementById('h-cat');
@@ -4076,6 +4161,7 @@ function openQuickAdd(type){
   openModal('modal-health');
 }
 function openQuickWeight(){
+  if(!premium) return openPlan();
   openQuickAdd('peso');
   setTimeout(() => document.getElementById('h-peso')?.focus(), 350);
 }
@@ -4397,7 +4483,7 @@ function wzValidate(){
 function wzGo(dir){
   if(dir > 0 && wzStep === WZ_TOTAL){        /* "Ver su ficha" */
     closeModalById('modal-add-cat');
-    switchTab('salud', document.querySelectorAll('#nav .nb')[3]);
+    document.querySelector(premium ? '[data-tab=salud]' : '[data-tab=inicio]').click();
     return;
   }
   if(dir > 0 && wzStep === 7){               /* guardar y celebrar */
@@ -4683,7 +4769,7 @@ function renderDashboards(){
       <div class="dash-stat"><div class="ds-val">${logs.length}</div><div class="ds-key">📋 ${t('h.records')}</div></div>
       <div class="dash-stat"><div class="ds-val">${syms}</div><div class="ds-key">🤒 ${t('h.symptoms')}</div></div>
     </div>
-    ${lineChart('⚖️ ' + t('h.weightevol'), pesoLogs, 'peso', ' kg', '#b35f2e', range ? {min:range.min, max:range.max, label:t('h.idealw_short')} : null, 2)}
+    ${lineChart('⚖️ ' + t('h.weightevol'), pesoLogs, 'peso', ' kg', '#2a7d63', range ? {min:range.min, max:range.max, label:t('h.idealw_short')} : null, 2)}
     ${lineChart('📏 ' + t('h.lengthevol'), longLogs, 'long', ' cm', '#3b82f6', range ? {min:range.breed.len[0], max:range.breed.len[1], label:t('h.idealw_short')} : null, 0)}
     ${lineChart('🩻 ' + t('h.bcsevol'), bcsLogs, 'bcs', '/9', '#8b5cf6', {min:4, max:5, label:t('bc.zideal')}, 0)}
     ${typeBreakdown(logs)}
@@ -4779,7 +4865,7 @@ function renderHistory(){
 /* ═══════════════════════════════════════
    CALENDARIO
    ═══════════════════════════════════════ */
-const CAL_COLORS = {rem:'#b35f2e', vacuna:'#3b82f6', veterinario:'#10b981', antiparasitario:'#f59e0b', record:'#8b5cf6'};
+const CAL_COLORS = {rem:'#2a7d63', vacuna:'#3b82f6', veterinario:'#10b981', antiparasitario:'#f59e0b', record:'#8b5cf6'};
 
 /* Próximas citas sanitarias deducidas del historial */
 function derivedDue(c){
@@ -5093,7 +5179,11 @@ async function afterLogin(){
   updateCloudUi();
   await syncNow(false);
   renderSettingsAccount();
-  refreshPlan();
+  await refreshPlan();
+  if(sessionStorage.getItem('cht_plan_return')){
+    sessionStorage.removeItem('cht_plan_return');
+    openPlan();
+  }
   restorePush();
 }
 
@@ -5118,7 +5208,7 @@ async function signOut(){
   await unsubscribeFromPush();                          // borra la suscripcion en el servidor mientras el token aun vale
   try { await ensureToken(); await apiFetch('/auth/v1/logout', {method:'POST', json:{}}); } catch(e){}
   session = null;
-  premium = false; pushState = "off"; renderPlan();
+  premium = false; billingState = {}; pushState = "off"; renderPlan();
   try { localStorage.removeItem('cht_session'); } catch(e){}
   syncState = {last:null}; save('cht_sync', syncState);
   updateCloudUi();
@@ -5438,11 +5528,9 @@ function scheduleSync(){
 
 /* ── Interfaz de cuenta ── */
 function updateCloudUi(){
-  const b = document.getElementById('hdr-cloud');
-  if(!b) return;
-  b.innerHTML = icon('user');
+  const b = document.getElementById('settings-button');
   b.classList.toggle('online',signedIn());
-  b.ariaLabel = signedIn() ? t('settings.title') : t('auth.create_now');
+  document.getElementById('add-cat-button').ariaLabel = tr('Añadir gato','Add cat');
 }
 function openAccount(){
   if(signedIn()){ openModal('modal-settings'); }
@@ -5588,13 +5676,21 @@ document.addEventListener('DOMContentLoaded', () => {
   // Si el permiso ya estaba concedido de una sesión anterior, deja la
   // suscripción push al día (el navegador puede haberla revocado, o la
   // zona horaria puede haber cambiado desde la última vez).
-  if(signedIn()){ refreshPlan(); setTimeout(restorePush,1800); }
+  if(signedIn()){
+    refreshPlan();
+    setTimeout(restorePush,1800);
+  }
+  setInterval(()=>{ if(signedIn() && !document.hidden && navigator.onLine) refreshPlan(); }, 30*60*1000);
   finishGoogle();
   setInterval(() => { if(!document.hidden) renderToday(); },60000);
   navigator.serviceWorker?.addEventListener('message',e => {
-    if(e.data === 'agenda') openAgenda();
+    if(e.data === 'agenda') openReminderList();
   });
-  if(location.hash === '#agenda') openAgenda();
+  if(location.hash === '#agenda') openReminderList();
+  if(location.hash === '#premium'){
+    history.replaceState(null,'',location.pathname);
+    openPlan();
+  }
   window.addEventListener('online', () => { if(signedIn()){ syncNow(true); refreshPlan(); restorePush(); } });
   document.addEventListener('visibilitychange', () => { if(!document.hidden && signedIn()) scheduleSync(); });
 

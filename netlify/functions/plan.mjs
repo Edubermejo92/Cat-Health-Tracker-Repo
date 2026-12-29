@@ -1,3 +1,4 @@
+import {billing} from '../billing.mjs';
 // El token del usuario conserva las políticas RLS. Nunca se usa service_role.
 const origin = 'https://drlqsrqgvdurrvllyvim.supabase.co';
 const apikey = 'sb_publishable_HViAYTHZ8ylzImgRnFr5gQ_-YjlDUIP';
@@ -14,9 +15,12 @@ export default async function plan(request) {
     const auth = await fetch(origin+'/auth/v1/user',{headers});
     if(!auth.ok) return reply({},auth.status);
     const user = await auth.json();
-    const premium = Date.parse(user.app_metadata?.premium_until) > Date.now();
-    const cat = new URL(request.url).searchParams.get('cat');
-    if(cat === null) return reply({premium});
+    const params = new URL(request.url).searchParams;
+    const cat = params.get('cat');
+    const granted = Date.parse(user.app_metadata?.premium_until) > Date.now();
+    const status = await billing(user,cat===null ? params.get('action') : null,granted);
+    if(cat === null) return reply(status);
+    const {premium} = status;
     if(!premium) return reply({},403);
     if(!cat || cat.length > 128) return reply({},400);
     const date = new Date();

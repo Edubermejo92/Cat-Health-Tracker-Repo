@@ -2,7 +2,7 @@
    Cachea el shell de la app para que funcione sin conexión.
    Sube CACHE_VERSION (a la par de APP_VERSION en index.html) cada vez
    que publiques una versión nueva. */
-const CACHE_VERSION = 'cht-1.3.0';
+const CACHE_VERSION = 'cht-1.3.0-2';
 const ASSETS = ['index.html', 'manifest.json'];
 
 self.addEventListener('install', e => {

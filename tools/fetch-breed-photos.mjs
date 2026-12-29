@@ -84,7 +84,7 @@ async function leadImageTitle(article){
   const original = page.original?.source;
   if(!original) return null;
   // De la URL del archivo sacamos su nombre en Commons
-  const name = decodeURIComponent(original.split('/').pop());
+  const name = decodeURIComponent(new URL(original).pathname.split('/').pop());
   return 'File:' + name;
 }
 

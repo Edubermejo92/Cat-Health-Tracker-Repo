@@ -4,7 +4,7 @@ App de gestión, cuidados y salud para gatos. Misma arquitectura y sistema de di
 **TestudoTracker**: un único `index.html` autocontenido (HTML + CSS + JS + datos) que se
 sirve dentro de un WebView (Median.co, Capacitor…) o se usa directamente como PWA.
 
-Funciona **sin conexión y sin cuenta**: todo se guarda en el `localStorage` del dispositivo.
+Inicio, Razas y Cuidados funcionan sin cuenta. Los datos se guardan en el dispositivo.
 Opcionalmente, el usuario puede crear una cuenta y sincronizar sus gatos con **Supabase**
 para no perderlos al cambiar de móvil.
 
@@ -35,17 +35,24 @@ El registro por correo sigue usando Supabase Auth y requiere confirmación cuand
 3. En URL Configuration establece `https://cathealthtrackerapp.netlify.app/` como Site URL y redirección permitida. Añade el origen exacto del entorno de prueba con barra final si lo usas. El intercambio PKCE necesita volver a la misma pestaña y origen.
 4. Comprueba el registro con correo, la confirmación, el acceso con Google, la sincronización y el cierre de sesión desde un perfil limpio. El botón de Google indica si el proveedor aún está deshabilitado.
 
-### Premium por invitación
+### Premium y suscripciones
 
-La función `netlify/functions/plan.mjs` consulta al usuario en Supabase Auth con su propio token. Comprueba la fecha de caducidad en `app_metadata.premium_until` y obtiene los datos con RLS. El informe abarca el día UTC en curso y los 89 días anteriores. Solo incluye registros sincronizados. Requiere conexión y un despliegue de Netlify con Functions. Una copia estática de `dist/` por sí sola no incluye la función.
+Inicio, Razas y Cuidados son gratuitos. Alimentos, Salud e Historial requieren Premium. El bloqueo de pestañas es local y no protege los datos del navegador. La exportación JSON y los recordatorios siguen disponibles. Al volver a abrir la app hace falta conexión para verificar Premium.
 
-Desde un entorno de administración de confianza, usa la API Admin de Supabase para actualizar `app_metadata` del usuario elegido, conservando el resto de sus campos. Asigna a `premium_until` una fecha ISO 8601 UTC futura, por ejemplo `2030-01-01T00:00:00Z`. Para revocar el acceso, usa una fecha pasada. En la app pulsa **Premium → Actualizar plan**. No hay cargos ni renovación automática. No uses `user_metadata` ni expongas credenciales de administración.
+La función `netlify/functions/plan.mjs` comprueba la sesión de Supabase y consulta Stripe en el servidor. Para los informes usa el token del usuario y las políticas RLS. El intervalo abarca el día UTC en curso y los 89 días anteriores. Solo incluye registros sincronizados. Un despliegue estático de `dist/` por sí solo no incluye las funciones.
 
-El anuncio de Inicio enlaza a Amazon.es sin seguimiento propio. Para atribuir ventas hace falta una cuenta de afiliado válida y configurar `AMAZON_TAG` en el HTML y los avisos legales correspondientes. La versión por defecto no genera comisiones.
+1. Prepara un entorno de prueba de Stripe dedicado a la app. Crea un precio mensual fijo de 1,99 EUR, por unidad, sin tarifa por uso. Activa la cancelación en el portal de clientes y restringe los cambios de plan.
+2. En Netlify configura las variables de servidor `STRIPE_SECRET_KEY` (clave restringida), `STRIPE_PRICE_ID` y `CAT_APP_URL` (origen HTTPS de la app del mismo entorno). Limita la clave a las funciones de confianza. Necesita consultar y crear clientes, consultar precios y suscripciones, consultar y crear sesiones de Checkout y crear sesiones de portal. Mantén las claves reales fuera de las vistas previas y del repositorio.
+3. Comprueba con un usuario de correo confirmado la primera alta, el regreso a `/#premium`, la cancelación y una nueva suscripción. La primera alta de ese cliente para el precio configurado tiene un mes natural de prueba. Checkout muestra la fecha del cobro. Al cambiar de precio revisa primero las suscripciones existentes.
+4. La comprobación se hace al iniciar, al reconectar, cada 30 minutos con la app visible, en cada informe y al pulsar **Ya me he suscrito, comprobar**. Stripe Search puede tardar en reflejar un cliente nuevo. Se aceptan los estados `trialing` y `active`. Una cancelación al fin del periodo conserva el acceso hasta entonces.
+
+Sin las tres variables se desactiva la contratación. Se mantiene la opción de otorgar acceso manual mediante `app_metadata.premium_until` en la API Admin de Supabase. Usa una fecha futura ISO 8601 UTC y conserva los demás campos. Revocar este permiso manual no cancela una suscripción de Stripe.
+
+El banner inferior enlaza a Amazon.es sin seguimiento propio. Para atribuir ventas hace falta una cuenta de afiliado válida y configurar `AMAZON_TAG` en el HTML y los avisos legales correspondientes. La versión por defecto no genera comisiones.
 
 ### Comprobaciones antes de publicar
 
-- Ejecuta `node build.mjs` y `node tests/plan.test.mjs`. Las pruebas de permisos usan respuestas simuladas.
+- Ejecuta `node build.mjs` y `node --test tests/*.test.mjs`. Las pruebas de permisos usan respuestas simuladas.
 - Comprueba en una vista previa de Netlify el estado de Premium, la impresión y el CSV con una cuenta de prueba. Verifica también una cuenta gratuita.
 - Para Web Push, verifica que la clave pública VAPID de la app coincide con Vault y que la función y el cron descritos más abajo están activos. Activa los avisos en Ajustes. La prueba local confirma solo la visualización del dispositivo. Programa un aviso real, sincroniza y cierra la app para verificar la entrega. Al pulsarlo debe abrirse la agenda. Desactiva los avisos y comprueba que al recargar siguen desactivados.
 - En iOS 16.4 o posterior instala la PWA en Inicio desde Safari y ábrela desde su icono antes de pedir permisos.
@@ -114,27 +121,7 @@ Las fichas muestran una foto real de cada raza cuando el archivo existe en
 `img/breeds/{id}.jpg`. Si falta, la app cae automáticamente al emoji de la raza,
 así que las fotos son opcionales y nunca rompen nada.
 
-**Por qué no vienen incluidas.** Casi todas las fotos de gatos que circulan por
-internet tienen derechos de autor, y publicar una app con ellas es motivo de
-retirada en Google Play. `tools/fetch-breed-photos.mjs` las descarga de Wikimedia
-Commons, que publica la licencia de cada archivo, **descartando todo lo que no
-permita uso comercial** y guardando el autor de cada foto para poder citarlo.
-
-```bash
-node tools/fetch-breed-photos.mjs   # descarga las fotos y genera credits.json
-node build.mjs                      # deja dist/ listo, con las fotos dentro
-```
-
-Estos dos comandos son idénticos en Windows (PowerShell o cmd), macOS y Linux:
-son scripts de Node, no de bash. **Hace falta tener el repositorio completo**
-descargado (no solo la carpeta `dist/` de un despliegue anterior), porque
-`tools/` y `build.mjs` no forman parte de lo que se publica en Netlify — ver
-[«Publicación web»](#publicación-web-netlify) más abajo para cómo bajarlo.
-
-No necesita instalar nada (usa el `fetch` de Node 18+ y pide a Wikimedia la
-miniatura ya redimensionada). Al terminar informa de qué razas se quedaron sin
-foto y por qué. Para cualquiera de ellas puedes poner una imagen propia en
-`img/breeds/<id>.jpg` y añadir su autor y licencia a `img/breeds/credits.json`.
+Se incluyen 54 miniaturas de Wikimedia Commons. El archivo `img/breeds/credits.json` conserva la fuente, autor y licencia de cada una. La compilación con `node build.mjs` copia los recursos locales. Para renovar las fotos, prueba `node tools/fetch-breed-photos.mjs` en una copia separada y revisa licencias, correspondencia de raza y créditos antes de reemplazar los archivos.
 
 **Atribución.** Las licencias Creative Commons obligan a citar al autor. La app
 lo hace en dos sitios: un crédito discreto sobre la foto en la ficha de cada raza,
@@ -144,7 +131,7 @@ y enlace al original. Si sustituyes una foto, actualiza también su entrada en
 
 ## Cuenta y sincronización (Supabase)
 
-La app es **local primero**. Sin cuenta funciona entera; con cuenta, los gatos, registros,
+La app conserva los datos en el dispositivo. Con cuenta, los gatos, registros,
 recordatorios y fotos se sincronizan y se recuperan en cualquier móvil.
 
 - **Registro y acceso** con correo y contraseña, y recuperación de contraseña.

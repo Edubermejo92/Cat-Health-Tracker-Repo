@@ -10,7 +10,7 @@ test('El informe requiere sesión y permisos vigentes de servidor',async t=>{
   const future = new Date(Date.now()+3600000).toISOString();
   const user = {id:'account',user_metadata:{premium_until:future},app_metadata:{}};
   const fetch = t.mock.method(globalThis,'fetch',async()=>Response.json(user));
-  assert.deepEqual(await (await plan(request())).json(),{premium:false});
+  assert.deepEqual(await (await plan(request())).json(),{premium:false,billing:false});
   assert.equal((await plan(request('?cat=c1'))).status,403);
   user.app_metadata.premium_until = '2000-01-01T00:00:00Z';
   assert.equal((await plan(request('?cat=c1'))).status,403);

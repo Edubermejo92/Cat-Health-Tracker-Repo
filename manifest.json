@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#8f4522",
-  "theme_color": "#8f4522",
+  "background_color": "#1b5e4a",
+  "theme_color": "#1b5e4a",
   "lang": "es",
   "categories": [
     "health",
