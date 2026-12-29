@@ -1,0 +1,7 @@
+{
+  "appId": "com.ebldigital.cathealthtracker",
+  "appName": "Cat Health Tracker",
+  "webDir": "www",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}

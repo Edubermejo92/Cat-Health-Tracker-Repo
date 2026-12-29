@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "@capacitor-community/admob": "8.5.1",
+    "@capacitor/android": "8.7.2",
+    "@capacitor/cli": "8.7.2",
+    "@capacitor/core": "8.7.2",
+    "esbuild": "0.27.7"
+  },
+  "name": "cat-health-mobile",
+  "private": true,
+  "scripts": {
+    "android": "node prepare.mjs",
+    "apk": "npm run android && cd android && ./gradlew assembleDebug"
+  }
+}
